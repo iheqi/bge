@@ -114,6 +114,126 @@ export const demoAccounts = [
     region: '中国香港',
     scale: 0.7,
     apiNew: true,
+    // 状态展示账号: one application per sandbox state and one production key per key state. The
+    // pinned rows keep their state instead of advancing on a timer, so every chip stays visible.
+    apiApplications: [
+      {
+        id: 'APP-2026-100009-01',
+        applicant: '8395629702',
+        remark: 'sandbox-creating',
+        ipAddresses: '203.0.113.31',
+        authorities: ['readonly'],
+        status: 'creating',
+        createdDate: '2026-12-10 09:12:00',
+        pinned: true,
+      },
+      {
+        id: 'APP-2026-100009-02',
+        applicant: '8395629702',
+        remark: 'sandbox-testing',
+        ipAddresses: '203.0.113.31',
+        authorities: ['readonly', 'trade'],
+        status: 'testing',
+        createdDate: '2026-12-09 14:20:00',
+        sandboxKey: 'dccb2137****8f2a',
+        sandboxExpires: '2027-03-09',
+      },
+      {
+        id: 'APP-2026-100009-03',
+        applicant: '8395629702',
+        remark: 'sandbox-report',
+        ipAddresses: '203.0.113.31',
+        authorities: ['readonly', 'trade'],
+        status: 'generating',
+        createdDate: '2026-12-08 11:05:00',
+        sandboxKey: 'dccb2137****8f2a',
+        sandboxExpires: '2027-03-09',
+        pinned: true,
+      },
+      {
+        id: 'APP-2026-100009-04',
+        applicant: '8395629702',
+        remark: 'sandbox-sign',
+        ipAddresses: '203.0.113.31',
+        authorities: ['readonly'],
+        status: 'report',
+        createdDate: '2026-12-07 16:40:00',
+        sandboxKey: 'dccb2137****8f2a',
+        sandboxExpires: '2027-03-09',
+      },
+      {
+        id: 'APP-2026-100009-05',
+        applicant: '8395629702',
+        remark: 'sandbox-review',
+        ipAddresses: '203.0.113.31',
+        authorities: ['readonly', 'trade'],
+        status: 'review',
+        createdDate: '2026-12-06 10:30:00',
+        sandboxKey: 'dccb2137****8f2a',
+        sandboxExpires: '2027-03-09',
+      },
+      {
+        id: 'APP-2026-100009-06',
+        applicant: '8395629702',
+        remark: 'sandbox-live',
+        ipAddresses: '203.0.113.31',
+        authorities: ['readonly'],
+        status: 'effective',
+        createdDate: '2026-12-05 09:15:00',
+        sandboxKey: 'dccb2137****8f2a',
+        sandboxExpires: '2027-03-09',
+        keyCreated: true,
+      },
+      {
+        id: 'APP-2026-100009-07',
+        applicant: '8395629702',
+        remark: 'sandbox-rejected',
+        ipAddresses: '203.0.113.31',
+        authorities: ['readonly', 'trade'],
+        status: 'rejected',
+        reasonKey: 'apiReasonRejected',
+        createdDate: '2026-12-03 13:25:00',
+      },
+      {
+        id: 'APP-2026-100009-08',
+        applicant: '8395629702',
+        remark: 'sandbox-expired',
+        ipAddresses: '203.0.113.31',
+        authorities: ['readonly'],
+        status: 'expired',
+        reasonKey: 'apiReasonExpired',
+        createdDate: '2026-11-20 08:50:00',
+      },
+    ],
+    apiSeedKeys: [
+      {
+        remarks: 'live-readonly',
+        authorities: ['readonly'],
+        ipAddresses: '203.0.113.32',
+        state: 'valid',
+        createdDate: '2026-11-02 10:00:00',
+        updatedDate: '2026-11-20 09:00:00',
+        risk: [],
+      },
+      {
+        remarks: 'live-expired',
+        authorities: ['readonly', 'trade'],
+        ipAddresses: '203.0.113.33',
+        state: 'expired',
+        createdDate: '2026-08-11 10:00:00',
+        updatedDate: '2026-08-11 10:00:00',
+        risk: ['apiRiskIdle'],
+      },
+      {
+        remarks: 'live-revoked',
+        authorities: ['readonly'],
+        ipAddresses: '203.0.113.34',
+        state: 'revoked',
+        createdDate: '2026-06-15 10:00:00',
+        updatedDate: '2026-06-15 10:00:00',
+        risk: [],
+      },
+    ],
   },
   {
     id: '200001',
@@ -851,9 +971,9 @@ const API_KEY_SETS = {
 
 function buildApiKeys(profile) {
   // apiNew accounts have never held an API key: their first application must go through the
-  // sandbox, which is what the two API demo accounts are for.
-  if (profile.apiNew) return []
-  const list = API_KEY_SETS[profile.kind]
+  // sandbox. The status-showcase account ships its own key seeds instead.
+  if (profile.apiNew && !profile.apiSeedKeys) return []
+  const list = profile.apiSeedKeys ?? API_KEY_SETS[profile.kind]
   if (!list) return []
   const random = makeRandom(numericSeed(profile.id) + 7)
   // The console masks the middle of the key, so the head and tail stay recognisable.

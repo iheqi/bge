@@ -243,7 +243,7 @@ function createProduction(values) {
 function scheduleAdvance(id, status, delay = 2600) {
   setTimeout(() => {
     const app = applications.value.find((item) => item.id === id)
-    if (!app) return
+    if (!app || app.pinned) return
     if (app.status !== 'creating' && app.status !== 'generating') return
     app.status = status
     applications.value = [...applications.value]
@@ -545,6 +545,8 @@ onMounted(() => {
   // The demo advances the two system-side states on its own: the sandbox email going out and the
   // report finishing. Real builds would push these from the backend.
   applications.value.forEach((app) => {
+    // Pinned rows are the state showcase for the demo account; they keep the state they seeded.
+    if (app.pinned) return
     if (app.status === 'creating') scheduleAdvance(app.id, 'testing')
     if (app.status === 'generating') scheduleAdvance(app.id, 'report')
   })
