@@ -7,6 +7,8 @@ import { i18n, tr } from './i18n'
 import { signIn } from './session'
 import { demoAccounts } from './demoAccounts'
 import { go } from './route'
+import PasskeyGuard from './PasskeyGuard.vue'
+import { passkeysOf } from './passkeys'
 
 const account = ref('')
 const picked = ref('')
@@ -16,6 +18,9 @@ const captchaState = ref('idle')
 const securityOpen = ref(false)
 const smsCode = ref('')
 const gaCode = ref('')
+const passkeyOpen = ref(false)
+const pendingAccount = ref('')
+const pendingPasskeys = ref([])
 const t = (key) => i18n.global.t(key)
 
 function submit() {
@@ -45,10 +50,34 @@ function pick(item) {
 function sendSms() {
   ElMessage.success(t('apiCodeSent', { channel: t('apiSmsChannel') }))
 }
+// After 2FA the account either has a passkey to verify, has none and is sent to bind one, or is a
+// client who has not finished verification and keeps the old KYC-first route.
 function confirmSecurity() {
   if (smsCode.value !== '111111') return ElMessage.warning(t('loginDemoHint'))
-  signIn(account.value.trim())
+  const id = account.value.trim()
+  const profile = demoAccounts.find((item) => item.id === id)
+  if (!profile || !profile.kyc) {
+    signIn(id)
+    return go('/bge/hk/zh-CN/user/dashboard')
+  }
+  const bound = passkeysOf(id)
+  if (!bound.length) {
+    signIn(id)
+    return go('/bge/hk/zh-CN/user/security/passkey-manage?force=1')
+  }
+  pendingAccount.value = id
+  pendingPasskeys.value = bound
+  securityOpen.value = false
+  passkeyOpen.value = true
+}
+function passkeyApproved() {
+  signIn(pendingAccount.value)
   go('/bge/hk/zh-CN/user/dashboard')
+}
+// No passkey on this device and nothing to scan with: sign in and let the manage page guide binding.
+function passkeyNeedBind() {
+  signIn(pendingAccount.value)
+  go('/bge/hk/zh-CN/user/security/passkey-manage?force=1')
 }
 </script>
 
@@ -249,6 +278,14 @@ function confirmSecurity() {
         </div>
       </section>
     </div>
+
+    <!-- Verified clients finish sign-in with a passkey; no key at all means binding first. -->
+    <PasskeyGuard
+      v-model="passkeyOpen"
+      :keys="pendingPasskeys"
+      @approved="passkeyApproved"
+      @need-bind="passkeyNeedBind"
+    />
   </div>
 </template>
 

@@ -27,6 +27,7 @@ import Parameters from './Parameters.vue'
 import FeeStandard from './FeeStandard.vue'
 import Announcement from './Announcement.vue'
 import Login from './Login.vue'
+import PasskeyManage from './PasskeyManage.vue'
 import DemoNote from './DemoNote.vue'
 import { loggedIn } from './session'
 import { redirect, routePath } from './route'
@@ -60,8 +61,10 @@ const page = computed(() =>
       ? 'payment'
       : path.includes('/user/api')
         ? 'api'
-        : path.includes('/user/security')
-          ? 'user-security'
+         : path.includes('/user/security/passkey-manage')
+          ? 'passkey-manage'
+          : path.includes('/user/security')
+            ? 'user-security'
           // A record's detail page sits under /user/report, so its branch has to come first.
           : path.includes('/user/report/detail')
             ? 'report-detail'
@@ -114,6 +117,7 @@ const page = computed(() =>
     <FiatWithdraw v-else-if="page === 'fiat-withdraw'" />
     <ReportDetail v-else-if="page === 'report-detail'" />
     <Report v-else-if="page === 'report'" />
+    <PasskeyManage v-else-if="page === 'passkey-manage'" />
     <AccountSecurity v-else-if="page === 'user-security'" />
     <ApiPage v-else-if="page === 'api'" />
     <Payment v-else-if="page === 'payment'" />

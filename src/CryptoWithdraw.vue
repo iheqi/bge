@@ -8,6 +8,7 @@ import { computed, ref } from 'vue'
 import { i18n, tr } from './i18n'
 import { InfoFilled } from '@element-plus/icons-vue'
 import { go, routePath } from './route'
+import PasskeyGuard from './PasskeyGuard.vue'
 
 const t = (key, params) => i18n.global.t(key, params)
 
@@ -44,12 +45,21 @@ function changeCoin(value) {
 function fillAll() {
   amount.value = String(available.value)
 }
+// 提现 is one of the intercepted operations: the form validates first, then the passkey gate runs
+// before anything leaves the account.
+const guardOpen = ref(false)
+const pendingAmount = ref(0)
 function submit() {
   const value = Number(amount.value)
   if (!Number.isFinite(value) || value <= 0) return ElMessage.warning(t('withdrawAmountRequired'))
   if (value < active.value.min) return ElMessage.warning(t('withdrawMinAmount', { min: active.value.min, coin: coin.value }))
   if (value > available.value) return ElMessage.warning(t('insufficientBalance'))
   if (value > remaining.value) return ElMessage.warning(t('withdrawOverQuota'))
+  pendingAmount.value = value
+  guardOpen.value = true
+}
+function withdrawApproved() {
+  const value = pendingAmount.value
   balances.value[coin.value] = available.value - value
   records.value.unshift({
     time: new Date().toLocaleString('zh-CN', { hour12: false }).replaceAll('/', '-'),
@@ -63,6 +73,9 @@ function submit() {
   })
   amount.value = ''
   ElMessage.success(t('withdrawSubmitted'))
+}
+function goBindPasskey() {
+  go('/bge/hk/zh-CN/user/security/passkey-manage?force=1')
 }
 </script>
 
@@ -294,6 +307,12 @@ function submit() {
       </main>
     </div>
     <Footer />
+
+    <PasskeyGuard
+      v-model="guardOpen"
+      @approved="withdrawApproved"
+      @need-bind="goBindPasskey"
+    />
   </div>
 </template>
 

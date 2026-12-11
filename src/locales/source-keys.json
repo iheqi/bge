@@ -483,6 +483,7 @@
   "法团账户": "acctCorporation",
   "机构账户": "acctInstitution",
   "未认证账户": "acctUnverified",
+  "新客户账户": "accountNewClient",
   "中国香港": "regionHongKong",
   "新加坡": "regionSingapore",
   "被动成交": "spotDealPassive",
@@ -576,5 +577,9 @@
   "不启用": "stpDisabled",
   "Web 交易页": "sourceWeb",
   "限价单": "spotTypeLimit",
-  "市价单": "spotTypeMarket"
+  "市价单": "spotTypeMarket",
+  "绑定过passkey-本设备登录": "accountPasskeyThisDevice",
+  "绑定过passkey-新设备登录": "accountPasskeyNewDevice",
+  "API申请-需问卷": "accountApiQuestionnaire",
+  "API申请-无需问卷": "accountApiNoQuestionnaire"
 }

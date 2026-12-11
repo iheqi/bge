@@ -14,14 +14,25 @@ try {
   /* Storage can be disabled by the browser. */
 }
 export const loggedIn = ref(savedSession === 'in')
-// 100002 passed personal verification, 100003 corporate and 100004
-// institutional; any other account is signed in but not verified yet.
+// The verified demo accounts are listed in the map below; any other account signs in but stays
+// unverified, which is what the KYC gate is for.
 export const accountId = ref(savedAccount?.id ?? null)
 export const kycVerified = ref(savedAccount?.kyc === true)
 export const kycType = ref(savedAccount?.type ?? null)
 
 export function signIn(id) {
-  const type = id === '100002' ? 'person' : id === '100003' ? 'corporation' : id === '100004' ? 'institution' : null
+  // 100005 is a verified retail client who has not bound a passkey yet, so it signs in as 个人.
+  const types = {
+    '100002': 'person',
+    '100003': 'corporation',
+    '100004': 'institution',
+    '100005': 'person',
+    '100006': 'person',
+    '100007': 'person',
+    '100008': 'person',
+    '100009': 'person',
+  }
+  const type = types[id] ?? null
   const profile = { id, kyc: Boolean(type), type }
   loggedIn.value = true
   accountId.value = profile.id

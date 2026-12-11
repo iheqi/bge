@@ -6,6 +6,7 @@ import { ElMessage } from 'element-plus'
 import { computed, ref } from 'vue'
 import { i18n, tr } from './i18n'
 import { go, routePath } from './route'
+import PasskeyGuard from './PasskeyGuard.vue'
 
 const t = (key, params) => i18n.global.t(key, params)
 
@@ -41,6 +42,9 @@ function changeCoin(value) {
 function fillPercent(percent) {
   amount.value = ((available.value * percent) / 100).toFixed(2)
 }
+// 提现 is intercepted: validate first, then the passkey gate runs before the record is written.
+const guardOpen = ref(false)
+const pendingAmount = ref(0)
 function submit() {
   const value = Number(amount.value)
   if (!bank.value) return ElMessage.warning(t('fiatNoCard', { coin: coin.value }))
@@ -48,6 +52,11 @@ function submit() {
   if (value < active.value.min) return ElMessage.warning(t('fiatMinMessage', { min: active.value.min, coin: coin.value }))
   if (value > available.value) return ElMessage.warning(t('insufficientBalance'))
   if (value > remaining.value) return ElMessage.warning(t('withdrawOverQuota'))
+  pendingAmount.value = value
+  guardOpen.value = true
+}
+function withdrawApproved() {
+  const value = pendingAmount.value
   balances.value[coin.value] = available.value - value
   records.value.unshift({
     time: new Date().toLocaleString('zh-CN', { hour12: false }).replaceAll('/', '-'),
@@ -62,6 +71,9 @@ function submit() {
   })
   amount.value = ''
   ElMessage.success(t('withdrawSubmitted'))
+}
+function goBindPasskey() {
+  go('/bge/hk/zh-CN/user/security/passkey-manage?force=1')
 }
 </script>
 
@@ -256,9 +268,14 @@ function submit() {
       </main>
     </div>
     <Footer />
+
+    <PasskeyGuard
+      v-model="guardOpen"
+      @approved="withdrawApproved"
+      @need-bind="goBindPasskey"
+    />
   </div>
 </template>
-
 <style scoped>
 .fiat-main{padding:24px;flex:1;min-width:0}
 .fiat-box{padding:24px 28px 32px;background:#fff}

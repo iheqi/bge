@@ -1,9 +1,10 @@
 import { computed, ref, watch } from 'vue'
 import { accountId } from './session'
 
-// The demo ships four built-in accounts so a walkthrough can show how the console looks for a
-// retail client, a corporation, an institution and someone who has not finished verification. Each
-// one owns its own slice of mock data; nothing here is shared between accounts.
+// The demo ships seven built-in accounts so a walkthrough can show how the console looks for a
+// retail client, a corporation, an institution, a verified client who has not bound a passkey yet,
+// the two passkey login scenarios (key on this device / key only on another device) and someone who
+// has not finished verification. Each one owns its own slice of mock data; nothing is shared.
 export const demoAccounts = [
   {
     id: '100002',
@@ -34,6 +35,85 @@ export const demoAccounts = [
     email: 'ops@atlas-capital.com',
     region: '新加坡',
     scale: 180,
+    apiApplications: [
+      {
+        id: 'APP-2026-100004-01',
+        applicant: '8395620477',
+        remark: 'institution-bot',
+        ipAddresses: '203.0.113.20',
+        authorities: ['readonly', 'trade'],
+        status: 'rejected',
+        reasonKey: 'apiReasonRejected',
+        createdDate: '2026-10-18 10:20:00',
+      },
+      {
+        id: 'APP-2026-100004-02',
+        applicant: '8395620477',
+        remark: 'market-feed',
+        ipAddresses: '203.0.113.21',
+        authorities: ['readonly'],
+        status: 'expired',
+        reasonKey: 'apiReasonExpired',
+        createdDate: '2026-09-02 09:10:00',
+      },
+    ],
+  },
+  {
+    // Verified, but no passkey yet: this is the account that walks the forced binding flow.
+    id: '100005',
+    kind: 'person',
+    label: '新客户账户',
+    kyc: 'person',
+    uid: '8395625120',
+    email: 'hello**welcome@gmail.com',
+    region: '中国香港',
+    scale: 0.5,
+    passkeys: 0,
+  },
+  {
+    // The two passkey login scenarios: one device already holds a key, the other is a new device.
+    id: '100006',
+    kind: 'person',
+    label: '绑定过passkey-本设备登录',
+    kyc: 'person',
+    uid: '8395626871',
+    email: 'same**device@gmail.com',
+    region: '中国香港',
+    scale: 0.8,
+  },
+  {
+    id: '100007',
+    kind: 'person',
+    label: '绑定过passkey-新设备登录',
+    kyc: 'person',
+    uid: '8395627436',
+    email: 'new**device@gmail.com',
+    region: '中国香港',
+    scale: 0.6,
+    passkeyMode: 'new-device',
+  },
+  {
+    id: '100008',
+    kind: 'person',
+    label: 'API申请-需问卷',
+    kyc: 'person',
+    uid: '8395629187',
+    email: 'survey**yes@gmail.com',
+    region: '中国香港',
+    scale: 0.7,
+    apiNew: true,
+    apiQuestionnaire: true,
+  },
+  {
+    id: '100009',
+    kind: 'person',
+    label: 'API申请-无需问卷',
+    kyc: 'person',
+    uid: '8395629702',
+    email: 'survey**no@gmail.com',
+    region: '中国香港',
+    scale: 0.7,
+    apiNew: true,
   },
   {
     id: '200001',
@@ -643,7 +723,35 @@ function buildSecurity(profile) {
     ip: ips[(index + 2) % ips.length],
     region: profile.region,
   }))
-  return { devices, activity }
+  // 通行密钥 are the credentials bound to the account. The count is the demo's main lever: the
+  // institution sits at the 3-item ceiling, while 新客户账户 has none so login can force binding.
+  const seeds = {
+    person: [
+      ['MacBook Pro · Touch ID', 240, 6],
+      ['iPhone 15 · Face ID', 520, 30],
+    ],
+    corporation: [
+      ['Office Mac mini · Touch ID', 300, 12],
+      ['Windows Hello · Surface Pro', 610, 48],
+    ],
+    institution: [
+      ['Ops MacBook · Touch ID', 180, 2],
+      ['iPad Pro · Face ID', 640, 26],
+      ['YubiKey 5C NFC', 900, 72],
+    ],
+    unverified: [],
+  }
+  const names = (seeds[profile.kind] ?? []).slice(0, profile.passkeys ?? Infinity)
+  const passkeys = names.map(([name, age, used], index) => ({
+    id: `pk-${profile.id}-${index + 1}`,
+    name,
+    createdAt: stamp(age),
+    lastUsed: stamp(used),
+    // 本设备登录 finds one of these on the current device; 新设备登录 has them only elsewhere, so
+    // the same account shows the QR flow instead of the biometric prompt.
+    thisDevice: profile.passkeyMode === 'new-device' ? false : index === 0,
+  }))
+  return { devices, activity, passkeys }
 }
 
 // The API keys mirror the operator console list: the masked key, what it may do, whether an IP is
@@ -664,8 +772,7 @@ const API_KEY_SETS = {
       remarks: 'tax-report',
       authorities: ['readonly'],
       ipAddresses: '',
-      env: 'sandbox',
-      state: 'inactive',
+      state: 'valid',
       createdDate: '2026-08-19 14:02:00',
       updatedDate: '2026-09-30 11:05:00',
       risk: ['apiRiskIdle'],
@@ -685,8 +792,7 @@ const API_KEY_SETS = {
       remarks: 'payroll-batch',
       authorities: ['readonly', 'trade'],
       ipAddresses: '198.51.100.21,198.51.100.22',
-      env: 'sandbox',
-      state: 'inactive',
+      state: 'valid',
       createdDate: '2026-07-15 11:45:00',
       updatedDate: '2026-09-05 10:08:00',
       risk: ['apiRiskMultiIp'],
@@ -735,8 +841,7 @@ const API_KEY_SETS = {
       remarks: 'quant-lab',
       authorities: ['readonly', 'trade'],
       ipAddresses: '203.0.113.120',
-      env: 'sandbox',
-      state: 'inactive',
+      state: 'valid',
       createdDate: '2026-10-14 15:20:00',
       updatedDate: '2026-10-14 15:20:00',
       risk: [],
@@ -745,6 +850,9 @@ const API_KEY_SETS = {
 }
 
 function buildApiKeys(profile) {
+  // apiNew accounts have never held an API key: their first application must go through the
+  // sandbox, which is what the two API demo accounts are for.
+  if (profile.apiNew) return []
   const list = API_KEY_SETS[profile.kind]
   if (!list) return []
   const random = makeRandom(numericSeed(profile.id) + 7)

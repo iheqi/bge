@@ -1,76 +1,514 @@
 <script setup>
-import { computed, reactive, ref } from 'vue'
+// API 管理: the client applies for API access here. A brand-new client runs the sandbox flow in
+// 申请记录 (questionnaire when required → sandbox key → testing → report → review → production key);
+// a client who already holds a key creates the next production key directly. Production keys are
+// listed underneath and never offer a create button of their own.
+import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { i18n } from './i18n'
 import { currentAccount, useAccountState } from './demoAccounts'
-import VerifyDialog from './VerifyDialog.vue'
+import PasskeyGuard from './PasskeyGuard.vue'
+import { go } from './route'
+import { buildStatementPdf, downloadBlob } from './pdf'
 
 const t = (key, params) => i18n.global.t(key, params)
-// The key list is editable, so it is stored per demo account on top of that account's seed rows.
-const rows = useAccountState('api-records', currentAccount.value.apiKeys)
+const production = useAccountState('api-production-keys', currentAccount.value.apiKeys)
+const applications = useAccountState('api-applications', currentAccount.value.apiApplications ?? [])
+const questionnaireRequired = computed(() => Boolean(currentAccount.value.apiQuestionnaire))
+// Keys only ever show once in the demo, so the storage keeps the masked form on the seeded rows.
+const API_KEY_LIMIT = 10
+const SANDBOX_URL = 'https://api-sandbox.bg.exchange/hk'
 
 const authNames = { readonly: 'apiRead', trade: 'apiTrade', withdraw: 'text309' }
 const authText = (row) => (row.authorities ?? []).map((a) => t(authNames[a])).join('+')
-// A key lives in one of two environments. Sandbox keys are the ones that have not been verified
-// yet, so 未生效 is what they read as; a verified key sits in production as 生效中. Production is
-// listed first because it is the list a client checks most of the time.
-const envTabs = [
-  { id: 'production', key: 'apiEnvProduction' },
-  { id: 'sandbox', key: 'apiEnvSandbox' },
-]
-const envTab = ref('production')
-// Rows seeded before the split carry no environment: they are the working keys, so production.
-const envOf = (row) => row.env ?? 'production'
-const envRows = computed(() => rows.value.filter((row) => envOf(row) === envTab.value))
-const envCount = (env) => rows.value.filter((row) => envOf(row) === env).length
-const stateKeys = {
-  valid: 'apiActive',
-  inactive: 'apiInactive',
-  expired: 'statusExpired',
-  revoked: 'apiStateRevoked',
-}
-const stateKey = (row) => stateKeys[row.state] ?? 'apiInvalid'
-// The list never shows a whole key; the head and the tail are enough to tell two keys apart.
 const maskKey = (apiKey) => `${apiKey.slice(0, 8)}****${apiKey.slice(-4)}`
 const riskText = (row) => (row.risk ?? []).map((key) => t(key)).join('、')
+const stateKeys = { valid: 'apiActive', expired: 'statusExpired', revoked: 'apiStateRevoked' }
+const stateKey = (row) => stateKeys[row.state] ?? 'apiInvalid'
 
+// 申请单 goes through these states; a rejected or timed-out application is terminal and the client
+// has to start a new one.
+const APP_STATE = {
+  creating: 'apiStateCreating',
+  testing: 'apiStateTesting',
+  generating: 'apiStateGenerating',
+  report: 'apiStateReport',
+  review: 'apiStateReview',
+  effective: 'apiStateEffective',
+  rejected: 'apiStateRejected',
+  expired: 'apiStateExpired',
+}
+const appStateText = (app) => t(APP_STATE[app.status] ?? 'apiInvalid')
+const appTip = (app) => {
+  if (app.status === 'creating') return t('apiCreatingTip')
+  if (app.status === 'generating') return t('apiGeneratingTip')
+  if (app.status === 'expired') return t('apiExpiredTip')
+  if (app.status === 'rejected') return t(app.reasonKey ?? 'apiReasonRejected')
+  return ''
+}
+
+// Every API operation runs behind the passkey gate; this page only keeps what to run afterwards.
+const guardOpen = ref(false)
+let pendingAction = null
+function requirePasskey(action) {
+  pendingAction = action
+  guardOpen.value = true
+}
+function runPending() {
+  const action = pendingAction
+  pendingAction = null
+  action?.()
+}
+function goBindPasskey() {
+  go('/bge/hk/zh-CN/user/security/passkey-manage?force=1')
+}
+
+const formOpen = ref(false)
+const formMode = ref('apply') // apply | edit | prod
+const formRef = ref()
+const editId = ref(null)
+const approvedApp = ref(null)
+const form = reactive({
+  remarks: '',
+  ipAddresses: '',
+  authorities: ['readonly'],
+  purpose: [],
+  experience: '',
+  volume: '',
+})
+const rules = {
+  remarks: [
+    {
+      validator: (_, value, done) =>
+        done(value.trim() ? undefined : new Error(t('apiRemarkRequired'))),
+      trigger: 'blur',
+    },
+  ],
+  ipAddresses: [
+    {
+      validator: (_, value, done) => {
+        const ips = String(value ?? '')
+          .split(/[,\n]/)
+          .map((s) => s.trim())
+          .filter(Boolean)
+        const valid = ips.every(
+          (ip) =>
+            /^(\d{1,3}\.){3}\d{1,3}$/.test(ip) && ip.split('.').every((n) => Number(n) <= 255),
+        )
+        done(
+          !valid
+            ? new Error(t('apiIpInvalid'))
+            : ips.length > 10
+              ? new Error(t('apiIpLimit'))
+              : undefined,
+        )
+      },
+      trigger: 'blur',
+    },
+  ],
+}
+function resetForm() {
+  editId.value = null
+  approvedApp.value = null
+  Object.assign(form, {
+    remarks: '',
+    ipAddresses: '',
+    authorities: ['readonly'],
+    purpose: [],
+    experience: '',
+    volume: '',
+  })
+  formRef.value?.clearValidate()
+}
+function openApply() {
+  requirePasskey(() => {
+    resetForm()
+    formMode.value = 'apply'
+    formOpen.value = true
+  })
+}
+function openEdit(row) {
+  requirePasskey(() => {
+    editId.value = row.id
+    approvedApp.value = null
+    formMode.value = 'edit'
+    Object.assign(form, {
+      remarks: row.remarks ?? '',
+      ipAddresses: row.ipAddresses ?? '',
+      authorities: [...(row.authorities ?? ['readonly'])],
+      purpose: [],
+      experience: '',
+      volume: '',
+    })
+    formRef.value?.clearValidate()
+    formOpen.value = true
+  })
+}
+function openCreateProd(app) {
+  requirePasskey(() => {
+    editId.value = null
+    approvedApp.value = app
+    formMode.value = 'prod'
+    Object.assign(form, {
+      remarks: app.remarks ?? '',
+      ipAddresses: app.ipAddresses ?? '',
+      authorities: [...(app.authorities ?? ['readonly'])],
+      purpose: [],
+      experience: '',
+      volume: '',
+    })
+    formRef.value?.clearValidate()
+    formOpen.value = true
+  })
+}
+function reapply(app) {
+  requirePasskey(() => {
+    editId.value = null
+    approvedApp.value = null
+    formMode.value = 'apply'
+    Object.assign(form, {
+      remarks: app.remarks ?? '',
+      ipAddresses: app.ipAddresses ?? '',
+      authorities: [...(app.authorities ?? ['readonly'])],
+      purpose: [],
+      experience: '',
+      volume: '',
+    })
+    formRef.value?.clearValidate()
+    formOpen.value = true
+    ElMessage.success(t('apiReapplyDone'))
+  })
+}
+
+// One-time secret dialog. The demo stores only the masked key; the dialog is the only place the
+// full Key and Secret appear.
+const secretInfo = ref(null)
+const savedConfirm = ref(false)
+function openSecret(info) {
+  secretInfo.value = info
+  savedConfirm.value = false
+}
+function closeSecret() {
+  if (!savedConfirm.value) return ElMessage.warning(t('apiMustSave'))
+  secretInfo.value = null
+}
+async function copy(value) {
+  try {
+    await navigator.clipboard.writeText(value)
+    ElMessage.success(t('apiCopied'))
+  } catch {
+    ElMessage.error(t('apiCopyFailed'))
+  }
+}
+
+const now = () => new Date().toLocaleString('sv-SE').slice(0, 19)
+const randomKey = () => `dccb2137${crypto.randomUUID().replace(/-/g, '').slice(0, 20)}8fee`
+const randomSecret = () => `demo_secret_${crypto.randomUUID()}`
+const sandboxExpiry = () => {
+  const date = new Date()
+  date.setDate(date.getDate() + 90)
+  return date.toLocaleDateString('sv-SE')
+}
+function makeKey(values) {
+  const stamp = now()
+  return {
+    ...values,
+    id: crypto.randomUUID(),
+    state: 'valid',
+    createdDate: stamp,
+    updatedDate: stamp,
+    apiKey: randomKey(),
+    secret: randomSecret(),
+    risk: [],
+  }
+}
+function createProduction(values) {
+  const row = makeKey(values)
+  production.value = [row, ...production.value]
+  openSecret({ titleKey: 'apiSaveSecretTitle', apiKey: row.apiKey, secret: row.secret })
+  ElMessage.success(t('apiProdCreated'))
+  return row
+}
+function scheduleAdvance(id, status, delay = 2600) {
+  setTimeout(() => {
+    const app = applications.value.find((item) => item.id === id)
+    if (!app) return
+    if (app.status !== 'creating' && app.status !== 'generating') return
+    app.status = status
+    applications.value = [...applications.value]
+  }, delay)
+}
+function submitApplication(values) {
+  const app = {
+    id: `APP-${Date.now()}`,
+    applicant: currentAccount.value.uid,
+    remark: values.remarks,
+    ipAddresses: values.ipAddresses,
+    authorities: [...values.authorities],
+    status: 'creating',
+    createdDate: now(),
+    questionnaire: {
+      purpose: [...form.purpose],
+      experience: form.experience,
+      volume: form.volume,
+    },
+  }
+  const apiKey = randomKey()
+  const secret = randomSecret()
+  app.sandboxKey = maskKey(apiKey)
+  app.sandboxExpires = sandboxExpiry()
+  applications.value = [app, ...applications.value]
+  openSecret({
+    titleKey: 'apiSandboxTitle',
+    apiKey,
+    secret,
+    sandbox: { address: SANDBOX_URL, expires: app.sandboxExpires },
+  })
+  ElMessage.success(t('apiApplySubmitted'))
+  scheduleAdvance(app.id, 'testing')
+}
+
+async function save() {
+  if (!(await formRef.value.validate().catch(() => false))) return
+  if (
+    questionnaireRequired.value &&
+    formMode.value === 'apply' &&
+    (!form.purpose.length || !form.experience || !form.volume)
+  )
+    return ElMessage.warning(t('apiQuestionnaireRequired'))
+  const values = {
+    remarks: form.remarks.trim(),
+    ipAddresses: form.ipAddresses
+      .split(/[,\n]/)
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .join(','),
+    authorities: [...form.authorities],
+  }
+  if (formMode.value === 'edit') {
+    const row = production.value.find((item) => item.id === editId.value)
+    if (row) Object.assign(row, values, { updatedDate: now() })
+    production.value = [...production.value]
+    formOpen.value = false
+    resetForm()
+    ElMessage.success(t('apiUpdated'))
+    return
+  }
+  if (formMode.value === 'prod') {
+    if (production.value.length >= API_KEY_LIMIT) return ElMessage.warning(t('apiLimit'))
+    const row = createProduction(values)
+    const app = approvedApp.value
+    if (app) {
+      app.keyCreated = true
+      app.keyId = row.id
+      applications.value = [...applications.value]
+    }
+    formOpen.value = false
+    resetForm()
+    return
+  }
+  // 存量客户 already hold a key, so their next application is created directly; first-time
+  // clients go through the sandbox and land in 申请记录.
+  if (production.value.length) {
+    if (production.value.length >= API_KEY_LIMIT) return ElMessage.warning(t('apiLimit'))
+    createProduction(values)
+  } else {
+    submitApplication(values)
+  }
+  formOpen.value = false
+  resetForm()
+}
+
+function confirmTest(app) {
+  requirePasskey(() => {
+    app.status = 'generating'
+    applications.value = [...applications.value]
+    ElMessage.success(t('apiGenTestReportDone'))
+    scheduleAdvance(app.id, 'report')
+  })
+}
+function mockApprove(app) {
+  requirePasskey(() => {
+    app.status = 'effective'
+    applications.value = [...applications.value]
+    ElMessage.success(t('apiApprovedTip'))
+  })
+}
+function mockReject(app) {
+  requirePasskey(() => {
+    app.status = 'rejected'
+    app.reasonKey = 'apiReasonRejected'
+    applications.value = [...applications.value]
+    ElMessage.success(t('apiMockRejected'))
+  })
+}
+
+// 签署报告: report summary, signature pad, then the application moves to review.
+const signOpen = ref(false)
+const signApp = ref(null)
+const signer = ref('')
+const signed = ref(false)
+const signCanvas = ref()
+let drawing = false
+function openSign(app) {
+  requirePasskey(() => {
+    signApp.value = app
+    signer.value = ''
+    signed.value = false
+    signOpen.value = true
+    nextTick(clearSign)
+  })
+}
+function canvasPoint(event) {
+  const rect = signCanvas.value.getBoundingClientRect()
+  return {
+    x: ((event.clientX - rect.left) / rect.width) * signCanvas.value.width,
+    y: ((event.clientY - rect.top) / rect.height) * signCanvas.value.height,
+  }
+}
+function startDraw(event) {
+  if (!signCanvas.value) return
+  drawing = true
+  const ctx = signCanvas.value.getContext('2d')
+  const { x, y } = canvasPoint(event)
+  ctx.beginPath()
+  ctx.moveTo(x, y)
+  ctx.lineTo(x + 0.5, y + 0.5)
+  ctx.strokeStyle = '#171d27'
+  ctx.lineWidth = 2
+  ctx.stroke()
+  signed.value = true
+}
+function draw(event) {
+  if (!drawing || !signCanvas.value) return
+  const ctx = signCanvas.value.getContext('2d')
+  const { x, y } = canvasPoint(event)
+  ctx.lineTo(x, y)
+  ctx.strokeStyle = '#171d27'
+  ctx.lineWidth = 2
+  ctx.lineCap = 'round'
+  ctx.stroke()
+}
+function endDraw() {
+  drawing = false
+}
+function clearSign() {
+  const canvas = signCanvas.value
+  if (!canvas) return
+  canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height)
+  signed.value = false
+}
+function downloadReport(app) {
+  if (!app?.id) return
+  const blob = buildStatementPdf({
+    title: 'BGE API Test Report',
+    subtitle: `Application ${app.id}`,
+    meta: [
+      ['Applicant', String(app.applicant)],
+      ['Permissions', (app.authorities ?? []).join(', ')],
+      ['Sandbox key', app.sandboxKey ?? '-'],
+      ['Result', '37 / 37 passed'],
+    ],
+    table: {
+      head: ['Item', 'Result'],
+      rows: [
+        ['Pass', '37'],
+        ['Fail', '0'],
+        ['Skip', '0'],
+      ],
+    },
+    note: 'Generated by the BGE demo. Figures are simulated.',
+  })
+  downloadBlob(blob, `api-test-report-${app.id}.pdf`)
+}
+function submitSign() {
+  if (!signer.value.trim()) return ElMessage.warning(t('apiSignerRequired'))
+  if (!signed.value) return ElMessage.warning(t('apiSignatureRequired'))
+  if (signApp.value) {
+    signApp.value.status = 'review'
+    signApp.value.signer = signer.value.trim()
+    applications.value = [...applications.value]
+  }
+  signOpen.value = false
+  ElMessage.success(t('apiSignDone'))
+}
+
+// Production key actions.
 const detail = ref(null)
-// The account may hold this many keys. The detail panel counts against the same number the form
-// refuses to go past.
-const API_KEY_LIMIT = 10
+function view(row) {
+  requirePasskey(() => {
+    detail.value = row
+  })
+}
+function remove(row) {
+  requirePasskey(async () => {
+    try {
+      await ElMessageBox.confirm(t('apiDeleteConfirm'), t('apiDeleteTitle'), {
+        confirmButtonText: t('apiConfirm'),
+        cancelButtonText: t('text183'),
+        type: 'warning',
+      })
+    } catch {
+      return
+    }
+    production.value = production.value.filter((item) => item.id !== row.id)
+    ElMessage.success(t('apiDeleted'))
+  })
+}
+
 // The interface list the console groups by scenario: what a key is allowed to do reads better
 // against the endpoints it opens than as the bare word 读取 or 交易.
 const API_GROUPS = [
-  ['apiGroupMarket', null, [
-    ['GET /v1/currencies', 'apiEpCurrencies'],
-    ['GET /v1/currencies/{currency}', 'apiEpCurrency'],
-    ['GET /v1/products', 'apiEpProducts'],
-    ['GET /v1/products/{product}', 'apiEpProduct'],
-    ['GET /public/v1/products/{pair}/orderbook', 'apiEpOrderbook'],
-    ['GET /public/v1/products/{pair}/ticker', 'apiEpTicker'],
-    ['GET /public/v1/products/{pair}/trades', 'apiEpTrades'],
-    ['GET /public/v1/products/{pair}/candles', 'apiEpCandles'],
-  ]],
-  ['apiGroupAccount', 'readonly', [
-    ['GET /v1/accounts', 'apiEpAccounts'],
-    ['GET /v1/accounts/{currency}', 'apiEpAccount'],
-  ]],
-  ['apiGroupOrder', 'readonly', [
-    ['GET /v1/orders', 'apiEpOrders'],
-    ['GET /v1/orders/{order_id}', 'apiEpOrder'],
-    ['GET /v1/orders/single/{client_oid}', 'apiEpOrderByClientId'],
-    ['GET /v1/fills', 'apiEpFills'],
-  ]],
-  ['apiGroupTrade', 'trade', [
-    ['POST /v1/orders', 'apiEpCreateOrder'],
-    ['DELETE /v1/orders/{order_id}', 'apiEpCancelOrder'],
-    ['DELETE /v1/orders/single/{client_oid}', 'apiEpCancelByClientId'],
-    ['DELETE /v1/orders', 'apiEpCancelAll'],
-  ]],
-  ['apiGroupTransfer', 'withdraw', [
-    ['POST /v1/deposits/account', 'apiEpFundingIn'],
-    ['POST /v1/withdrawals/account', 'apiEpFundingOut'],
-  ]],
+  [
+    'apiGroupMarket',
+    null,
+    [
+      ['GET /v1/currencies', 'apiEpCurrencies'],
+      ['GET /v1/currencies/{currency}', 'apiEpCurrency'],
+      ['GET /v1/products', 'apiEpProducts'],
+      ['GET /v1/products/{product}', 'apiEpProduct'],
+      ['GET /public/v1/products/{pair}/orderbook', 'apiEpOrderbook'],
+      ['GET /public/v1/products/{pair}/ticker', 'apiEpTicker'],
+      ['GET /public/v1/products/{pair}/trades', 'apiEpTrades'],
+      ['GET /public/v1/products/{pair}/candles', 'apiEpCandles'],
+    ],
+  ],
+  [
+    'apiGroupAccount',
+    'readonly',
+    [
+      ['GET /v1/accounts', 'apiEpAccounts'],
+      ['GET /v1/accounts/{currency}', 'apiEpAccount'],
+    ],
+  ],
+  [
+    'apiGroupOrder',
+    'readonly',
+    [
+      ['GET /v1/orders', 'apiEpOrders'],
+      ['GET /v1/orders/{order_id}', 'apiEpOrder'],
+      ['GET /v1/orders/single/{client_oid}', 'apiEpOrderByClientId'],
+      ['GET /v1/fills', 'apiEpFills'],
+    ],
+  ],
+  [
+    'apiGroupTrade',
+    'trade',
+    [
+      ['POST /v1/orders', 'apiEpCreateOrder'],
+      ['DELETE /v1/orders/{order_id}', 'apiEpCancelOrder'],
+      ['DELETE /v1/orders/single/{client_oid}', 'apiEpCancelByClientId'],
+      ['DELETE /v1/orders', 'apiEpCancelAll'],
+    ],
+  ],
+  [
+    'apiGroupTransfer',
+    'withdraw',
+    [
+      ['POST /v1/deposits/account', 'apiEpFundingIn'],
+      ['POST /v1/withdrawals/account', 'apiEpFundingOut'],
+    ],
+  ],
 ]
 const permitTree = computed(() =>
   API_GROUPS.map(([groupKey, perm, endpoints]) => ({
@@ -85,8 +523,6 @@ const permitTree = computed(() =>
     })),
   })),
 )
-// Every group starts open, and the endpoints a key may call start ticked: the public ones need no
-// permission, the rest are ticked when the key holds what the group asks for.
 const permitExpanded = API_GROUPS.map(([groupKey]) => groupKey)
 const permitChecked = computed(() =>
   permitTree.value
@@ -94,142 +530,259 @@ const permitChecked = computed(() =>
     .flatMap((group) => group.children.map((child) => child.id)),
 )
 
-const verification = ref(false)
-const editId = ref(null)
-const formRef = ref()
-const form = reactive({ remarks: '', ipAddresses: '', authorities: ['readonly'] })
-let pending = null
-const rules = {
-  remarks: [
-    {
-      validator: (_, value, done) =>
-        done(value.trim() ? undefined : new Error(t('apiRemarkRequired'))),
-      trigger: 'blur',
-    },
-  ],
-  // Binding an IP is optional: an empty field is what the list shows as 免绑.
-  ipAddresses: [
-    {
-      validator: (_, value, done) => {
-        const ips = value
-          .split(/[,\n]/)
-          .map((s) => s.trim())
-          .filter(Boolean)
-        const valid = ips.every(
-          (ip) => /^(\d{1,3}\.){3}\d{1,3}$/.test(ip) && ip.split('.').every((n) => Number(n) <= 255),
-        )
-        done(
-          !valid ? new Error(t('apiIpInvalid')) : ips.length > 10 ? new Error(t('apiIpLimit')) : undefined,
-        )
-      },
-      trigger: 'blur',
-    },
-  ],
-}
-function edit(row) {
-  if (!row && rows.value.length >= API_KEY_LIMIT) return ElMessage.warning(t('apiLimit'))
-  editId.value = row?.id ?? null
-  Object.assign(form, {
-    remarks: row?.remarks ?? '',
-    ipAddresses: row?.ipAddresses ?? '',
-    authorities: [...(row?.authorities ?? ['readonly'])],
+onMounted(() => {
+  // The demo advances the two system-side states on its own: the sandbox email going out and the
+  // report finishing. Real builds would push these from the backend.
+  applications.value.forEach((app) => {
+    if (app.status === 'creating') scheduleAdvance(app.id, 'testing')
+    if (app.status === 'generating') scheduleAdvance(app.id, 'report')
   })
-  formRef.value?.clearValidate()
-  window.scrollTo({ top: 0, behavior: 'smooth' })
-}
-function resetForm() {
-  editId.value = null
-  Object.assign(form, { remarks: '', ipAddresses: '', authorities: ['readonly'] })
-  formRef.value?.clearValidate()
-}
-// The three-field identity check lives in VerifyDialog; this page only remembers what to run once
-// it passes.
-function verify(action) {
-  pending = action
-  verification.value = true
-}
-function runPending() {
-  const action = pending
-  pending = null
-  action?.()
-}
-async function save() {
-  if (!(await formRef.value.validate().catch(() => false))) return
-  const values = {
-    remarks: form.remarks.trim(),
-    ipAddresses: form.ipAddresses
-      .split(/[,\n]/)
-      .map((s) => s.trim())
-      .filter(Boolean)
-      .join(','),
-    authorities: [...form.authorities],
-  }
-  const id = editId.value
-  const now = new Date().toLocaleString('sv-SE')
-  verify(() => {
-    if (id) {
-      Object.assign(
-        rows.value.find((row) => row.id === id),
-        values,
-        // Touching the key — rights, remarks or IPs — is what 最近修改 records.
-        { updatedDate: now },
-      )
-    } else {
-      const token = crypto.randomUUID()
-      const row = {
-        ...values,
-        id: token,
-        // A new key starts in the sandbox and is not live until the operator verifies it, so it is
-        // created 未生效; moving it to production is done in the 管理后台, not from this list.
-        env: 'sandbox',
-        state: 'inactive',
-        createdDate: now,
-        updatedDate: now,
-        apiKey: `dccb2137${token.replace(/-/g, '').slice(0, 20)}8fee`,
-        secret: `demo_secret_${crypto.randomUUID()}`,
-        risk: [],
-      }
-      rows.value.unshift(row)
-      envTab.value = 'sandbox'
-      detail.value = row
-    }
-    resetForm()
-    ElMessage.success(t(id ? 'apiUpdated' : 'apiCreated'))
-  })
-}
-async function remove(row) {
-  try {
-    await ElMessageBox.confirm(t('apiDeleteConfirm'), t('apiDeleteTitle'), {
-      confirmButtonText: t('apiConfirm'),
-      cancelButtonText: t('text183'),
-      type: 'warning',
-    })
-  } catch {
-    return
-  }
-  verify(() => {
-    rows.value = rows.value.filter((r) => r.id !== row.id)
-    ElMessage.success(t('apiDeleted'))
-  })
-}
-// 验证 happens in the 管理后台, so this list is read-only about it: a key waiting for that check
-// reads as 未生效 and only shows up under 生产 once the operator has approved it.
+})
 </script>
 <template>
   <section class="api-record api-key-records">
     <div class="api-head">
-      <h2 class="api-bar-title">{{ $t('text051') }}</h2>
-      <a class="api-doc-link">{{ $t('text052') }}</a>
+      <h2 class="api-bar-title">{{ $t('apiCreateTitle') }}</h2>
+      <div class="api-head-actions">
+        <a class="api-doc-link">{{ $t('text052') }}</a>
+        <button
+          type="button"
+          class="api-apply"
+          @click="openApply"
+        >
+          {{ $t('apiApplyBtn') }}
+        </button>
+      </div>
     </div>
-    <div class="api-columns">
+
+    <section class="api-flow">
+      <b>{{ $t('apiFlowTitle') }}</b>
+      <p>{{ $t('apiFlowHint') }}</p>
+    </section>
+
+    <h2 class="api-bar-title api-record-title">{{ $t('apiApplicationTitle') }}</h2>
+    <el-table
+      :data="applications"
+      :header-cell-style="{ background: '#f4f6f9', color: '#697585', fontWeight: '400' }"
+      :empty-text="$t('text066')"
+    >
+      <el-table-column
+        prop="applicant"
+        :label="$t('apiApplicant')"
+        min-width="130"
+      />
+      <el-table-column
+        prop="remark"
+        :label="$t('apiRemarkColumn')"
+        min-width="150"
+      />
+      <el-table-column
+        :label="$t('apiPermissions')"
+        min-width="150"
+      >
+        <template #default="{ row }">{{ authText(row) }}</template>
+      </el-table-column>
+      <el-table-column
+        prop="createdDate"
+        :label="$t('apiApplyTime')"
+        min-width="170"
+      />
+      <el-table-column
+        :label="$t('text063')"
+        min-width="150"
+      >
+        <template #default="{ row }">
+          <el-tooltip
+            :content="appTip(row)"
+            placement="top"
+            :disabled="!appTip(row)"
+          >
+            <em :class="'api-state api-state-' + row.status">{{ appStateText(row) }}</em>
+          </el-tooltip>
+        </template>
+      </el-table-column>
+      <el-table-column
+        :label="$t('text065')"
+        width="220"
+        fixed="right"
+      >
+        <template #default="{ row }">
+          <el-button
+            v-if="row.status === 'testing'"
+            link
+            class="api-action"
+            @click="confirmTest(row)"
+            >{{ $t('apiGenTestReport') }}</el-button
+          >
+          <el-button
+            v-else-if="row.status === 'report'"
+            link
+            class="api-action"
+            @click="openSign(row)"
+            >{{ $t('apiSignReport') }}</el-button
+          >
+          <template v-else-if="row.status === 'review'">
+            <el-button
+              link
+              class="api-action"
+              @click="mockApprove(row)"
+              >{{ $t('apiMockApprove') }}</el-button
+            ><el-button
+              link
+              class="api-action api-danger"
+              @click="mockReject(row)"
+              >{{ $t('apiMockReject') }}</el-button
+            >
+          </template>
+          <el-button
+            v-else-if="row.status === 'effective' && !row.keyCreated"
+            link
+            class="api-action"
+            @click="openCreateProd(row)"
+            >{{ $t('apiCreateProd') }}</el-button
+          >
+          <el-button
+            v-else-if="row.status === 'rejected' || row.status === 'expired'"
+            link
+            class="api-action"
+            @click="reapply(row)"
+            >{{ $t('apiReapply') }}</el-button
+          >
+          <span
+            v-else
+            class="api-muted"
+            >—</span
+          >
+        </template>
+      </el-table-column>
+    </el-table>
+
+    <h2 class="api-bar-title api-record-title">{{ $t('apiProductionTitle') }}</h2>
+    <el-table
+      :data="production"
+      row-key="id"
+      :header-cell-style="{ background: '#f4f6f9', color: '#697585', fontWeight: '400' }"
+      :empty-text="$t('text066')"
+    >
+      <el-table-column
+        prop="remarks"
+        :label="$t('apiRemarkColumn')"
+        min-width="140"
+      />
+      <el-table-column
+        :label="$t('apiKeyColumn')"
+        min-width="210"
+      >
+        <template #default="{ row }"
+          ><span class="api-masked-key">{{ maskKey(row.apiKey) }}</span></template
+        >
+      </el-table-column>
+      <el-table-column
+        :label="$t('apiIpBinding')"
+        min-width="170"
+      >
+        <template #default="{ row }">{{ row.ipAddresses || $t('apiIpUnbound') }}</template>
+      </el-table-column>
+      <el-table-column
+        :label="$t('apiPermissions')"
+        min-width="140"
+      >
+        <template #default="{ row }">{{ authText(row) }}</template>
+      </el-table-column>
+      <el-table-column
+        :label="$t('text063')"
+        min-width="110"
+      >
+        <template #default="{ row }">
+          <em :class="'api-state api-state-' + (row.state ?? 'valid')">{{ $t(stateKey(row)) }}</em>
+        </template>
+      </el-table-column>
+      <el-table-column
+        :label="$t('apiRisk')"
+        min-width="160"
+      >
+        <template #default="{ row }">{{ (row.risk ?? []).length ? riskText(row) : '—' }}</template>
+      </el-table-column>
+      <el-table-column
+        prop="createdDate"
+        :label="$t('text064')"
+        min-width="170"
+      />
+      <el-table-column
+        :label="$t('text065')"
+        width="230"
+        fixed="right"
+      >
+        <template #default="{ row }">
+          <el-button
+            link
+            class="api-action"
+            @click="view(row)"
+            >{{ $t('apiView') }}</el-button
+          ><el-button
+            link
+            class="api-action"
+            @click="openEdit(row)"
+            >{{ $t('apiEdit') }}</el-button
+          ><el-button
+            link
+            class="api-action api-danger"
+            @click="remove(row)"
+            >{{ $t('text182') }}</el-button
+          >
+        </template>
+      </el-table-column>
+    </el-table>
+
+    <PasskeyGuard
+      v-model="guardOpen"
+      @approved="runPending"
+      @need-bind="goBindPasskey"
+    />
+
+    <!-- 申请 / 编辑生产密钥 forms; the questionnaire only shows for accounts that need it. -->
+    <el-dialog
+      v-model="formOpen"
+      :title="formMode === 'edit' ? $t('apiEditTitle') : $t('apiCreateTitle')"
+      width="760px"
+      align-center
+    >
+      <div
+        v-if="questionnaireRequired && formMode === 'apply'"
+        class="api-steps"
+      >
+        <span class="active">1 {{ $t('apiStepQuestionnaire') }}</span>
+        <em>→</em><span>2 {{ $t('apiStepReview') }}</span> <em>→</em
+        ><span>3 {{ $t('apiStepCreate') }}</span>
+      </div>
       <el-form
         ref="formRef"
-        class="api-form"
         :model="form"
         :rules="rules"
         label-position="top"
         @submit.prevent="save"
       >
+        <template v-if="questionnaireRequired && formMode === 'apply'">
+          <p class="api-q">{{ $t('apiPurposeLabel') }}</p>
+          <el-checkbox-group v-model="form.purpose">
+            <el-checkbox value="trade">{{ $t('apiPurposeTrade') }}</el-checkbox>
+            <el-checkbox value="market">{{ $t('apiPurposeMarket') }}</el-checkbox>
+          </el-checkbox-group>
+          <p class="api-q">{{ $t('apiExperienceLabel') }}</p>
+          <el-radio-group v-model="form.experience">
+            <el-radio value="none">{{ $t('apiExpNone') }}</el-radio>
+            <el-radio value="0-2">{{ $t('apiExp02') }}</el-radio>
+            <el-radio value="2-5">{{ $t('apiExp25') }}</el-radio>
+            <el-radio value="5+">{{ $t('apiExp5') }}</el-radio>
+          </el-radio-group>
+          <p class="api-q">{{ $t('apiVolumeLabel') }}</p>
+          <el-radio-group v-model="form.volume">
+            <el-radio value="v1">{{ $t('apiVol1') }}</el-radio>
+            <el-radio value="v2">{{ $t('apiVol2') }}</el-radio>
+            <el-radio value="v3">{{ $t('apiVol3') }}</el-radio>
+            <el-radio value="v4">{{ $t('apiVol4') }}</el-radio>
+          </el-radio-group>
+        </template>
         <el-form-item
           :label="$t('apiRemark')"
           prop="remarks"
@@ -247,7 +800,7 @@ async function remove(row) {
           <el-input
             v-model="form.ipAddresses"
             type="textarea"
-            :rows="3"
+            :rows="2"
             :placeholder="$t('apiBindIpPlaceholder')"
           />
         </el-form-item>
@@ -261,112 +814,164 @@ async function remove(row) {
             ><el-checkbox value="withdraw">{{ $t('text309') }}</el-checkbox>
           </el-checkbox-group>
         </el-form-item>
+        <p
+          v-if="formMode === 'prod'"
+          class="api-scope-hint"
+        >
+          {{ $t('apiProdLocked') }}
+        </p>
         <button
           class="api-submit"
           type="submit"
         >
-          {{ editId ? $t('apiModify') : $t('apiCreateBtn') }}
+          {{
+            formMode === 'edit'
+              ? $t('apiModify')
+              : formMode === 'prod'
+                ? $t('apiCreateProd')
+                : $t('apiSignSubmit')
+          }}
         </button>
-        <a
-          v-if="editId"
-          class="api-cancel-edit"
-          @click="resetForm"
-          >{{ $t('apiCancelEdit') }}</a
+        <button
+          type="button"
+          class="api-cancel-form"
+          @click="formOpen = false"
         >
+          {{ $t('text183') }}
+        </button>
       </el-form>
-      <div class="api-notes">
-        <h3>{{ $t('text053') }}</h3>
-        <div class="api-notes-box">
-          <p>{{ $t('text054') }}</p>
-          <p>{{ $t('text055') }}</p>
-          <p>{{ $t('text056') }}</p>
-          <p>{{ $t('text057') }}</p>
-          <p>{{ $t('text058') }}<a>{{ $t('text059') }}</a></p>
-        </div>
-      </div>
-    </div>
+    </el-dialog>
 
-    <h2 class="api-bar-title api-record-title">{{ $t('apiRecordsTitle') }}</h2>
-    <!-- 沙箱 and 生产 are separate lists: a key belongs to exactly one environment at a time. -->
-    <div
-      class="api-env-tabs"
-      role="tablist"
+    <!-- Key and Secret appear once; the dialog cannot close until the client confirms saving. -->
+    <el-dialog
+      :model-value="!!secretInfo"
+      :title="$t(secretInfo?.titleKey ?? 'apiSaveSecretTitle')"
+      width="560px"
+      align-center
+      :close-on-click-modal="false"
+      :show-close="false"
     >
-      <button
-        v-for="item in envTabs"
-        :key="item.id"
-        type="button"
-        role="tab"
-        :aria-selected="envTab === item.id"
-        :class="{ active: envTab === item.id }"
-        @click="envTab = item.id"
+      <p class="api-secret-warning">{{ $t('apiSaveSecretHint') }}</p>
+      <div
+        v-if="secretInfo?.sandbox"
+        class="api-secret-row"
       >
-        {{ $t(item.key) }} ({{ envCount(item.id) }})
+        <span>{{ $t('apiSandboxAddress') }}</span>
+        <b>{{ secretInfo.sandbox.address }}</b>
+      </div>
+      <div
+        v-if="secretInfo?.sandbox"
+        class="api-secret-row"
+      >
+        <span>{{ $t('apiSandboxExpiry') }}</span>
+        <b>{{ secretInfo.sandbox.expires }}</b>
+      </div>
+      <div class="api-secret-row">
+        <span>{{ $t('apiKeyColumn') }}</span>
+        <b class="api-masked-key">{{ secretInfo?.apiKey }}</b>
+        <button
+          type="button"
+          class="api-copy"
+          @click="copy(secretInfo?.apiKey)"
+        >
+          {{ $t('apiCopied') }}
+        </button>
+      </div>
+      <div class="api-secret-row">
+        <span>{{ $t('apiSecret') }}</span>
+        <b class="api-masked-key">{{ secretInfo?.secret }}</b>
+        <button
+          type="button"
+          class="api-copy"
+          @click="copy(secretInfo?.secret)"
+        >
+          {{ $t('apiCopied') }}
+        </button>
+      </div>
+      <el-checkbox
+        v-model="savedConfirm"
+        class="api-saved"
+        >{{ $t('apiSavedConfirm') }}</el-checkbox
+      >
+      <div class="api-dialog-actions">
+        <button
+          type="button"
+          class="api-dialog-confirm"
+          @click="closeSecret"
+        >
+          {{ $t('apiConfirm') }}
+        </button>
+      </div>
+    </el-dialog>
+
+    <!-- 签署测试报告 -->
+    <el-dialog
+      v-model="signOpen"
+      :title="$t('apiSignTitle')"
+      width="620px"
+      align-center
+    >
+      <p class="key-detail-title">{{ $t('apiReportTitle') }}</p>
+      <dl class="api-report-meta">
+        <dt>{{ $t('apiApplicant') }}</dt>
+        <dd>{{ signApp?.applicant }}</dd>
+        <dt>{{ $t('apiPermissions') }}</dt>
+        <dd>{{ authText(signApp ?? {}) }}</dd>
+        <dt>{{ $t('apiKeyColumn') }}</dt>
+        <dd>{{ signApp?.sandboxKey ?? '—' }}</dd>
+        <dt>{{ $t('apiReportResult') }}</dt>
+        <dd>{{ $t('apiReportResult') }}</dd>
+      </dl>
+      <button
+        type="button"
+        class="api-download"
+        @click="downloadReport(signApp)"
+      >
+        {{ $t('apiDownloadReport') }}
       </button>
-    </div>
-    <p
-      v-if="envTab === 'sandbox'"
-      class="api-env-hint"
-    >
-      {{ $t('apiSandboxHint') }}
-    </p>
-    <el-table
-      :data="envRows"
-      row-key="id"
-      :empty-text="$t('text066')"
-      :header-cell-style="{ background: '#f4f6f9', color: '#697585', fontWeight: '400' }"
-    >
-      <el-table-column
-        prop="remarks"
-        :label="$t('apiRemarkColumn')"
-        min-width="150"
+      <p class="api-q">{{ $t('apiSignerName') }}</p>
+      <el-input
+        v-model="signer"
+        maxlength="32"
+        :placeholder="$t('apiSignerName')"
       />
-      <el-table-column
-        :label="$t('apiKeyColumn')"
-        min-width="170"
-      ><template #default="{ row }"><span class="api-masked-key">{{ maskKey(row.apiKey) }}</span></template></el-table-column>
-      <el-table-column
-        :label="$t('apiPermissions')"
-        min-width="150"
-      ><template #default="{ row }">{{ authText(row) }}</template></el-table-column>
-      <el-table-column
-        :label="$t('apiIpBinding')"
-        min-width="130"
-      ><template #default="{ row }">{{ row.ipAddresses || $t('apiIpUnbound') }}</template></el-table-column>
-      <el-table-column
-        :label="$t('text063')"
-        width="110"
-      ><template #default="{ row }"><em :class="'api-state api-state-' + row.state">{{ $t(stateKey(row)) }}</em></template></el-table-column>
-      <el-table-column
-        :label="$t('apiRisk')"
-        min-width="180"
-      ><template #default="{ row }">{{ (row.risk ?? []).length ? riskText(row) : '—' }}</template></el-table-column>
-      <el-table-column
-        :label="$t('text065')"
-        width="240"
-        fixed="right"
-      ><template #default="{ row }"><el-button
-        link
-        class="api-action"
-        @click="verify(() => (detail = row))"
-        >{{ $t('apiView') }}</el-button
-      ><el-button
-        link
-        class="api-action"
-        @click="edit(row)"
-        >{{ $t('apiEdit') }}</el-button
-      ><el-button
-        link
-        class="api-action api-danger"
-        @click="remove(row)"
-        >{{ $t('text182') }}</el-button></template></el-table-column>
-    </el-table>
+      <p class="api-q">{{ $t('apiSignHint') }}</p>
+      <canvas
+        ref="signCanvas"
+        class="api-sign-canvas"
+        width="540"
+        height="150"
+        @pointerdown="startDraw"
+        @pointermove="draw"
+        @pointerup="endDraw"
+        @pointerleave="endDraw"
+      />
+      <button
+        type="button"
+        class="api-clear-sign"
+        @click="clearSign"
+      >
+        {{ $t('apiClearSign') }}
+      </button>
+      <div class="api-dialog-actions">
+        <button
+          type="button"
+          class="api-dialog-cancel"
+          @click="signOpen = false"
+        >
+          {{ $t('text183') }}
+        </button>
+        <button
+          type="button"
+          class="api-dialog-confirm"
+          @click="submitSign"
+        >
+          {{ $t('apiSignSubmit') }}
+        </button>
+      </div>
+    </el-dialog>
 
-    <VerifyDialog
-      v-model="verification"
-      @verified="runPending"
-    />
-
+    <!-- 生产密钥详情：the warning says the key cannot be recovered. -->
     <el-dialog
       :model-value="!!detail"
       :title="$t('apiViewTitle')"
@@ -376,8 +981,9 @@ async function remove(row) {
     >
       <div
         v-if="detail"
-        class="key-detail"
+        class="api-detail"
       >
+        <p class="api-prod-warning">{{ $t('apiProdWarning') }}</p>
         <h4 class="key-detail-title">{{ $t('apiDetailBasic') }}</h4>
         <el-descriptions
           class="key-detail-basic"
@@ -387,13 +993,11 @@ async function remove(row) {
           <el-descriptions-item :label="$t('apiRemarkColumn')">
             {{ detail.remarks }}
           </el-descriptions-item>
-          <el-descriptions-item :label="$t('apiEnv')">
-            {{ $t(envOf(detail) === 'sandbox' ? 'apiEnvSandbox' : 'apiEnvProduction') }}
-          </el-descriptions-item>
           <el-descriptions-item :label="$t('text063')">
-            <em :class="'api-state api-state-' + detail.state">{{ $t(stateKey(detail)) }}</em>
+            <em :class="'api-state api-state-' + (detail.state ?? 'valid')">{{
+              $t(stateKey(detail))
+            }}</em>
           </el-descriptions-item>
-          <!-- The detail panel shows the same masked key as the list: the secret stays out of it. -->
           <el-descriptions-item
             :label="$t('apiKeyColumn')"
             :span="2"
@@ -417,7 +1021,7 @@ async function remove(row) {
             {{ $t(detail.ipAddresses ? 'apiExpiryBound' : 'apiExpiryUnbound') }}
           </el-descriptions-item>
           <el-descriptions-item :label="$t('apiKeyCount')">
-            {{ rows.length }} / {{ API_KEY_LIMIT }}
+            {{ production.length }} / {{ API_KEY_LIMIT }}
           </el-descriptions-item>
           <el-descriptions-item
             :label="$t('apiRisk')"
@@ -442,22 +1046,16 @@ async function remove(row) {
           <template #default="{ data }">
             <span class="api-tree-node">
               <span class="api-tree-label">{{ data.label }}</span>
-              <code
+              <span
                 v-if="data.path"
                 class="api-tree-path"
-                >{{ data.path }}</code
+                >{{ data.path }}</span
               >
-              <!-- The permission a group asks for sits on the group: every interface under it needs the same one. -->
               <span
-                v-if="!data.path"
-                :class="'api-tree-tag api-tree-tag-' + (data.perm ? 'need' : 'public')"
+                v-if="!data.perm"
+                class="api-tree-tag api-tree-tag-public"
+                >{{ $t('apiPermPublic') }}</span
               >
-                {{
-                  data.perm
-                    ? $t('apiPermNeed', { name: t(authNames[data.perm]) })
-                    : $t('apiPermPublic')
-                }}
-              </span>
             </span>
           </template>
         </el-tree>
@@ -466,69 +1064,388 @@ async function remove(row) {
   </section>
 </template>
 <style scoped>
-.api-key-records{--el-color-primary:#c9a000}
-.api-head{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:30px}
-.api-bar-title{margin:0;padding-left:12px;border-left:8px solid #ffd52a;color:#171d27;font-size:22px;font-weight:600}
-.api-doc-link{color:#d9a600;text-decoration:none;font-size:14px;cursor:pointer}
-.api-doc-link:hover{color:#b98c00}
-.api-columns{display:flex;gap:48px;align-items:flex-start}
-.api-form{flex:1;min-width:0;max-width:775px}
-.api-form :deep(.el-form-item__label){color:#303744;font-size:15px;line-height:1.4;padding-bottom:6px}
-.api-form :deep(.el-form-item__label:before){color:#e0443a}
-.api-form :deep(.el-input__wrapper),.api-form :deep(.el-textarea__inner){border-radius:4px;box-shadow:0 0 0 1px #dfe4ec inset}
-.api-form :deep(.el-input__wrapper){min-height:46px}
-.api-form :deep(.el-textarea__inner){padding:12px 14px;line-height:1.7}
-.api-form :deep(.el-form-item){margin-bottom:26px}
-.api-form :deep(.el-checkbox){margin-right:28px;color:#505967}
-.api-form :deep(.el-checkbox__input.is-checked .el-checkbox__inner),
-.api-form :deep(.el-checkbox__input.is-checked.is-disabled .el-checkbox__inner){border-color:#f0d000;background:#f0d000}
-.api-form :deep(.el-checkbox__input.is-checked + .el-checkbox__label){color:#303744}
-.api-submit{width:100%;height:48px;margin-top:6px;border:0;border-radius:4px;background:#f5ff18;color:#111;font-size:16px;font-weight:600;cursor:pointer}
-.api-submit:hover{background:#e8f000}
-.api-cancel-edit{display:block;margin-top:14px;color:#d9a600;font-size:13px;text-align:center;cursor:pointer}
-.api-notes{width:340px;flex:0 0 340px;padding-left:44px;border-left:1px solid #edf0f4;align-self:stretch}
-.api-notes h3{margin:0 0 16px;color:#303744;font-size:16px;font-weight:600}
-.api-notes-box{padding:20px;background:#f4f7fa}
-.api-notes-box p{margin:0 0 10px;color:#6f7783;font-size:13px;line-height:1.9}
-.api-notes-box p:last-child{margin-bottom:0}
-.api-notes-box a{margin-left:6px;color:#d9a600;text-decoration:none}
-.api-record-title{margin:56px 0 20px}
-.api-key-records :deep(.el-table){font-size:14px}
-.api-key-records :deep(.el-table__cell){padding:16px 0}
-.api-masked-key{color:#303744;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-/* 状态 reads as a chip, the way the key list does elsewhere in the console. */
-.api-state{display:inline-block;padding:2px 10px;border-radius:4px;font-size:13px;font-style:normal}
-.api-state-valid{background:#e8f7ec;color:#2f9e5c}
-.api-state-inactive{background:#fff8dc;color:#b98c00}
-.api-state-expired,.api-state-revoked{background:#f0f2f5;color:#8a93a0}
-/* 沙箱 / 生产 sit above the record table, the way the console splits the two environments. */
-.api-env-tabs{display:flex;gap:36px;border-bottom:1px solid #edf0f4;margin-bottom:18px}
-.api-env-tabs button{padding:0 4px 14px;border:0;border-bottom:2px solid transparent;background:none;color:#9aa1ad;font-size:16px;cursor:pointer}
-.api-env-tabs button.active{border-bottom-color:#f0d000;color:#171a20;font-weight:600}
-.api-env-hint{margin:0 0 16px;padding:12px 16px;border-radius:4px;background:#fff8dc;color:#8a6d00;font-size:13px;line-height:1.7}
-.api-action{color:#d9a600;font-size:14px}
-.api-action:hover{color:#b98c00}
-.api-danger{color:#e0443a}
-.api-danger:hover{color:#c2352c}
-/* Detail dialog: 基本信息 as a bordered description grid, 接口权限 as a read-only tree. */
-.key-detail-title{margin:0 0 16px;padding-left:10px;border-left:4px solid #ffd52a;color:#303744;font-size:15px;font-weight:600}
-.key-detail-basic{margin-bottom:28px}
-.key-detail-basic :deep(.el-descriptions__label){width:112px;background:#f4f6f9;color:#697585;font-weight:400}
-.key-detail-basic :deep(.el-descriptions__content){color:#303744;font-size:14px;overflow-wrap:anywhere}
-.key-detail-note{margin-left:12px;color:#929ba9;font-size:12px}
-.key-detail-caption{margin:-8px 0 14px;color:#929ba9;font-size:13px;line-height:1.7}
-/* Five groups with twenty interfaces would outgrow the dialog, so the tree scrolls inside it. */
-.api-tree{max-height:400px;overflow:auto;padding-right:6px}
-.api-tree :deep(.el-tree-node__content){height:34px}
-.api-tree :deep(.el-checkbox__inner){border-color:#dfe4ec}
+.api-key-records {
+  --el-color-primary: #c9a000;
+}
+.api-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+.api-bar-title {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 8px solid #ffd52a;
+  color: #171d27;
+  font-size: 22px;
+  font-weight: 600;
+}
+.api-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.api-doc-link {
+  color: #d9a600;
+  text-decoration: none;
+  font-size: 14px;
+  cursor: pointer;
+}
+.api-doc-link:hover {
+  color: #b98c00;
+}
+.api-apply {
+  height: 40px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 4px;
+  background: #f5ff18;
+  color: #111;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.api-apply:hover {
+  background: #e8f000;
+}
+/* The pipeline is the first thing a client reads: what happens after the application. */
+.api-flow {
+  margin: 0 0 8px;
+  padding: 14px 18px;
+  border-radius: 4px;
+  background: #f4f7fa;
+}
+.api-flow b {
+  color: #303744;
+  font-size: 14px;
+}
+.api-flow p {
+  margin: 6px 0 0;
+  color: #697585;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.api-record-title {
+  margin: 44px 0 18px;
+}
+.api-key-records :deep(.el-table) {
+  font-size: 14px;
+}
+.api-key-records :deep(.el-table__cell) {
+  padding: 14px 0;
+}
+.api-masked-key {
+  color: #303744;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.api-muted {
+  color: #b6bcc6;
+}
+/* 状态 chips; the application states and the production-key states share the shape. */
+.api-state {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-style: normal;
+}
+.api-state-valid,
+.api-state-effective {
+  background: #e8f7ec;
+  color: #2f9e5c;
+}
+.api-state-testing {
+  background: #fff8dc;
+  color: #b98c00;
+}
+.api-state-report {
+  background: #fff1e6;
+  color: #c26b00;
+}
+.api-state-review {
+  background: #e8f1ff;
+  color: #2f6fd0;
+}
+.api-state-rejected {
+  background: #fdecec;
+  color: #c0392b;
+}
+.api-state-creating,
+.api-state-generating,
+.api-state-expired,
+.api-state-revoked {
+  background: #f0f2f5;
+  color: #8a93a0;
+}
+.api-action {
+  color: #d9a600;
+  font-size: 14px;
+  padding: 0;
+}
+.api-action + .api-action {
+  margin-left: 12px;
+}
+.api-action:hover {
+  color: #b98c00;
+}
+.api-danger {
+  color: #e0443a;
+}
+.api-danger:hover {
+  color: #c2352c;
+}
+/* Dialogs */
+.api-steps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  color: #9aa3af;
+  font-size: 13px;
+}
+.api-steps span.active {
+  color: #b98c00;
+  font-weight: 600;
+}
+.api-q {
+  margin: 18px 0 10px;
+  color: #303744;
+  font-size: 14px;
+  font-weight: 600;
+}
+.api-key-records :deep(.el-checkbox),
+.api-key-records :deep(.el-radio) {
+  margin-right: 24px;
+  color: #505967;
+}
+.api-key-records :deep(.el-checkbox__input.is-checked .el-checkbox__inner),
+.api-key-records :deep(.el-radio__input.is-checked .el-radio__inner) {
+  border-color: #f0d000;
+  background: #f0d000;
+}
+.api-key-records :deep(.el-form-item__label) {
+  color: #303744;
+  font-size: 14px;
+  padding-bottom: 6px;
+}
+.api-submit {
+  width: 100%;
+  height: 46px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 4px;
+  background: #f5ff18;
+  color: #111;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.api-submit:hover {
+  background: #e8f000;
+}
+.api-scope-hint {
+  margin: 0 0 10px;
+  color: #b98c00;
+  font-size: 13px;
+}
+.api-cancel-form {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #9aa3af;
+  font-size: 13px;
+  cursor: pointer;
+}
+.api-secret-warning {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 4px;
+  background: #fff8dc;
+  color: #8a6d00;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.api-secret-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: #697585;
+}
+.api-secret-row > span {
+  flex: 0 0 110px;
+}
+.api-secret-row b {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #171d27;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 500;
+}
+.api-copy {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #d9a600;
+  font-size: 13px;
+  cursor: pointer;
+}
+.api-saved {
+  margin-top: 8px;
+}
+.api-dialog-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 22px;
+}
+.api-dialog-cancel,
+.api-dialog-confirm {
+  width: 150px;
+  height: 40px;
+  border: 0;
+  border-radius: 4px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.api-dialog-cancel {
+  background: #eef0f5;
+  color: #171d27;
+}
+.api-dialog-confirm {
+  background: #f5ff18;
+  color: #111;
+  font-weight: 600;
+}
+.api-report-meta {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 10px 12px;
+  margin: 0 0 16px;
+  color: #697585;
+  font-size: 13px;
+}
+.api-report-meta dt {
+  color: #9aa3af;
+}
+.api-report-meta dd {
+  margin: 0;
+  color: #303744;
+}
+.api-download {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #d9a600;
+  font-size: 13px;
+  cursor: pointer;
+}
+.api-sign-canvas {
+  display: block;
+  width: 100%;
+  height: 150px;
+  margin-top: 8px;
+  border: 1px dashed #c8cfd9;
+  border-radius: 4px;
+  background: #fafbfc;
+  cursor: crosshair;
+  touch-action: none;
+}
+.api-clear-sign {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #9aa3af;
+  font-size: 13px;
+  cursor: pointer;
+}
+.api-prod-warning {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border-radius: 4px;
+  background: #fff8dc;
+  color: #8a6d00;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.key-detail-title {
+  margin: 0 0 16px;
+  padding-left: 10px;
+  border-left: 4px solid #ffd52a;
+  color: #303744;
+  font-size: 15px;
+  font-weight: 600;
+}
+.key-detail-basic {
+  margin-bottom: 28px;
+}
+.key-detail-basic :deep(.el-descriptions__label) {
+  width: 112px;
+  background: #f4f6f9;
+  color: #697585;
+  font-weight: 400;
+}
+.key-detail-basic :deep(.el-descriptions__content) {
+  color: #303744;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.key-detail-note {
+  margin-left: 12px;
+  color: #929ba9;
+  font-size: 12px;
+}
+.key-detail-caption {
+  margin: -8px 0 14px;
+  color: #929ba9;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.api-tree {
+  max-height: 400px;
+  overflow: auto;
+  padding-right: 6px;
+}
+.api-tree :deep(.el-tree-node__content) {
+  height: 34px;
+}
 .api-tree :deep(.el-checkbox__input.is-checked .el-checkbox__inner),
-.api-tree :deep(.el-checkbox__input.is-checked.is-disabled .el-checkbox__inner){border-color:#f0d000;background:#f0d000}
-.api-tree :deep(.el-checkbox__input.is-disabled.is-checked .el-checkbox__inner::after){border-color:#fff}
-.api-tree-node{display:flex;flex:1;align-items:center;gap:12px;min-width:0}
-.api-tree-label{color:#303744}
-.api-tree-path{color:#929ba9;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
-.api-tree-tag{margin-left:auto;padding:1px 8px;border-radius:4px;font-size:12px;white-space:nowrap}
-.api-tree-tag-public{background:#f0f2f5;color:#8a93a0}
-.api-tree-tag-need{background:#fff8dc;color:#b98c00}
-@media (max-width:1200px){.api-columns{flex-direction:column;gap:24px;align-items:stretch}.api-notes{width:100%;flex:1 1 auto;padding-left:0;border-left:0}.api-form{max-width:none}}
+.api-tree :deep(.el-checkbox__input.is-checked.is-disabled .el-checkbox__inner) {
+  border-color: #f0d000;
+  background: #f0d000;
+}
+.api-tree-node {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.api-tree-label {
+  color: #303744;
+}
+.api-tree-path {
+  color: #929ba9;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+.api-tree-tag {
+  margin-left: auto;
+  padding: 1px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.api-tree-tag-public {
+  background: #f0f2f5;
+  color: #8a93a0;
+}
 </style>

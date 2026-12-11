@@ -53,6 +53,7 @@ try {
         'Kyc',
         'Report',
         'AccountSecurity',
+        'PasskeyManage',
         'ApiPage',
         'Payment',
         'Market',
