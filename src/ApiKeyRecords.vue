@@ -107,6 +107,13 @@ const rules = {
     },
   ],
 }
+function showForm() {
+  nextTick(() =>
+    document
+      .querySelector('.api-form-section')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+  )
+}
 function resetForm() {
   editId.value = null
   approvedApp.value = null
@@ -125,6 +132,7 @@ function openApply() {
     resetForm()
     formMode.value = 'apply'
     formOpen.value = true
+    showForm()
   })
 }
 function openEdit(row) {
@@ -142,6 +150,7 @@ function openEdit(row) {
     })
     formRef.value?.clearValidate()
     formOpen.value = true
+    showForm()
   })
 }
 function openCreateProd(app) {
@@ -159,6 +168,7 @@ function openCreateProd(app) {
     })
     formRef.value?.clearValidate()
     formOpen.value = true
+    showForm()
   })
 }
 function reapply(app) {
@@ -176,6 +186,7 @@ function reapply(app) {
     })
     formRef.value?.clearValidate()
     formOpen.value = true
+    showForm()
     ElMessage.success(t('apiReapplyDone'))
   })
 }
@@ -544,7 +555,6 @@ onMounted(() => {
     <div class="api-head">
       <h2 class="api-bar-title">{{ $t('apiCreateTitle') }}</h2>
       <div class="api-head-actions">
-        <a class="api-doc-link">{{ $t('text052') }}</a>
         <button
           type="button"
           class="api-apply"
@@ -558,6 +568,119 @@ onMounted(() => {
     <section class="api-flow">
       <b>{{ $t('apiFlowTitle') }}</b>
       <p>{{ $t('apiFlowHint') }}</p>
+    </section>
+
+    <!-- 申请 / 编辑生产密钥 form stays outside the tables, with the 说明 column beside it. -->
+    <section
+      v-if="formOpen"
+      class="api-columns api-form-section"
+    >
+      <div
+        v-if="questionnaireRequired && formMode === 'apply'"
+        class="api-steps"
+      >
+        <span class="active">1 {{ $t('apiStepQuestionnaire') }}</span>
+        <em>→</em><span>2 {{ $t('apiStepReview') }}</span> <em>→</em
+        ><span>3 {{ $t('apiStepCreate') }}</span>
+      </div>
+      <el-form
+        ref="formRef"
+        class="api-form"
+        :model="form"
+        :rules="rules"
+        label-position="top"
+        @submit.prevent="save"
+      >
+        <template v-if="questionnaireRequired && formMode === 'apply'">
+          <p class="api-q">{{ $t('apiPurposeLabel') }}</p>
+          <el-checkbox-group v-model="form.purpose">
+            <el-checkbox value="trade">{{ $t('apiPurposeTrade') }}</el-checkbox>
+            <el-checkbox value="market">{{ $t('apiPurposeMarket') }}</el-checkbox>
+          </el-checkbox-group>
+          <p class="api-q">{{ $t('apiExperienceLabel') }}</p>
+          <el-radio-group v-model="form.experience">
+            <el-radio value="none">{{ $t('apiExpNone') }}</el-radio>
+            <el-radio value="0-2">{{ $t('apiExp02') }}</el-radio>
+            <el-radio value="2-5">{{ $t('apiExp25') }}</el-radio>
+            <el-radio value="5+">{{ $t('apiExp5') }}</el-radio>
+          </el-radio-group>
+          <p class="api-q">{{ $t('apiVolumeLabel') }}</p>
+          <el-radio-group v-model="form.volume">
+            <el-radio value="v1">{{ $t('apiVol1') }}</el-radio>
+            <el-radio value="v2">{{ $t('apiVol2') }}</el-radio>
+            <el-radio value="v3">{{ $t('apiVol3') }}</el-radio>
+            <el-radio value="v4">{{ $t('apiVol4') }}</el-radio>
+          </el-radio-group>
+        </template>
+        <el-form-item
+          :label="$t('apiRemark')"
+          prop="remarks"
+          required
+        >
+          <el-input
+            v-model="form.remarks"
+            :placeholder="$t('apiRemarkPlaceholder')"
+          />
+        </el-form-item>
+        <el-form-item
+          :label="$t('apiBindIp')"
+          prop="ipAddresses"
+        >
+          <el-input
+            v-model="form.ipAddresses"
+            type="textarea"
+            :rows="2"
+            :placeholder="$t('apiBindIpPlaceholder')"
+          />
+        </el-form-item>
+        <el-form-item :label="$t('apiPermissions')">
+          <el-checkbox-group v-model="form.authorities">
+            <el-checkbox
+              value="readonly"
+              disabled
+              >{{ $t('apiRead') }}</el-checkbox
+            ><el-checkbox value="trade">{{ $t('apiTrade') }}</el-checkbox
+            ><el-checkbox value="withdraw">{{ $t('text309') }}</el-checkbox>
+          </el-checkbox-group>
+        </el-form-item>
+        <p
+          v-if="formMode === 'prod'"
+          class="api-scope-hint"
+        >
+          {{ $t('apiProdLocked') }}
+        </p>
+        <button
+          class="api-submit"
+          type="submit"
+        >
+          {{
+            formMode === 'edit'
+              ? $t('apiModify')
+              : formMode === 'prod'
+                ? $t('apiCreateProd')
+                : $t('apiSignSubmit')
+          }}
+        </button>
+        <button
+          type="button"
+          class="api-cancel-form"
+          @click="formOpen = false"
+        >
+          {{ $t('text183') }}
+        </button>
+      </el-form>
+      <div class="api-notes">
+        <h3>{{ $t('text053') }}</h3>
+        <div class="api-notes-box">
+          <p>{{ $t('text054') }}</p>
+          <p>{{ $t('text055') }}</p>
+          <p>{{ $t('text056') }}</p>
+          <p>{{ $t('text057') }}</p>
+          <p>
+            {{ $t('text058') }}<a>{{ $t('text059') }}</a>
+          </p>
+        </div>
+      </div>
     </section>
 
     <h2 class="api-bar-title api-record-title">{{ $t('apiApplicationTitle') }}</h2>
@@ -739,108 +862,6 @@ onMounted(() => {
       @approved="runPending"
       @need-bind="goBindPasskey"
     />
-
-    <!-- 申请 / 编辑生产密钥 forms; the questionnaire only shows for accounts that need it. -->
-    <el-dialog
-      v-model="formOpen"
-      :title="formMode === 'edit' ? $t('apiEditTitle') : $t('apiCreateTitle')"
-      width="760px"
-      align-center
-    >
-      <div
-        v-if="questionnaireRequired && formMode === 'apply'"
-        class="api-steps"
-      >
-        <span class="active">1 {{ $t('apiStepQuestionnaire') }}</span>
-        <em>→</em><span>2 {{ $t('apiStepReview') }}</span> <em>→</em
-        ><span>3 {{ $t('apiStepCreate') }}</span>
-      </div>
-      <el-form
-        ref="formRef"
-        :model="form"
-        :rules="rules"
-        label-position="top"
-        @submit.prevent="save"
-      >
-        <template v-if="questionnaireRequired && formMode === 'apply'">
-          <p class="api-q">{{ $t('apiPurposeLabel') }}</p>
-          <el-checkbox-group v-model="form.purpose">
-            <el-checkbox value="trade">{{ $t('apiPurposeTrade') }}</el-checkbox>
-            <el-checkbox value="market">{{ $t('apiPurposeMarket') }}</el-checkbox>
-          </el-checkbox-group>
-          <p class="api-q">{{ $t('apiExperienceLabel') }}</p>
-          <el-radio-group v-model="form.experience">
-            <el-radio value="none">{{ $t('apiExpNone') }}</el-radio>
-            <el-radio value="0-2">{{ $t('apiExp02') }}</el-radio>
-            <el-radio value="2-5">{{ $t('apiExp25') }}</el-radio>
-            <el-radio value="5+">{{ $t('apiExp5') }}</el-radio>
-          </el-radio-group>
-          <p class="api-q">{{ $t('apiVolumeLabel') }}</p>
-          <el-radio-group v-model="form.volume">
-            <el-radio value="v1">{{ $t('apiVol1') }}</el-radio>
-            <el-radio value="v2">{{ $t('apiVol2') }}</el-radio>
-            <el-radio value="v3">{{ $t('apiVol3') }}</el-radio>
-            <el-radio value="v4">{{ $t('apiVol4') }}</el-radio>
-          </el-radio-group>
-        </template>
-        <el-form-item
-          :label="$t('apiRemark')"
-          prop="remarks"
-          required
-        >
-          <el-input
-            v-model="form.remarks"
-            :placeholder="$t('apiRemarkPlaceholder')"
-          />
-        </el-form-item>
-        <el-form-item
-          :label="$t('apiBindIp')"
-          prop="ipAddresses"
-        >
-          <el-input
-            v-model="form.ipAddresses"
-            type="textarea"
-            :rows="2"
-            :placeholder="$t('apiBindIpPlaceholder')"
-          />
-        </el-form-item>
-        <el-form-item :label="$t('apiPermissions')">
-          <el-checkbox-group v-model="form.authorities">
-            <el-checkbox
-              value="readonly"
-              disabled
-              >{{ $t('apiRead') }}</el-checkbox
-            ><el-checkbox value="trade">{{ $t('apiTrade') }}</el-checkbox
-            ><el-checkbox value="withdraw">{{ $t('text309') }}</el-checkbox>
-          </el-checkbox-group>
-        </el-form-item>
-        <p
-          v-if="formMode === 'prod'"
-          class="api-scope-hint"
-        >
-          {{ $t('apiProdLocked') }}
-        </p>
-        <button
-          class="api-submit"
-          type="submit"
-        >
-          {{
-            formMode === 'edit'
-              ? $t('apiModify')
-              : formMode === 'prod'
-                ? $t('apiCreateProd')
-                : $t('apiSignSubmit')
-          }}
-        </button>
-        <button
-          type="button"
-          class="api-cancel-form"
-          @click="formOpen = false"
-        >
-          {{ $t('text183') }}
-        </button>
-      </el-form>
-    </el-dialog>
 
     <!-- Key and Secret appear once; the dialog cannot close until the client confirms saving. -->
     <el-dialog
