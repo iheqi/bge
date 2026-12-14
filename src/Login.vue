@@ -112,7 +112,11 @@ function passkeyNeedBind() {
           {{ $t('text212') }}
         </button>
         <div class="login-links">
-          <a class="login-forgot">{{ $t('loginForgot') }}</a>
+          <a
+            class="login-forgot"
+            href="/bge/hk/zh-CN/forgot-password"
+            >{{ $t('loginForgot') }}</a
+          >
           <a
             class="login-register"
             href="/bge/hk/zh-CN/register"
@@ -283,8 +287,10 @@ function passkeyNeedBind() {
     <PasskeyGuard
       v-model="passkeyOpen"
       :keys="pendingPasskeys"
+      :fallback="true"
       @approved="passkeyApproved"
       @need-bind="passkeyNeedBind"
+      @fallback="passkeyApproved"
     />
   </div>
 </template>

@@ -2,6 +2,7 @@
 import SiteHeader from './SiteHeader.vue'
 import UserSidebar from './UserSidebar.vue'
 import PasskeyGuard from './PasskeyGuard.vue'
+import VerifyDialog from './VerifyDialog.vue'
 import { i18n, tr } from './i18n'
 import Footer from './Footer.vue'
 import { ref } from 'vue'
@@ -34,12 +35,17 @@ const oldPassword = ref('')
 const newPassword = ref('')
 const confirmPassword = ref('')
 const passwordSubmitted = ref(false)
+const idNumber = ref('')
 const showOldPassword = ref(false)
 const showNewPassword = ref(false)
 const showConfirmPassword = ref(false)
 // Every operation on 账户安全 runs behind the passkey check: the action waits until a bound key
 // verifies, and an account without one gets the binding prompt instead.
 const actionGuardOpen = ref(false)
+const gaOpen = ref(false)
+const gaCode = ref('')
+const gaBound = ref(Boolean(currentAccount.value.verification.ga))
+const fallbackOpen = ref(false)
 const pendingAction = ref(null)
 function requirePasskey(action) {
   pendingAction.value = action
@@ -89,11 +95,26 @@ function startAction(href) {
 function startDemoAction() {
   requirePasskey(() => ElMessage.info(i18n.global.t('demoNotWired')))
 }
+// 绑定 / 更改 GA: passkey first, then the code from the new authenticator is confirmed.
+function openGa() {
+  requirePasskey(() => {
+    gaCode.value = ''
+    gaOpen.value = true
+  })
+}
+function saveGa() {
+  if (!/^\d{6}$/.test(gaCode.value)) return ElMessage.warning(i18n.global.t('gaRequired'))
+  gaBound.value = true
+  gaOpen.value = false
+  ElMessage.success(i18n.global.t('gaSaved'))
+}
 function submitPassword() {
   passwordSubmitted.value = true
   if (!oldPassword.value || !newPassword.value || !confirmPassword.value) return
   if (newPassword.value !== confirmPassword.value)
     return ElMessage.warning(i18n.global.t('secPwdMismatch'))
+  if (idNumber.value.trim().length < 4)
+    return ElMessage.warning(i18n.global.t('pwdIdRequired'))
   withPasskey(() => {
     ElMessage.success(i18n.global.t('secPwdChanged'))
     go('/bge/hk/zh-CN/user/security')
@@ -141,6 +162,7 @@ function goBindPasskey() {
               <label><i>*</i>{{ $t('secOldPwd') }}<div class="password-input" :class="{ invalid: passwordSubmitted && !oldPassword }"><input v-model="oldPassword" :type="showOldPassword ? 'text' : 'password'" :placeholder="$t('secOldPwdPlaceholder')" /><button type="button" @click="showOldPassword = !showOldPassword">◉</button></div><small v-if="passwordSubmitted && !oldPassword">{{ $t('secOldPwdRequired') }}</small></label>
               <label>{{ $t('secNewPwd') }}<div class="password-input"><input v-model="newPassword" :type="showNewPassword ? 'text' : 'password'" :placeholder="$t('secNewPwdPlaceholder')" /><button type="button" @click="showNewPassword = !showNewPassword">◉</button></div></label>
               <label>{{ $t('secConfirmPwd') }}<div class="password-input"><input v-model="confirmPassword" :type="showConfirmPassword ? 'text' : 'password'" :placeholder="$t('secConfirmPwdPlaceholder')" /><button type="button" @click="showConfirmPassword = !showConfirmPassword">◉</button></div></label>
+              <label>{{ $t('pwdIdLabel') }}<div class="password-input"><input v-model="idNumber" maxlength="4" :placeholder="$t('pwdIdLabel')" /></div></label>
               <button class="password-submit" type="submit">{{ $t('apiConfirm') }}</button>
             </form>
           </div>
@@ -204,9 +226,9 @@ function goBindPasskey() {
             </a>
             <div
               class="demo-action"
-              @click="startDemoAction"
+              @click="openGa"
             >
-              {{ $t('text031') }}<small>{{ $t(account.verification.ga ? 'text032' : 'text030') }}</small>
+              {{ $t('text031') }}<small>{{ $t(gaBound ? 'text032' : 'text030') }}</small>
             </div>
           </div>
         </section>
@@ -271,11 +293,49 @@ function goBindPasskey() {
     </div>
     <Footer />
 
+    <el-dialog
+      v-model="gaOpen"
+      :title="$t(gaBound ? 'gaChangeTitle' : 'gaBindTitle')"
+      width="420px"
+      align-center
+    >
+      <label class="ga-field">
+        <span>{{ $t('gaCodeLabel') }}</span>
+        <el-input
+          v-model="gaCode"
+          maxlength="6"
+          :placeholder="$t('gaCodeLabel')"
+        />
+      </label>
+      <div class="ga-actions">
+        <button
+          type="button"
+          class="ga-cancel"
+          @click="gaOpen = false"
+        >
+          {{ $t('text183') }}
+        </button>
+        <button
+          type="button"
+          class="ga-confirm"
+          @click="saveGa"
+        >
+          {{ $t('apiConfirm') }}
+        </button>
+      </div>
+    </el-dialog>
+
     <!-- 账户安全 operations open through the passkey gate; no key sends the client to bind one. -->
     <PasskeyGuard
       v-model="actionGuardOpen"
+      :fallback="true"
       @approved="runAction"
       @need-bind="goBindPasskey"
+      @fallback="fallbackOpen = true"
+    />
+    <VerifyDialog
+      v-model="fallbackOpen"
+      @verified="runAction"
     />
   </div>
 </template>
@@ -286,5 +346,35 @@ function goBindPasskey() {
 }
 .demo-action:hover {
   color: #d9a600;
+}
+.ga-field span {
+  display: block;
+  margin-bottom: 8px;
+  color: #303744;
+  font-size: 14px;
+}
+.ga-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+.ga-cancel,
+.ga-confirm {
+  width: 120px;
+  height: 38px;
+  border: 0;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.ga-cancel {
+  background: #eef0f5;
+  color: #171d27;
+}
+.ga-confirm {
+  background: #f5ff18;
+  color: #111;
+  font-weight: 600;
 }
 </style>

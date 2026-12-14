@@ -5,6 +5,8 @@ import { UploadFilled } from '@element-plus/icons-vue'
 import { i18n, tr } from './i18n'
 import { currentAccount, readAccountState, writeAccountState } from './demoAccounts'
 import { go, routeSearch } from './route'
+import PasskeyGuard from './PasskeyGuard.vue'
+import VerifyDialog from './VerifyDialog.vue'
 // Fiat currencies the bank card can be used for; ADS/DSz are the demo placeholders of the design.
 const currencies = [
   { code: 'USD', name: '美元' },
@@ -78,7 +80,17 @@ function submit() {
     return ElMessage.warning(i18n.global.t('text385'))
   confirming.value = true
 }
+// 新增 / 编辑银行卡 is intercepted: the card is written only after the passkey check (or the
+// usual 2FA fallback) passes.
+const guardOpen = ref(false)
+const fallbackOpen = ref(false)
 function save() {
+  guardOpen.value = true
+}
+function goBindPasskey() {
+  go('/bge/hk/zh-CN/user/security/passkey-manage?force=1')
+}
+function commitSave() {
   // Stored locally so the fiat page can list the card; the backend call replaces this later.
   writeAccountState('bank-record', {
     ...form.value,
@@ -283,6 +295,18 @@ function save() {
         </div>
       </section>
     </div>
+
+    <PasskeyGuard
+      v-model="guardOpen"
+      :fallback="true"
+      @approved="commitSave"
+      @need-bind="goBindPasskey"
+      @fallback="fallbackOpen = true"
+    />
+    <VerifyDialog
+      v-model="fallbackOpen"
+      @verified="commitSave"
+    />
   </section>
 </template>
 

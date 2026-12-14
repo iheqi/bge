@@ -958,6 +958,7 @@
 .bank-pending { color: #8a9099; }
 .bank-pending .el-icon { margin-left: 4px; color: #c0c4cc; vertical-align: -2px; }
 .bank-edit { color: #d6a500; text-decoration: none; }
+.bank-delete { margin-left: 12px; border: 0; background: none; color: #e0443a; font-size: 13px; cursor: pointer; }
 .bank-pagination { justify-content: flex-end; margin-top: 24px; --el-pagination-bg-color: transparent; --el-pagination-button-disabled-bg-color: transparent; }
 .bank-pagination .el-pager li.is-active { background: #f5ff18; color: #111; }
 .payment-box {

@@ -8,8 +8,11 @@ import WalletAdd from './WalletAdd.vue'
 import BankDetail from './BankDetail.vue'
 import KycNotice from './KycNotice.vue'
 import KycRequired from './KycRequired.vue'
+import { ElMessage } from 'element-plus'
 import { kycVerified } from './session'
-import { currentAccount, readAccountState } from './demoAccounts'
+import { currentAccount, readAccountState, writeAccountState } from './demoAccounts'
+import PasskeyGuard from './PasskeyGuard.vue'
+import VerifyDialog from './VerifyDialog.vue'
 import { go, routePath } from './route'
 function openAdd(href) {
   if (!kycVerified.value) {
@@ -23,18 +26,48 @@ const addWallet = routePath().includes('/crypto/add')
 const bankDetail = routePath().includes('/user/payment/fiat/detail')
 // The wallet address and the bank card seen here belong to the signed-in demo account. Adding
 // or editing one stores it under that account, so switching accounts shows a different record.
-const walletRecord = ref(
-  readAccountState('wallet-record', structuredClone(currentAccount.value.payment.wallet)),
+const savedWallet = readAccountState(
+  'wallet-record',
+  structuredClone(currentAccount.value.payment.wallet),
 )
+// A deleted record keeps a marker so the seed does not come back on the next load.
+const walletRecord = ref(savedWallet?.deleted ? null : savedWallet)
 // A client without verification has neither a card nor an address, so the whole module opens on
 // the 去认证 prompt rather than on two empty record blocks.
 const showKycNotice = ref(!kycVerified.value)
 const walletFilterCoin = ref('all')
 const walletFilterStatus = ref('all')
-const bankRecord = ref(
-  readAccountState('bank-record', structuredClone(currentAccount.value.payment.bank)),
-)
+const savedBank = readAccountState('bank-record', structuredClone(currentAccount.value.payment.bank))
+const bankRecord = ref(savedBank?.deleted ? null : savedBank)
 const bankCount = computed(() => (bankRecord.value ? 1 : 0))
+// 删除钱包地址 / 银行卡 is intercepted too: the passkey check (or the 2FA fallback) runs first.
+const guardOpen = ref(false)
+const fallbackOpen = ref(false)
+let pendingDelete = null
+function requirePasskey(action) {
+  pendingDelete = action
+  guardOpen.value = true
+}
+function runPending() {
+  const action = pendingDelete
+  pendingDelete = null
+  action?.()
+}
+function goBindPasskey() {
+  go('/bge/hk/zh-CN/user/security/passkey-manage?force=1')
+}
+function deleteRecord(kind) {
+  requirePasskey(() => {
+    if (kind === 'wallet') {
+      walletRecord.value = null
+      writeAccountState('wallet-record', { deleted: true })
+    } else {
+      bankRecord.value = null
+      writeAccountState('bank-record', { deleted: true })
+    }
+    ElMessage.success(tr('已删除'))
+  })
+}
 const usageCodes = (usage) =>
   (bankRecord.value?.cards || [])
     .filter((card) => card.usage === 'both' || card.usage === usage)
@@ -85,7 +118,7 @@ const usageCodes = (usage) =>
             <div v-if="!bankRecord" class="payment-empty">
               ♨<small>{{ $t('text066') }}</small>
             </div>
-            <div v-else class="bank-saved-row"><span>{{ bankRecord.account }}</span><span>{{ bankRecord.name }}</span><span>{{ bankRecord.swift || '—' }}</span><span>{{ usageCodes('deposit') }}</span><span>{{ usageCodes('withdraw') }}</span><span class="bank-pending">{{ $t('text396') }}<el-icon><InfoFilled /></el-icon></span><span><a class="bank-edit" href="/bge/hk/zh-CN/user/payment/fiat/detail?type=edit">{{ $t('text397') }}</a></span></div>
+            <div v-else class="bank-saved-row"><span>{{ bankRecord.account }}</span><span>{{ bankRecord.name }}</span><span>{{ bankRecord.swift || '—' }}</span><span>{{ usageCodes('deposit') }}</span><span>{{ usageCodes('withdraw') }}</span><span class="bank-pending">{{ $t('text396') }}<el-icon><InfoFilled /></el-icon></span><span><a class="bank-edit" href="/bge/hk/zh-CN/user/payment/fiat/detail?type=edit">{{ $t('text397') }}</a><button type="button" class="bank-delete" @click="deleteRecord('bank')">{{ $t('text182') }}</button></span></div>
             <el-pagination
               class="bank-pagination"
               :page-size="10"
@@ -122,11 +155,22 @@ const usageCodes = (usage) =>
             <div v-if="!walletRecord" class="payment-empty">
               ♨<small>{{ $t('text066') }}</small>
             </div>
-            <div v-else class="wallet-saved-row"><span>{{ walletRecord.address.slice(0, 10) }}...{{ walletRecord.address.slice(-8) }}</span><span>{{ walletRecord.network }}</span><span>{{ walletRecord.remark }} ✎</span><span>{{ walletRecord.coin }}</span><span class="wallet-unverified">{{ tr(walletRecord.status) }}</span><span>{{ walletRecord.expires }}</span><span><button class="wallet-action">{{ $t('walletVerifyBtn') }}</button><button class="wallet-delete">{{ $t('text182') }}</button></span></div></template
+            <div v-else class="wallet-saved-row"><span>{{ walletRecord.address.slice(0, 10) }}...{{ walletRecord.address.slice(-8) }}</span><span>{{ walletRecord.network }}</span><span>{{ walletRecord.remark }} ✎</span><span>{{ walletRecord.coin }}</span><span class="wallet-unverified">{{ tr(walletRecord.status) }}</span><span>{{ walletRecord.expires }}</span><span><button class="wallet-action">{{ $t('walletVerifyBtn') }}</button><button class="wallet-delete" @click="deleteRecord('wallet')">{{ $t('text182') }}</button></span></div></template
           >
         </section>
       </main>
     </div>
+    <PasskeyGuard
+      v-model="guardOpen"
+      :fallback="true"
+      @approved="runPending"
+      @need-bind="goBindPasskey"
+      @fallback="fallbackOpen = true"
+    />
+    <VerifyDialog
+      v-model="fallbackOpen"
+      @verified="runPending"
+    />
     <KycNotice v-model="showKycNotice" />
   </div>
 </template>

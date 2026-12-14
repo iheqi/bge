@@ -27,6 +27,7 @@ import Parameters from './Parameters.vue'
 import FeeStandard from './FeeStandard.vue'
 import Announcement from './Announcement.vue'
 import Login from './Login.vue'
+import ForgotPassword from './ForgotPassword.vue'
 import PasskeyManage from './PasskeyManage.vue'
 import DemoNote from './DemoNote.vue'
 import { loggedIn } from './session'
@@ -41,7 +42,9 @@ if (path.replace(/\/$/, '') === '/bge/hk/zh-CN/otc/trade') {
   redirect('/bge/hk/zh-CN/user/report/otc-orders')
 }
 const page = computed(() =>
-  path.includes('/login')
+  path.includes('/forgot-password')
+    ? 'forgot-password'
+    : path.includes('/login')
     ? 'login'
     : path.includes('/support/announcement')
     ? 'announcement'
@@ -94,7 +97,8 @@ const page = computed(() =>
 
 <template>
   <el-config-provider :locale="elementLocale">
-    <Login v-if="page === 'login'" />
+    <ForgotPassword v-if="page === 'forgot-password'" />
+    <Login v-else-if="page === 'login'" />
     <Announcement v-else-if="page === 'announcement'" />
     <MessageCenter v-else-if="path.replace(/\/$/, '') === '/bge/hk/zh-CN/user/messages'" />
     <Spot v-else-if="path.replace(/\/$/, '') === '/bge/hk/zh-CN/spot'" />
