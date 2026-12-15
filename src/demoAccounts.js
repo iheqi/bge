@@ -891,7 +891,7 @@ const API_KEY_SETS = {
     {
       remarks: 'tax-report',
       authorities: ['readonly'],
-      ipAddresses: '',
+      ipAddresses: '192.0.2.11',
       state: 'valid',
       createdDate: '2026-08-19 14:02:00',
       updatedDate: '2026-09-30 11:05:00',
@@ -927,17 +927,16 @@ const API_KEY_SETS = {
       risk: ['apiRiskIdle'],
     },
   ],
-  // Production keys cover every state, and one sandbox key shows the 未生效 → 生效中 flow without
-  // the list looking like a dumping ground.
+  // Production keys cover every state without the list looking like a dumping ground.
   institution: [
     {
       remarks: 'grid-bot-prod',
       authorities: ['readonly', 'trade'],
-      ipAddresses: '',
+      ipAddresses: '203.0.113.15',
       state: 'valid',
       createdDate: '2026-10-01 09:12:00',
       updatedDate: '2026-10-12 18:06:00',
-      risk: ['apiRiskUnboundTradeKey'],
+      risk: [],
     },
     {
       remarks: 'dca-32',

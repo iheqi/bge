@@ -93,6 +93,8 @@ const rules = {
           .split(/[,\n]/)
           .map((s) => s.trim())
           .filter(Boolean)
+        // Binding at least one IP is mandatory; up to 10 are allowed.
+        if (!ips.length) return done(new Error(t('apiIpRequired')))
         const valid = ips.every(
           (ip) =>
             /^(\d{1,3}\.){3}\d{1,3}$/.test(ip) && ip.split('.').every((n) => Number(n) <= 255),
