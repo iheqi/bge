@@ -1311,5 +1311,8 @@
   "gaSaved": "Google Authenticator updated",
   "gaRequired": "Enter the 6-digit code",
   "pwdIdLabel": "First 4 characters of the ID number",
-  "pwdIdRequired": "Enter the first 4 characters of the ID number"
+  "pwdIdRequired": "Enter the first 4 characters of the ID number",
+  "apiApplyPerms": "Applied permissions",
+  "apiTestPerms": "Permissions to test",
+  "apiTestPermsTip": "Permission types you have applied for before do not need testing again. For example, if you apply for 3 permissions and 1 was applied for earlier, the backend returns 2 permissions to test."
 }

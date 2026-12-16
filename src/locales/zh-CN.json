@@ -1311,5 +1311,8 @@
   "gaSaved": "谷歌验证器已更新",
   "gaRequired": "请输入 6 位验证码",
   "pwdIdLabel": "证件号码前 4 位",
-  "pwdIdRequired": "请输入证件号码前 4 位"
+  "pwdIdRequired": "请输入证件号码前 4 位",
+  "apiApplyPerms": "申请权限",
+  "apiTestPerms": "需测试权限",
+  "apiTestPermsTip": "已申请过的权限类型无需重新测试。例如本次申请 3 个权限，其中 1 个此前已申请过，后台返回需测试权限 2 个。"
 }

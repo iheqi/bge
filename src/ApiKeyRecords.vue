@@ -5,6 +5,7 @@
 // listed underneath and never offer a create button of their own.
 import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { QuestionFilled } from '@element-plus/icons-vue'
 import { i18n } from './i18n'
 import { currentAccount, useAccountState } from './demoAccounts'
 import PasskeyGuard from './PasskeyGuard.vue'
@@ -254,6 +255,11 @@ function scheduleAdvance(id, status, delay = 2600) {
     applications.value = [...applications.value]
   }, delay)
 }
+// Permissions applied for before do not need testing again; only the new ones go into 需测试权限.
+function testAuthoritiesFor(authorities) {
+  const applied = new Set(applications.value.flatMap((app) => app.authorities ?? []))
+  return authorities.filter((authority) => !applied.has(authority))
+}
 function submitApplication(values) {
   const app = {
     id: `APP-${Date.now()}`,
@@ -261,6 +267,7 @@ function submitApplication(values) {
     remark: values.remarks,
     ipAddresses: values.ipAddresses,
     authorities: [...values.authorities],
+    testAuthorities: testAuthoritiesFor(values.authorities),
     status: 'creating',
     createdDate: now(),
     questionnaire: {
@@ -708,10 +715,30 @@ onMounted(() => {
         min-width="150"
       />
       <el-table-column
-        :label="$t('apiPermissions')"
+        :label="$t('apiApplyPerms')"
         min-width="150"
       >
         <template #default="{ row }">{{ authText(row) }}</template>
+      </el-table-column>
+      <el-table-column min-width="170">
+        <template #header>
+          <span class="api-th-help">
+            {{ $t('apiTestPerms') }}
+            <el-tooltip
+              :content="$t('apiTestPermsTip')"
+              placement="top"
+            >
+              <el-icon><QuestionFilled /></el-icon>
+            </el-tooltip>
+          </span>
+        </template>
+        <template #default="{ row }">
+          {{
+            (row.testAuthorities ?? []).length
+              ? authText({ authorities: row.testAuthorities })
+              : '—'
+          }}
+        </template>
       </el-table-column>
       <el-table-column
         prop="createdDate"
