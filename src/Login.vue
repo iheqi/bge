@@ -8,7 +8,7 @@ import { signIn } from './session'
 import { demoAccounts } from './demoAccounts'
 import { go } from './route'
 import PasskeyGuard from './PasskeyGuard.vue'
-import { passkeysOf } from './passkeys'
+import { passkeyOnThisDevice, passkeysOf } from './passkeys'
 
 const account = ref('')
 const picked = ref('')
@@ -21,6 +21,8 @@ const gaCode = ref('')
 const passkeyOpen = ref(false)
 const pendingAccount = ref('')
 const pendingPasskeys = ref([])
+// Set when the account still has to bind a key on this device after the 2FA step.
+const pendingBind = ref(false)
 const t = (key) => i18n.global.t(key)
 
 function submit() {
@@ -36,9 +38,25 @@ function checkCaptcha() {
     captchaState.value = 'done'
     setTimeout(() => {
       captchaOpen.value = false
-      securityOpen.value = true
+      afterCaptcha()
     }, 420)
   }, 700)
+}
+// A passkey that lives on this device replaces the 2FA step; a key on another device (or no key
+// at all) falls back to 2FA, and after signing in the client is guided to bind a key here.
+function afterCaptcha() {
+  const id = account.value.trim()
+  const profile = demoAccounts.find((item) => item.id === id)
+  const bound = passkeysOf(id)
+  pendingAccount.value = id
+  if (profile?.kyc && passkeyOnThisDevice(bound)) {
+    pendingPasskeys.value = bound
+    pendingBind.value = false
+    passkeyOpen.value = true
+    return
+  }
+  pendingBind.value = Boolean(profile?.kyc)
+  securityOpen.value = true
 }
 // Fills the form with one of the built-in demo accounts. The captcha and SMS steps still run, so
 // the walkthrough keeps showing the real sign-in flow.
@@ -50,34 +68,31 @@ function pick(item) {
 function sendSms() {
   ElMessage.success(t('apiCodeSent', { channel: t('apiSmsChannel') }))
 }
-// After 2FA the account either has a passkey to verify, has none and is sent to bind one, or is a
-// client who has not finished verification and keeps the old KYC-first route.
+// After 2FA: verified clients without a usable key on this device go to the binding page; everyone
+// else (already verified on this device, or not verified yet) lands on the dashboard.
 function confirmSecurity() {
   if (smsCode.value !== '111111') return ElMessage.warning(t('loginDemoHint'))
-  const id = account.value.trim()
-  const profile = demoAccounts.find((item) => item.id === id)
-  if (!profile || !profile.kyc) {
-    signIn(id)
-    return go('/bge/hk/zh-CN/user/dashboard')
-  }
-  const bound = passkeysOf(id)
-  if (!bound.length) {
-    signIn(id)
-    return go('/bge/hk/zh-CN/user/security/passkey-manage?force=1')
-  }
-  pendingAccount.value = id
-  pendingPasskeys.value = bound
+  const id = pendingAccount.value || account.value.trim()
+  signIn(id)
   securityOpen.value = false
-  passkeyOpen.value = true
+  if (pendingBind.value) return go('/bge/hk/zh-CN/user/security/passkey-manage?force=1')
+  go('/bge/hk/zh-CN/user/dashboard')
 }
 function passkeyApproved() {
   signIn(pendingAccount.value)
   go('/bge/hk/zh-CN/user/dashboard')
 }
-// No passkey on this device and nothing to scan with: sign in and let the manage page guide binding.
+// The passkey cannot be used here: continue with the usual 2FA, and keep the dashboard route.
+function passkeyFallback() {
+  pendingBind.value = false
+  passkeyOpen.value = false
+  securityOpen.value = true
+}
+// No key on this device and nothing to scan with: 2FA first, then bind a key on this device.
 function passkeyNeedBind() {
-  signIn(pendingAccount.value)
-  go('/bge/hk/zh-CN/user/security/passkey-manage?force=1')
+  pendingBind.value = true
+  passkeyOpen.value = false
+  securityOpen.value = true
 }
 </script>
 
@@ -290,7 +305,7 @@ function passkeyNeedBind() {
       :fallback="true"
       @approved="passkeyApproved"
       @need-bind="passkeyNeedBind"
-      @fallback="passkeyApproved"
+      @fallback="passkeyFallback"
     />
   </div>
 </template>

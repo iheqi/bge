@@ -2,7 +2,7 @@
 // 通行密钥管理 is a permanent page under 账户安全, mirroring the customer-web page: a table of bound
 // credentials with 重命名/删除, an 添加通行密钥 flow that starts with 2FA on the first key and with
 // an existing key afterwards, plus the 了解更多 introduction. The passkey itself is simulated.
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import SiteHeader from './SiteHeader.vue'
 import UserSidebar from './UserSidebar.vue'
@@ -16,7 +16,7 @@ import {
   addPasskey,
   canAddPasskey,
   clearPasskeys,
-  hasPasskey,
+  passkeyOnThisDevice,
   passkeys,
   removePasskey,
   renamePasskey,
@@ -25,6 +25,8 @@ import {
 const t = (key, params) => i18n.global.t(key, params)
 // ?force=1 is how login sends a verified client here when nothing is bound yet.
 const forced = new URLSearchParams(routeSearch()).get('force') === '1'
+// True once this device holds a key; a forced client with keys on other devices has to add one.
+const deviceHasKey = computed(() => Boolean(passkeyOnThisDevice(passkeys.value)))
 
 const learnMoreOpen = ref(false)
 const registering = ref(false)
@@ -133,7 +135,7 @@ function clearAll() {
 }
 
 onMounted(() => {
-  if (!passkeys.value.length && forced) startAdd()
+  if (forced && !deviceHasKey.value) startAdd()
   else if (!passkeys.value.length) learnMoreOpen.value = true
 })
 </script>
@@ -183,7 +185,7 @@ onMounted(() => {
           </div>
 
           <p
-            v-if="forced && !hasPasskey"
+            v-if="forced && !deviceHasKey"
             class="passkey-force-note"
           >
             {{ $t('passkeySetupCaption') }}
@@ -241,7 +243,7 @@ onMounted(() => {
           </el-table>
 
           <button
-            v-if="forced && hasPasskey"
+            v-if="forced && deviceHasKey"
             type="button"
             class="passkey-go"
             @click="go('/bge/hk/zh-CN/user/dashboard')"
