@@ -87,6 +87,7 @@ const rules = {
     },
   ],
   ipAddresses: [
+    { required: true, message: t('apiIpRequired'), trigger: ['blur', 'change'] },
     {
       validator: (_, value, done) => {
         const ips = String(value ?? '')
@@ -631,6 +632,7 @@ onMounted(() => {
         <el-form-item
           :label="$t('apiBindIp')"
           prop="ipAddresses"
+          required
         >
           <el-input
             v-model="form.ipAddresses"
