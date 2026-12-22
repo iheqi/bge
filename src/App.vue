@@ -33,8 +33,8 @@ import PasskeyPending from './PasskeyPending.vue'
 import PasskeyActivate from './PasskeyActivate.vue'
 import MisPasskey from './MisPasskey.vue'
 import DemoNote from './DemoNote.vue'
-import { accountId, kycVerified, loggedIn } from './session'
-import { passkeysOf } from './passkeys'
+import { kycVerified, loggedIn } from './session'
+import { restricted, restrictedAllowed } from './accountGate'
 import { redirect, routePath } from './route'
 const path = routePath()
 // Signed-out visitors are sent to the login page when they open an account page.
@@ -43,9 +43,8 @@ if (!loggedIn.value && path.startsWith('/bge/hk/zh-CN/user/')) {
 }
 // A client without any passkey may only submit KYC (when not verified yet) or wait for the
 // temporary binding link; every other account page stays blocked until a passkey is bound.
-if (loggedIn.value && path.startsWith('/bge/hk/zh-CN/user/')) {
-  const keys = accountId.value ? passkeysOf(accountId.value) : []
-  if (!keys.length && !path.includes('/user/kyc')) {
+if (loggedIn.value && restricted.value && path.startsWith('/bge/hk/zh-CN/user/')) {
+  if (!restrictedAllowed(path)) {
     redirect(kycVerified.value ? '/bge/hk/zh-CN/passkey-pending' : '/bge/hk/zh-CN/user/kyc')
   }
 }
@@ -57,59 +56,59 @@ const page = computed(() =>
   path.includes('/passkey-activate')
     ? 'passkey-activate'
     : path.includes('/passkey-pending')
-    ? 'passkey-pending'
-    : path.includes('/demo/mis-passkey')
-    ? 'mis-passkey'
-    : path.includes('/forgot-password')
-    ? 'forgot-password'
-    : path.includes('/login')
-    ? 'login'
-    : path.includes('/support/announcement')
-    ? 'announcement'
-    : path.includes('/market')
-    ? 'market'
-    : path.includes('/quote-limit')
-    ? 'quote-limit'
-    : path.includes('/user/fiat/deposit')
-    ? 'fiat-deposit'
-    : path.includes('/user/crypto/deposit')
-    ? 'crypto-deposit'
-    : path.includes('/user/crypto/withdraw')
-    ? 'crypto-withdraw'
-    : path.includes('/user/fiat/withdraw')
-    ? 'fiat-withdraw'
-    : path.includes('/user/payment')
-      ? 'payment'
-      : path.includes('/user/api')
-        ? 'api'
-         : path.includes('/user/security/passkey-manage')
-          ? 'passkey-manage'
-          : path.includes('/user/security')
-            ? 'user-security'
-          // A record's detail page sits under /user/report, so its branch has to come first.
-          : path.includes('/user/report/detail')
-            ? 'report-detail'
-            : path.includes('/user/report')
-            ? 'report'
-            : path.includes('/user/kyc/person')
-              ? 'kyc-person'
-              : path.includes('/user/kyc/corp')
-                ? 'kyc-corp'
-                : path.includes('/user/kyc/institution')
-                  ? 'kyc-institution'
-                  : path.includes('/user/kyc')
-                ? 'kyc'
-              : path.includes('/user/assets')
-                ? 'assets'
-                : path.includes('/user/dashboard')
-                  ? 'dashboard'
-    : path.includes('/otc')
-                    ? 'otc'
-                    : path.includes('/security')
-                      ? 'security'
-                      : path.includes('/about')
-                        ? 'about'
-                        : 'home',
+      ? 'passkey-pending'
+      : path.includes('/demo/mis-passkey')
+        ? 'mis-passkey'
+        : path.includes('/forgot-password')
+          ? 'forgot-password'
+          : path.includes('/login')
+            ? 'login'
+            : path.includes('/support/announcement')
+              ? 'announcement'
+              : path.includes('/market')
+                ? 'market'
+                : path.includes('/quote-limit')
+                  ? 'quote-limit'
+                  : path.includes('/user/fiat/deposit')
+                    ? 'fiat-deposit'
+                    : path.includes('/user/crypto/deposit')
+                      ? 'crypto-deposit'
+                      : path.includes('/user/crypto/withdraw')
+                        ? 'crypto-withdraw'
+                        : path.includes('/user/fiat/withdraw')
+                          ? 'fiat-withdraw'
+                          : path.includes('/user/payment')
+                            ? 'payment'
+                            : path.includes('/user/api')
+                              ? 'api'
+                              : path.includes('/user/security/passkey-manage')
+                                ? 'passkey-manage'
+                                : path.includes('/user/security')
+                                  ? 'user-security'
+                                  : // A record's detail page sits under /user/report, so its branch has to come first.
+                                    path.includes('/user/report/detail')
+                                    ? 'report-detail'
+                                    : path.includes('/user/report')
+                                      ? 'report'
+                                      : path.includes('/user/kyc/person')
+                                        ? 'kyc-person'
+                                        : path.includes('/user/kyc/corp')
+                                          ? 'kyc-corp'
+                                          : path.includes('/user/kyc/institution')
+                                            ? 'kyc-institution'
+                                            : path.includes('/user/kyc')
+                                              ? 'kyc'
+                                              : path.includes('/user/assets')
+                                                ? 'assets'
+                                                : path.includes('/user/dashboard')
+                                                  ? 'dashboard'
+                                                  : path.includes('/otc')
+                                                    ? 'otc'
+                                                    : path.includes('/security')
+                                                      ? 'security'
+                                                      : path.includes('/about')
+                                                        ? 'about'
+                                                        : 'home',
 )
 </script>
 

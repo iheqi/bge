@@ -1,10 +1,11 @@
 import { computed, ref, watch } from 'vue'
 import { accountId } from './session'
 
-// The demo ships seven built-in accounts so a walkthrough can show how the console looks for a
+// The demo ships eleven built-in accounts so a walkthrough can show how the console looks for a
 // retail client, a corporation, an institution, a verified client who has not bound a passkey yet,
-// the two passkey login scenarios (key on this device / key only on another device) and someone who
-// has not finished verification. Each one owns its own slice of mock data; nothing is shared.
+// the two passkey login scenarios (key on this device / key only on another device), a client whose
+// passkey is damaged, and someone who has not finished verification. Each one owns its own slice of
+// mock data; nothing is shared.
 export const demoAccounts = [
   {
     id: '100002',
@@ -256,6 +257,17 @@ export const demoAccounts = [
     region: '中国香港',
     scale: 0.6,
     passkeyLost: true,
+  },
+  {
+    // 新注册、KYC 尚未完成：允许账号密码 + OTP 登录，登录后只能提交 KYC，其余页面置灰禁止。
+    id: '100011',
+    kind: 'unverified',
+    label: '新注册-未完成KYC',
+    kyc: null,
+    uid: '8395630812',
+    email: 'pending**kyc@gmail.com',
+    region: '中国香港',
+    scale: 0.1,
   },
   {
     id: '200001',

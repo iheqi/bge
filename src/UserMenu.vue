@@ -1,14 +1,9 @@
 <script setup>
 import { ElMessage } from 'element-plus'
-import {
-  CircleCheck,
-  CopyDocument,
-  CreditCard,
-  Grid,
-  SwitchButton,
-} from '@element-plus/icons-vue'
+import { CircleCheck, CopyDocument, CreditCard, Grid, SwitchButton } from '@element-plus/icons-vue'
 import { tr } from './i18n'
 import { accountId, kycVerified, signOut } from './session'
+import { restricted } from './accountGate'
 import { computed } from 'vue'
 const email = 'heqi**gic@gmail.com'
 // The panel shows the UID of the account that is signed in.
@@ -25,6 +20,8 @@ const links = [
   { label: 'API管理', path: 'api', custom: 'api' },
 ]
 const visibleLinks = computed(() => links.filter((item) => !item.kyc || kycVerified.value))
+// 受限登录时只有身份认证入口可用，其余置灰并显示禁止提示。
+const disabled = (item) => restricted.value && item.path !== 'kyc'
 function logout() {
   signOut()
 }
@@ -63,7 +60,7 @@ async function copyUid() {
             alt=""
             width="30"
             height="30"
-            style="height: 30px; width: 30px;"
+            style="height: 30px; width: 30px"
           />
         </a>
       </template>
@@ -85,9 +82,8 @@ async function copyUid() {
               :aria-label="tr('复制 UID')"
               @click="copyUid"
             >
-              <el-icon><CopyDocument /></el-icon>
-            </button></small
-          >
+              <el-icon><CopyDocument /></el-icon></button
+          ></small>
         </div>
         <nav
           class="account-menu-list"
@@ -97,7 +93,11 @@ async function copyUid() {
             v-for="item in visibleLinks"
             :key="item.path"
             role="menuitem"
-            :href="'/bge/hk/zh-CN/user/' + item.path"
+            :href="disabled(item) ? undefined : '/bge/hk/zh-CN/user/' + item.path"
+            :class="{ disabled: disabled(item) }"
+            :title="disabled(item) ? $t('accountRestrictedTip') : undefined"
+            :aria-disabled="disabled(item)"
+            @click="disabled(item) ? $event.preventDefault() : undefined"
           >
             <span class="account-menu-icon">
               <el-icon v-if="item.icon"><component :is="item.icon" /></el-icon>
@@ -146,7 +146,9 @@ async function copyUid() {
             href="/bge/hk/zh-CN/"
             @click="logout"
           >
-            <span class="account-menu-icon"><el-icon><SwitchButton /></el-icon></span>
+            <span class="account-menu-icon"
+              ><el-icon><SwitchButton /></el-icon
+            ></span>
             {{ $t('text349') }}
           </a>
         </nav>
@@ -248,6 +250,14 @@ async function copyUid() {
 .account-menu-list a:hover,
 .account-menu-list a:focus-visible {
   background: #343b49;
+}
+.account-menu-list a.disabled {
+  color: #5c6573;
+  cursor: not-allowed;
+}
+.account-menu-list a.disabled:hover,
+.account-menu-list a.disabled:focus-visible {
+  background: transparent;
 }
 .account-menu-icon {
   display: flex;

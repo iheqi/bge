@@ -4,6 +4,7 @@ import { Grid, Wallet, User, Lock, Briefcase, Connection, Discount } from '@elem
 import { tr } from './i18n'
 import { kycVerified } from './session'
 import { routePath } from './route'
+import { restricted } from './accountGate'
 const path = routePath()
 const links = [
   ['总览', '/bge/hk/zh-CN/user/dashboard', Grid],
@@ -13,15 +14,68 @@ const links = [
   // 费率中心 moved here from the avatar menu. Verification is what makes a fee tier meaningful,
   // so a client who has not passed it does not see the entry at all.
   ['费率中心', '/bge/hk/zh-CN/user/fees', Discount, 'edit', true],
-  ['API管理', '/bge/hk/zh-CN/user/api', Connection, 'edit']
+  ['API管理', '/bge/hk/zh-CN/user/api', Connection, 'edit'],
 ]
 const visibleLinks = computed(() => links.filter((link) => !link[4] || kycVerified.value))
+// 受限登录时只有身份认证可用，其余入口置灰并显示禁止提示。
+const disabled = (href) => restricted.value && !href.includes('/user/kyc')
 const isActive = (href) => {
   if (href.endsWith('/report/spot')) return path.includes('/user/report')
   if (href.endsWith('/payment/fiat')) return path.includes('/user/payment')
   return path === href || path.startsWith(`${href}/`)
 }
 </script>
-<template><aside class="user-sidebar"><a v-for="[label,href,icon,tag] in visibleLinks" :key="href" :href="href" :class="{ sel: isActive(href) }"><el-icon><component :is="icon" /></el-icon>{{ tr(label) }}<em v-if="tag" class="nav-tag nav-tag-edit sidebar-tag">{{ $t('demoTagModified') }}</em></a></aside></template>
-<style scoped>.user-sidebar{width:200px;flex:0 0 200px;min-height:calc(100vh - 72px);padding-top:25px;background:#fff}.user-sidebar a{display:flex;align-items:center;gap:10px;height:56px;padding:0 28px;color:#303744;text-decoration:none;white-space:nowrap;font-size:14px}.user-sidebar a.sel{background:#f5f5f5;border-right:2px solid #f5ff18}.user-sidebar :deep(.el-icon){font-size:18px}
-.sidebar-tag{margin-left:8px}</style>
+<template>
+  <aside class="user-sidebar">
+    <a
+      v-for="[label, href, icon, tag] in visibleLinks"
+      :key="href"
+      :href="disabled(href) ? undefined : href"
+      :class="{ sel: isActive(href), disabled: disabled(href) }"
+      :title="disabled(href) ? $t('accountRestrictedTip') : undefined"
+      :aria-disabled="disabled(href)"
+      @click="disabled(href) ? $event.preventDefault() : undefined"
+    >
+      <el-icon><component :is="icon" /></el-icon>{{ tr(label)
+      }}<em
+        v-if="tag"
+        class="nav-tag nav-tag-edit sidebar-tag"
+        >{{ $t('demoTagModified') }}</em
+      ></a
+    >
+  </aside>
+</template>
+<style scoped>
+.user-sidebar {
+  width: 200px;
+  flex: 0 0 200px;
+  min-height: calc(100vh - 72px);
+  padding-top: 25px;
+  background: #fff;
+}
+.user-sidebar a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 28px;
+  color: #303744;
+  text-decoration: none;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.user-sidebar a.sel {
+  background: #f5f5f5;
+  border-right: 2px solid #f5ff18;
+}
+.user-sidebar a.disabled {
+  color: #c2c8d0;
+  cursor: not-allowed;
+}
+.user-sidebar :deep(.el-icon) {
+  font-size: 18px;
+}
+.sidebar-tag {
+  margin-left: 8px;
+}
+</style>

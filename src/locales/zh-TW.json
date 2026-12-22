@@ -1374,5 +1374,8 @@
   "misStatusExpired": "已過期",
   "misStatusInvalidated": "已失效",
   "misStatusApproved": "已審核通過",
-  "misStatusRejected": "已駁回"
+  "misStatusRejected": "已駁回",
+  "accountNewKyc": "新註冊-未完成KYC",
+  "accountRestrictedTip": "禁止：請先完成身分驗證與通行密鑰綁定",
+  "passkeyLinkDemo": "面核臨時連結體驗"
 }

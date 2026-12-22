@@ -156,6 +156,11 @@ function passkeyNeedBind() {
             </button>
           </div>
           <em>{{ $t('demoLoginHint') }}</em>
+          <a
+            class="demo-link-demo"
+            href="/bge/hk/zh-CN/demo/mis-passkey"
+            >{{ $t('passkeyLinkDemo') }} ›</a
+          >
         </section>
       </section>
     </main>
@@ -485,6 +490,16 @@ function passkeyNeedBind() {
   font-size: 12px;
   font-style: normal;
   line-height: 1.6;
+}
+.demo-link-demo {
+  display: inline-block;
+  margin-top: 14px;
+  color: #d9a600;
+  font-size: 13px;
+  text-decoration: none;
+}
+.demo-link-demo:hover {
+  color: #b98c00;
 }
 .login-mask {
   position: fixed;
