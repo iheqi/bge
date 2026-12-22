@@ -29,20 +29,38 @@ import Announcement from './Announcement.vue'
 import Login from './Login.vue'
 import ForgotPassword from './ForgotPassword.vue'
 import PasskeyManage from './PasskeyManage.vue'
+import PasskeyPending from './PasskeyPending.vue'
+import PasskeyActivate from './PasskeyActivate.vue'
+import MisPasskey from './MisPasskey.vue'
 import DemoNote from './DemoNote.vue'
-import { loggedIn } from './session'
+import { accountId, kycVerified, loggedIn } from './session'
+import { passkeysOf } from './passkeys'
 import { redirect, routePath } from './route'
 const path = routePath()
 // Signed-out visitors are sent to the login page when they open an account page.
 if (!loggedIn.value && path.startsWith('/bge/hk/zh-CN/user/')) {
   redirect('/bge/hk/zh-CN/login')
 }
+// A client without any passkey may only submit KYC (when not verified yet) or wait for the
+// temporary binding link; every other account page stays blocked until a passkey is bound.
+if (loggedIn.value && path.startsWith('/bge/hk/zh-CN/user/')) {
+  const keys = accountId.value ? passkeysOf(accountId.value) : []
+  if (!keys.length && !path.includes('/user/kyc')) {
+    redirect(kycVerified.value ? '/bge/hk/zh-CN/passkey-pending' : '/bge/hk/zh-CN/user/kyc')
+  }
+}
 // 场外 › 去交易 used to open its own page; it now shares 订单 › OTC 订单.
 if (path.replace(/\/$/, '') === '/bge/hk/zh-CN/otc/trade') {
   redirect('/bge/hk/zh-CN/user/report/otc-orders')
 }
 const page = computed(() =>
-  path.includes('/forgot-password')
+  path.includes('/passkey-activate')
+    ? 'passkey-activate'
+    : path.includes('/passkey-pending')
+    ? 'passkey-pending'
+    : path.includes('/demo/mis-passkey')
+    ? 'mis-passkey'
+    : path.includes('/forgot-password')
     ? 'forgot-password'
     : path.includes('/login')
     ? 'login'
@@ -97,7 +115,10 @@ const page = computed(() =>
 
 <template>
   <el-config-provider :locale="elementLocale">
-    <ForgotPassword v-if="page === 'forgot-password'" />
+    <PasskeyActivate v-if="page === 'passkey-activate'" />
+    <PasskeyPending v-else-if="page === 'passkey-pending'" />
+    <MisPasskey v-else-if="page === 'mis-passkey'" />
+    <ForgotPassword v-else-if="page === 'forgot-password'" />
     <Login v-else-if="page === 'login'" />
     <Announcement v-else-if="page === 'announcement'" />
     <MessageCenter v-else-if="path.replace(/\/$/, '') === '/bge/hk/zh-CN/user/messages'" />

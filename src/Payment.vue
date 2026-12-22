@@ -12,7 +12,6 @@ import { ElMessage } from 'element-plus'
 import { kycVerified } from './session'
 import { currentAccount, readAccountState, writeAccountState } from './demoAccounts'
 import PasskeyGuard from './PasskeyGuard.vue'
-import VerifyDialog from './VerifyDialog.vue'
 import { go, routePath } from './route'
 function openAdd(href) {
   if (!kycVerified.value) {
@@ -40,9 +39,8 @@ const walletFilterStatus = ref('all')
 const savedBank = readAccountState('bank-record', structuredClone(currentAccount.value.payment.bank))
 const bankRecord = ref(savedBank?.deleted ? null : savedBank)
 const bankCount = computed(() => (bankRecord.value ? 1 : 0))
-// 删除钱包地址 / 银行卡 is intercepted too: the passkey check (or the 2FA fallback) runs first.
+// 删除钱包地址 / 银行卡 is intercepted too: the passkey check runs first.
 const guardOpen = ref(false)
-const fallbackOpen = ref(false)
 let pendingDelete = null
 function requirePasskey(action) {
   pendingDelete = action
@@ -54,7 +52,7 @@ function runPending() {
   action?.()
 }
 function goBindPasskey() {
-  go('/bge/hk/zh-CN/user/security/passkey-manage?force=1')
+  go('/bge/hk/zh-CN/passkey-pending')
 }
 function deleteRecord(kind) {
   requirePasskey(() => {
@@ -162,14 +160,8 @@ const usageCodes = (usage) =>
     </div>
     <PasskeyGuard
       v-model="guardOpen"
-      :fallback="true"
       @approved="runPending"
       @need-bind="goBindPasskey"
-      @fallback="fallbackOpen = true"
-    />
-    <VerifyDialog
-      v-model="fallbackOpen"
-      @verified="runPending"
     />
     <KycNotice v-model="showKycNotice" />
   </div>

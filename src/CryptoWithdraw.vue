@@ -9,7 +9,6 @@ import { i18n, tr } from './i18n'
 import { InfoFilled } from '@element-plus/icons-vue'
 import { go, routePath } from './route'
 import PasskeyGuard from './PasskeyGuard.vue'
-import VerifyDialog from './VerifyDialog.vue'
 
 const t = (key, params) => i18n.global.t(key, params)
 
@@ -50,7 +49,6 @@ function fillAll() {
 // before anything leaves the account.
 const guardOpen = ref(false)
 const pendingAmount = ref(0)
-const fallbackOpen = ref(false)
 function submit() {
   const value = Number(amount.value)
   if (!Number.isFinite(value) || value <= 0) return ElMessage.warning(t('withdrawAmountRequired'))
@@ -77,7 +75,7 @@ function withdrawApproved() {
   ElMessage.success(t('withdrawSubmitted'))
 }
 function goBindPasskey() {
-  go('/bge/hk/zh-CN/user/security/passkey-manage?force=1')
+  go('/bge/hk/zh-CN/passkey-pending')
 }
 </script>
 
@@ -312,14 +310,8 @@ function goBindPasskey() {
 
     <PasskeyGuard
       v-model="guardOpen"
-      :fallback="true"
       @approved="withdrawApproved"
       @need-bind="goBindPasskey"
-      @fallback="fallbackOpen = true"
-    />
-    <VerifyDialog
-      v-model="fallbackOpen"
-      @verified="withdrawApproved"
     />
   </div>
 </template>

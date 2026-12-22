@@ -7,7 +7,6 @@ import { computed, ref } from 'vue'
 import { i18n, tr } from './i18n'
 import { go, routePath } from './route'
 import PasskeyGuard from './PasskeyGuard.vue'
-import VerifyDialog from './VerifyDialog.vue'
 
 const t = (key, params) => i18n.global.t(key, params)
 
@@ -46,7 +45,6 @@ function fillPercent(percent) {
 // 提现 is intercepted: validate first, then the passkey gate runs before the record is written.
 const guardOpen = ref(false)
 const pendingAmount = ref(0)
-const fallbackOpen = ref(false)
 function submit() {
   const value = Number(amount.value)
   if (!bank.value) return ElMessage.warning(t('fiatNoCard', { coin: coin.value }))
@@ -75,7 +73,7 @@ function withdrawApproved() {
   ElMessage.success(t('withdrawSubmitted'))
 }
 function goBindPasskey() {
-  go('/bge/hk/zh-CN/user/security/passkey-manage?force=1')
+  go('/bge/hk/zh-CN/passkey-pending')
 }
 </script>
 
@@ -273,14 +271,8 @@ function goBindPasskey() {
 
     <PasskeyGuard
       v-model="guardOpen"
-      :fallback="true"
       @approved="withdrawApproved"
       @need-bind="goBindPasskey"
-      @fallback="fallbackOpen = true"
-    />
-    <VerifyDialog
-      v-model="fallbackOpen"
-      @verified="withdrawApproved"
     />
   </div>
 </template>

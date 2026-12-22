@@ -18,6 +18,7 @@ const stage = ref('account') // account → reset → done
 const pendingKeys = ref([])
 const passkeyOpen = ref(false)
 const fallbackOpen = ref(false)
+const resetOpen = ref(false)
 const newPassword = ref('')
 const confirmPassword = ref('')
 
@@ -56,6 +57,7 @@ function toLogin() {
       <section class="forgot-card">
         <h1>{{ $t('forgotTitle') }}</h1>
         <p class="forgot-hint">{{ $t('forgotPasskeyHint') }}</p>
+        <p class="forgot-reset-hint">{{ $t('forgotReset') }}</p>
 
         <template v-if="stage === 'account'">
           <label class="forgot-field">
@@ -126,15 +128,28 @@ function toLogin() {
     <PasskeyGuard
       v-model="passkeyOpen"
       :keys="pendingKeys"
-      :fallback="true"
       @approved="verified"
-      @fallback="fallbackOpen = true"
-      @need-bind="fallbackOpen = true"
+      @need-bind="resetOpen = true"
     />
     <VerifyDialog
       v-model="fallbackOpen"
       @verified="verified"
     />
+    <el-dialog
+      v-model="resetOpen"
+      :title="$t('resetPromptTitle')"
+      width="440px"
+      align-center
+    >
+      <p class="forgot-reset-body">{{ $t('resetPromptBody') }}</p>
+      <button
+        type="button"
+        class="forgot-submit"
+        @click="resetOpen = false"
+      >
+        {{ $t('resetPromptGot') }}
+      </button>
+    </el-dialog>
   </div>
 </template>
 <style scoped>
@@ -166,6 +181,19 @@ function toLogin() {
   font-size: 13px;
   line-height: 1.7;
   text-align: center;
+}
+.forgot-reset-hint {
+  margin: 0 0 18px;
+  color: #b98c00;
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}
+.forgot-reset-body {
+  margin: 0 0 8px;
+  color: #697585;
+  font-size: 14px;
+  line-height: 1.8;
 }
 .forgot-field {
   display: block;

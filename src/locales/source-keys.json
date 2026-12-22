@@ -582,5 +582,6 @@
   "绑定过passkey-新设备登录": "accountPasskeyNewDevice",
   "API申请-需问卷": "accountApiQuestionnaire",
   "API申请-无需问卷": "accountApiNoQuestionnaire",
-  "已删除": "recordDeleted"
+  "已删除": "recordDeleted",
+  "通行密钥损坏-需重置": "accountPasskeyLost"
 }

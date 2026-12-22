@@ -9,7 +9,6 @@ import { QuestionFilled } from '@element-plus/icons-vue'
 import { i18n } from './i18n'
 import { currentAccount, useAccountState } from './demoAccounts'
 import PasskeyGuard from './PasskeyGuard.vue'
-import VerifyDialog from './VerifyDialog.vue'
 import { go } from './route'
 import { buildStatementPdf, downloadBlob } from './pdf'
 
@@ -51,7 +50,6 @@ const appTip = (app) => {
 
 // Every API operation runs behind the passkey gate; this page only keeps what to run afterwards.
 const guardOpen = ref(false)
-const fallbackOpen = ref(false)
 let pendingAction = null
 function requirePasskey(action) {
   pendingAction = action
@@ -63,7 +61,7 @@ function runPending() {
   action?.()
 }
 function goBindPasskey() {
-  go('/bge/hk/zh-CN/user/security/passkey-manage?force=1')
+  go('/bge/hk/zh-CN/passkey-pending')
 }
 
 const formOpen = ref(false)
@@ -894,14 +892,8 @@ onMounted(() => {
 
     <PasskeyGuard
       v-model="guardOpen"
-      :fallback="true"
       @approved="runPending"
       @need-bind="goBindPasskey"
-      @fallback="fallbackOpen = true"
-    />
-    <VerifyDialog
-      v-model="fallbackOpen"
-      @verified="runPending"
     />
 
     <!-- Key and Secret appear once; the dialog cannot close until the client confirms saving. -->

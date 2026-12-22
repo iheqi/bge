@@ -31,6 +31,7 @@ export function signIn(id) {
     '100007': 'person',
     '100008': 'person',
     '100009': 'person',
+    '100010': 'person',
   }
   const type = types[id] ?? null
   const profile = { id, kyc: Boolean(type), type }

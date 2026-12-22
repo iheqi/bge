@@ -2,7 +2,6 @@
 import SiteHeader from './SiteHeader.vue'
 import UserSidebar from './UserSidebar.vue'
 import PasskeyGuard from './PasskeyGuard.vue'
-import VerifyDialog from './VerifyDialog.vue'
 import { i18n, tr } from './i18n'
 import Footer from './Footer.vue'
 import { ref } from 'vue'
@@ -45,7 +44,6 @@ const actionGuardOpen = ref(false)
 const gaOpen = ref(false)
 const gaCode = ref('')
 const gaBound = ref(Boolean(currentAccount.value.verification.ga))
-const fallbackOpen = ref(false)
 const pendingAction = ref(null)
 function requirePasskey(action) {
   pendingAction.value = action
@@ -130,7 +128,7 @@ const submitEmail = () => withPasskey(() => { emailSubmitted.value = true })
 const account = currentAccount
 
 function goBindPasskey() {
-  go('/bge/hk/zh-CN/user/security/passkey-manage?force=1')
+  go('/bge/hk/zh-CN/passkey-pending')
 }
 </script>
 <template>
@@ -328,14 +326,8 @@ function goBindPasskey() {
     <!-- 账户安全 operations open through the passkey gate; no key sends the client to bind one. -->
     <PasskeyGuard
       v-model="actionGuardOpen"
-      :fallback="true"
       @approved="runAction"
       @need-bind="goBindPasskey"
-      @fallback="fallbackOpen = true"
-    />
-    <VerifyDialog
-      v-model="fallbackOpen"
-      @verified="runAction"
     />
   </div>
 </template>

@@ -12,13 +12,10 @@ const props = defineProps({
   // Login reads the account it is about to enter, before the session switches, so it passes the
   // list in; everywhere else the signed-in account's list is used.
   keys: { type: Array, default: null },
-  // Some screens also accept the usual 2FA codes, the way the product's verification dialog does.
-  fallback: { type: Boolean, default: false },
 })
-// need-bind lets the caller decide where binding happens: pages go to the manage page, while login
-// signs the client in first so the page can read that account. fallback lets a screen that also
-// accepts codes reopen its usual verification dialog.
-const emit = defineEmits(['update:modelValue', 'approved', 'need-bind', 'fallback'])
+// need-bind means the key cannot be used here: the client is sent to the reset / face-review
+// guidance instead of being allowed to fall back to another verification method.
+const emit = defineEmits(['update:modelValue', 'approved', 'need-bind'])
 
 const mode = ref('biometric')
 const verifying = ref(false)
@@ -56,10 +53,6 @@ function approve() {
 function goBind() {
   close()
   emit('need-bind')
-}
-function useFallback() {
-  close()
-  emit('fallback')
 }
 </script>
 <template>
@@ -142,14 +135,6 @@ function useFallback() {
         >
           {{ $t('passkeyUnsupported') }}
         </button>
-        <button
-          v-if="fallback"
-          type="button"
-          class="passkey-guard-link"
-          @click="useFallback"
-        >
-          {{ $t('passkeyOtherMethod') }}
-        </button>
       </div>
     </template>
 
@@ -187,14 +172,6 @@ function useFallback() {
           @click="goBind"
         >
           {{ $t('passkeyQrNoDevice') }}
-        </button>
-        <button
-          v-if="fallback"
-          type="button"
-          class="passkey-guard-link"
-          @click="useFallback"
-        >
-          {{ $t('passkeyOtherMethod') }}
         </button>
       </div>
     </template>

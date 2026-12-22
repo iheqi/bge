@@ -8,7 +8,8 @@ import { signIn } from './session'
 import { demoAccounts } from './demoAccounts'
 import { go } from './route'
 import PasskeyGuard from './PasskeyGuard.vue'
-import { passkeyOnThisDevice, passkeysOf } from './passkeys'
+import { passkeysOf } from './passkeys'
+import { recovered } from './passkeyLinks'
 
 const account = ref('')
 const picked = ref('')
@@ -21,8 +22,8 @@ const gaCode = ref('')
 const passkeyOpen = ref(false)
 const pendingAccount = ref('')
 const pendingPasskeys = ref([])
-// Set when the account still has to bind a key on this device after the 2FA step.
-const pendingBind = ref(false)
+// Reset guidance: an unusable passkey goes through face review and a temporary link.
+const resetPromptOpen = ref(false)
 const t = (key) => i18n.global.t(key)
 
 function submit() {
@@ -42,20 +43,23 @@ function checkCaptcha() {
     }, 420)
   }, 700)
 }
-// A passkey that lives on this device replaces the 2FA step; a key on another device (or no key
-// at all) falls back to 2FA, and after signing in the client is guided to bind a key here.
+// Bound accounts verify with a passkey (device decides biometric or QR). A damaged/lost passkey
+// must be reset through face review. Only clients that have never bound a key can use OTP login,
+// and after signing in they may only submit KYC or wait for the temporary binding link.
 function afterCaptcha() {
   const id = account.value.trim()
   const profile = demoAccounts.find((item) => item.id === id)
   const bound = passkeysOf(id)
   pendingAccount.value = id
-  if (profile?.kyc && passkeyOnThisDevice(bound)) {
+  if (profile?.passkeyLost && !recovered(id)) {
+    resetPromptOpen.value = true
+    return
+  }
+  if (profile?.kyc && bound.length) {
     pendingPasskeys.value = bound
-    pendingBind.value = false
     passkeyOpen.value = true
     return
   }
-  pendingBind.value = Boolean(profile?.kyc)
   securityOpen.value = true
 }
 // Fills the form with one of the built-in demo accounts. The captcha and SMS steps still run, so
@@ -68,31 +72,25 @@ function pick(item) {
 function sendSms() {
   ElMessage.success(t('apiCodeSent', { channel: t('apiSmsChannel') }))
 }
-// After 2FA: verified clients without a usable key on this device go to the binding page; everyone
-// else (already verified on this device, or not verified yet) lands on the dashboard.
+// OTP login is for clients without a passkey: unverified clients land on KYC, verified ones land
+// on the pending page where only KYC and the temporary binding steps are available.
 function confirmSecurity() {
   if (smsCode.value !== '111111') return ElMessage.warning(t('loginDemoHint'))
   const id = pendingAccount.value || account.value.trim()
+  const profile = demoAccounts.find((item) => item.id === id)
   signIn(id)
   securityOpen.value = false
-  if (pendingBind.value) return go('/bge/hk/zh-CN/user/security/passkey-manage?force=1')
-  go('/bge/hk/zh-CN/user/dashboard')
+  if (!profile?.kyc) return go('/bge/hk/zh-CN/user/kyc')
+  go('/bge/hk/zh-CN/passkey-pending')
 }
 function passkeyApproved() {
   signIn(pendingAccount.value)
   go('/bge/hk/zh-CN/user/dashboard')
 }
-// The passkey cannot be used here: continue with the usual 2FA, and keep the dashboard route.
-function passkeyFallback() {
-  pendingBind.value = false
-  passkeyOpen.value = false
-  securityOpen.value = true
-}
-// No key on this device and nothing to scan with: 2FA first, then bind a key on this device.
+// No usable key: show the reset guidance (face review and a temporary link from operations).
 function passkeyNeedBind() {
-  pendingBind.value = true
   passkeyOpen.value = false
-  securityOpen.value = true
+  resetPromptOpen.value = true
 }
 </script>
 
@@ -127,6 +125,11 @@ function passkeyNeedBind() {
           {{ $t('text212') }}
         </button>
         <div class="login-links">
+          <a
+            class="login-forgot"
+            @click="resetPromptOpen = true"
+            >{{ $t('resetPromptTitle') }}</a
+          >
           <a
             class="login-forgot"
             href="/bge/hk/zh-CN/forgot-password"
@@ -302,11 +305,24 @@ function passkeyNeedBind() {
     <PasskeyGuard
       v-model="passkeyOpen"
       :keys="pendingPasskeys"
-      :fallback="true"
       @approved="passkeyApproved"
       @need-bind="passkeyNeedBind"
-      @fallback="passkeyFallback"
     />
+    <el-dialog
+      v-model="resetPromptOpen"
+      :title="$t('resetPromptTitle')"
+      width="440px"
+      align-center
+    >
+      <p class="login-reset-body">{{ $t('resetPromptBody') }}</p>
+      <button
+        type="button"
+        class="security-confirm login-reset-confirm"
+        @click="resetPromptOpen = false"
+      >
+        {{ $t('resetPromptGot') }}
+      </button>
+    </el-dialog>
   </div>
 </template>
 
@@ -400,6 +416,16 @@ function passkeyNeedBind() {
 .login-forgot {
   color: #303744;
   cursor: pointer;
+}
+.login-reset-body {
+  margin: 0 0 18px;
+  color: #697585;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.login-reset-confirm {
+  display: block;
+  margin: 0 auto;
 }
 .login-register {
   color: #d9a600;

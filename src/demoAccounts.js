@@ -246,6 +246,18 @@ export const demoAccounts = [
     ],
   },
   {
+    // Damaged/lost passkey: login asks to reset via face review and a temporary link.
+    id: '100010',
+    kind: 'person',
+    label: '通行密钥损坏-需重置',
+    kyc: 'person',
+    uid: '8395630245',
+    email: 'lost**passkey@gmail.com',
+    region: '中国香港',
+    scale: 0.6,
+    passkeyLost: true,
+  },
+  {
     id: '200001',
     kind: 'unverified',
     label: '未认证账户',

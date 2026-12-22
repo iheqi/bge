@@ -7,7 +7,6 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import SiteHeader from './SiteHeader.vue'
 import UserSidebar from './UserSidebar.vue'
 import Footer from './Footer.vue'
-import VerifyDialog from './VerifyDialog.vue'
 import PasskeyGuard from './PasskeyGuard.vue'
 import { i18n } from './i18n'
 import { go, routeSearch } from './route'
@@ -15,7 +14,6 @@ import {
   MAX_PASSKEYS,
   addPasskey,
   canAddPasskey,
-  clearPasskeys,
   passkeyOnThisDevice,
   passkeys,
   removePasskey,
@@ -30,11 +28,9 @@ const deviceHasKey = computed(() => Boolean(passkeyOnThisDevice(passkeys.value))
 
 const learnMoreOpen = ref(false)
 const registering = ref(false)
-// 首次绑定走 2FA，之后新增或删除先验证已有通行密钥；产品也允许回退到验证码。
-const addVerifyOpen = ref(false)
+// 新增和删除都先验证已有通行密钥；无法验证时引导联系管理员走重置流程。
 const addGuardOpen = ref(false)
 const deleteGuardOpen = ref(false)
-const deleteVerifyOpen = ref(false)
 const pendingDelete = ref(null)
 const renameOpen = ref(false)
 const renameName = ref('')
@@ -68,9 +64,9 @@ function startAdd() {
   if (!canAddPasskey.value) return ElMessage.warning(t('passkeyAtLimit'))
   if (typeof window === 'undefined' || !('PublicKeyCredential' in window))
     return ElMessage.error(t('passkeyBrowserUnsupported'))
-  // 第一个密钥用 2FA 确认；已经有密钥时，用旧密钥证明本人。
-  if (!passkeys.value.length) addVerifyOpen.value = true
-  else addGuardOpen.value = true
+  // A client without any passkey cannot self-bind here; the face-review link does that.
+  if (!passkeys.value.length) return go('/bge/hk/zh-CN/passkey-pending')
+  addGuardOpen.value = true
 }
 // Stands in for navigator.credentials.create(): the device prompt, then the key is stored.
 function beginRegistration() {
@@ -119,21 +115,6 @@ function confirmRename() {
   ElMessage.success(t('passkeyRenamed'))
 }
 
-// Demo-only reset: unlike 删除, this ignores the "keep one" rule so a walkthrough can start over.
-function clearAll() {
-  if (!passkeys.value.length) return
-  ElMessageBox.confirm(t('passkeyClearAllConfirm'), t('passkeyClearAll'), {
-    confirmButtonText: t('apiConfirm'),
-    cancelButtonText: t('text183'),
-    type: 'warning',
-  })
-    .then(() => {
-      clearPasskeys()
-      ElMessage.success(t('passkeyCleared'))
-    })
-    .catch(() => {})
-}
-
 onMounted(() => {
   if (forced && !deviceHasKey.value) startAdd()
   else if (!passkeys.value.length) learnMoreOpen.value = true
@@ -172,14 +153,6 @@ onMounted(() => {
                 @click="startAdd"
               >
                 {{ $t('passkeyAdd') }}
-              </button>
-              <button
-                type="button"
-                class="passkey-clear"
-                :disabled="!passkeys.length"
-                @click="clearAll"
-              >
-                {{ $t('passkeyClearAll') }}
               </button>
             </div>
           </div>
@@ -255,27 +228,16 @@ onMounted(() => {
     </div>
     <Footer />
 
-    <!-- 首次绑定：2FA；已有密钥：验证旧密钥；两者都允许回退到验证码。 -->
-    <VerifyDialog
-      v-model="addVerifyOpen"
-      title="passkeyBindTitle"
-      @verified="beginRegistration"
-    />
+    <!-- 新增 / 删除都验证已有密钥；验证不了时去查看重置流程。 -->
     <PasskeyGuard
       v-model="addGuardOpen"
-      :fallback="true"
       @approved="beginRegistration"
-      @fallback="addVerifyOpen = true"
+      @need-bind="go('/bge/hk/zh-CN/passkey-pending')"
     />
     <PasskeyGuard
       v-model="deleteGuardOpen"
-      :fallback="true"
       @approved="finishDelete"
-      @fallback="deleteVerifyOpen = true"
-    />
-    <VerifyDialog
-      v-model="deleteVerifyOpen"
-      @verified="finishDelete"
+      @need-bind="go('/bge/hk/zh-CN/passkey-pending')"
     />
 
     <!-- 重命名：产品里直接改名，不再二次验证。 -->
