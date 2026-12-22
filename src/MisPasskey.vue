@@ -1,21 +1,23 @@
 <script setup>
-// 面核管理：copy 通行密钥管理页的 UI，但只支持新增。运营选择客户后，客户当面点「添加」
-// 直接扫描绑定，当面完成即生效，不再经过 OTP 与 MIS 审核。
+// 面核管理：copy 通行密钥管理页的 UI，但只支持新增。账号由链接 `?account=<id>` 指定，运营下发
+// 链接时绑定到具体客户；客户当面点「添加」直接扫描绑定，当面完成即生效，不再经过 OTP 与审核。
 import { computed, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import SiteHeader from './SiteHeader.vue'
 import Footer from './Footer.vue'
 import { i18n, tr } from './i18n'
-import { demoAccounts } from './demoAccounts'
+import { accountOf } from './demoAccounts'
 import { MAX_PASSKEYS, addPasskeyFor, passkeysOf } from './passkeys'
+import { routeSearch } from './route'
 
 const t = (key, params) => i18n.global.t(key, params)
-const selected = ref('100005')
+const boundAccountId = new URLSearchParams(routeSearch()).get('account') || '100005'
+const account = accountOf(boundAccountId)
 const tick = ref(0)
 const registering = ref(false)
 const keys = computed(() => {
   tick.value
-  return passkeysOf(selected.value)
+  return passkeysOf(boundAccountId)
 })
 const canAdd = computed(() => keys.value.length < MAX_PASSKEYS)
 
@@ -43,7 +45,7 @@ function deviceName() {
   return `${os} · ${browser}`
 }
 
-// 点进来直接扫描绑定：不再验证旧密钥，直接为当前所选客户创建通行密钥并生效。
+// 点进来直接扫描绑定：不再验证旧密钥，直接为链接绑定的客户创建通行密钥并生效。
 function startAdd() {
   if (!canAdd.value) return ElMessage.warning(t('passkeyAtLimit'))
   if (typeof window === 'undefined' || !('PublicKeyCredential' in window))
@@ -51,7 +53,7 @@ function startAdd() {
   registering.value = true
   ElMessage.info(t('passkeyRegistering'))
   setTimeout(() => {
-    const passkey = addPasskeyFor(selected.value, deviceName())
+    const passkey = addPasskeyFor(boundAccountId, deviceName())
     registering.value = false
     if (!passkey) return ElMessage.warning(t('passkeyAtLimit'))
     tick.value++
@@ -85,20 +87,9 @@ function startAdd() {
           </div>
         </div>
 
-        <label class="mis-passkey-field">
-          <span>{{ $t('misAccount') }}</span>
-          <el-select
-            v-model="selected"
-            class="mis-passkey-select"
-          >
-            <el-option
-              v-for="item in demoAccounts"
-              :key="item.id"
-              :label="`${tr(item.label)}（${item.id}）`"
-              :value="item.id"
-            />
-          </el-select>
-        </label>
+        <p class="mis-passkey-account">
+          {{ $t('misAccount') }}：{{ tr(account.label) }}（UID {{ account.uid }}）
+        </p>
 
         <el-table
           :data="keys"
@@ -182,17 +173,9 @@ function startAdd() {
   color: #6f7783;
   cursor: default;
 }
-.mis-passkey-field {
-  display: block;
-  margin-bottom: 20px;
-}
-.mis-passkey-field span {
-  display: block;
-  margin-bottom: 8px;
+.mis-passkey-account {
+  margin: 0 0 20px;
   color: #303744;
   font-size: 14px;
-}
-.mis-passkey-select {
-  width: 360px;
 }
 </style>
