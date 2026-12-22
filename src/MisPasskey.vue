@@ -1,100 +1,62 @@
 <script setup>
-// 演示用运营后台：模拟 MIS 在面核后下发/失效 5 小时临时链接，并人工审核客户通过链接提交的
-// 通行密钥绑定。客户端页面不公开这个入口，仅用于把面核临时方案走完整。
+// 面核管理：copy 通行密钥管理页的 UI，但只支持新增。运营选择客户后，客户当面点「添加」
+// 直接扫描绑定，当面完成即生效，不再经过 OTP 与 MIS 审核。
 import { computed, ref } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import SiteHeader from './SiteHeader.vue'
 import Footer from './Footer.vue'
 import { i18n, tr } from './i18n'
 import { demoAccounts } from './demoAccounts'
-import { passkeysOf } from './passkeys'
-import {
-  activeLinkFor,
-  approvePending,
-  createLink,
-  invalidateLink,
-  linkStatus,
-  linksFor,
-  pendingFor,
-  rejectPending,
-} from './passkeyLinks'
-import { go } from './route'
+import { MAX_PASSKEYS, addPasskeyFor, passkeysOf } from './passkeys'
 
 const t = (key, params) => i18n.global.t(key, params)
 const selected = ref('100005')
 const tick = ref(0)
-const account = computed(
-  () => demoAccounts.find((item) => item.id === selected.value) ?? demoAccounts[0],
-)
+const registering = ref(false)
 const keys = computed(() => {
   tick.value
   return passkeysOf(selected.value)
 })
-const links = computed(() => {
-  tick.value
-  return linksFor(selected.value)
-})
-const active = computed(() => {
-  tick.value
-  return activeLinkFor(selected.value)
-})
-const pending = computed(() => {
-  tick.value
-  return pendingFor(selected.value)
-})
-const statusKeys = {
-  active: 'misStatusActive',
-  used: 'misStatusUsed',
-  expired: 'misStatusExpired',
-  invalidated: 'misStatusInvalidated',
-  approved: 'misStatusApproved',
-  rejected: 'misStatusRejected',
-}
-const statusText = (link) => t(statusKeys[linkStatus(link)] ?? 'misNoLink')
-const linkUrl = (token) => `${window.location.origin}/bge/hk/zh-CN/passkey-activate?token=${token}`
-const expiry = (link) => new Date(link.expiresAt).toLocaleString('sv-SE').slice(0, 16)
+const canAdd = computed(() => keys.value.length < MAX_PASSKEYS)
 
-function issue(type) {
-  if (type === 'reset') {
-    ElMessageBox.confirm(t('misIssueResetConfirm'), t('misPasskeyTitle'), {
-      confirmButtonText: t('apiConfirm'),
-      cancelButtonText: t('text183'),
-      type: 'warning',
-    })
-      .then(() => {
-        createLink(selected.value, 'reset')
-        tick.value++
-      })
-      .catch(() => {})
-    return
-  }
-  createLink(selected.value, 'first-bind')
-  tick.value++
+// The product names a new key after the device; the demo reads the same two facts from the UA.
+function deviceName() {
+  const ua = navigator.userAgent
+  const os = /iPhone|iPad/.test(ua)
+    ? 'iOS'
+    : /Macintosh/.test(ua)
+      ? 'macOS'
+      : /Windows/.test(ua)
+        ? 'Windows'
+        : /Android/.test(ua)
+          ? 'Android'
+          : 'Device'
+  const browser = /Edg\//.test(ua)
+    ? 'Edge'
+    : /Chrome\//.test(ua)
+      ? 'Chrome'
+      : /Safari\//.test(ua)
+        ? 'Safari'
+        : /Firefox\//.test(ua)
+          ? 'Firefox'
+          : 'Browser'
+  return `${os} · ${browser}`
 }
-function invalidate(token) {
-  invalidateLink(token)
-  tick.value++
-}
-function approve() {
-  approvePending(selected.value)
-  tick.value++
-  ElMessage.success(t('misApproved'))
-}
-function reject() {
-  rejectPending(selected.value)
-  tick.value++
-  ElMessage.info(t('misRejected'))
-}
-function open(token) {
-  go(`/bge/hk/zh-CN/passkey-activate?token=${token}`)
-}
-async function copy(text) {
-  try {
-    await navigator.clipboard.writeText(text)
-    ElMessage.success(t('apiCopied'))
-  } catch {
-    ElMessage.error(t('apiCopyFailed'))
-  }
+
+// 点进来直接扫描绑定：不再验证旧密钥，直接为当前所选客户创建通行密钥并生效。
+function startAdd() {
+  if (!canAdd.value) return ElMessage.warning(t('passkeyAtLimit'))
+  if (typeof window === 'undefined' || !('PublicKeyCredential' in window))
+    return ElMessage.error(t('passkeyBrowserUnsupported'))
+  registering.value = true
+  ElMessage.info(t('passkeyRegistering'))
+  setTimeout(() => {
+    const passkey = addPasskeyFor(selected.value, deviceName())
+    registering.value = false
+    if (!passkey) return ElMessage.warning(t('passkeyAtLimit'))
+    tick.value++
+    ElMessage.success(t('passkeyAdded'))
+  }, 800)
 }
 </script>
 <template>
@@ -104,9 +66,24 @@ async function copy(text) {
       guest
     />
     <main class="mis-passkey-main">
-      <section class="mis-passkey-card">
-        <h1>{{ $t('misPasskeyTitle') }}</h1>
-        <p class="mis-passkey-caption">{{ $t('misPasskeyCaption') }}</p>
+      <section class="passkey-card">
+        <div class="passkey-head">
+          <div>
+            <h1>{{ $t('misPasskeyTitle') }}</h1>
+            <p>{{ $t('misPasskeyCaption') }}</p>
+          </div>
+          <div class="passkey-head-actions">
+            <span>{{ $t('passkeyUsed', { count: keys.length, max: MAX_PASSKEYS }) }}</span>
+            <button
+              type="button"
+              class="passkey-add"
+              :disabled="!canAdd || registering"
+              @click="startAdd"
+            >
+              {{ $t('passkeyAdd') }}
+            </button>
+          </div>
+        </div>
 
         <label class="mis-passkey-field">
           <span>{{ $t('misAccount') }}</span>
@@ -123,111 +100,28 @@ async function copy(text) {
           </el-select>
         </label>
 
-        <div class="mis-passkey-block">
-          <h3>{{ $t('misKeys') }}（{{ keys.length }}）</h3>
-          <p
-            v-for="key in keys"
-            :key="key.id"
-            class="mis-passkey-row"
-          >
-            ● {{ key.name }}<small>{{ key.createdAt }}</small>
-          </p>
-          <p
-            v-if="!keys.length"
-            class="mis-passkey-empty"
-          >
-            —
-          </p>
-        </div>
-
-        <div class="mis-passkey-actions">
-          <button
-            type="button"
-            class="mis-passkey-button"
-            @click="issue('first-bind')"
-          >
-            {{ $t('misIssueFirst') }}
-          </button>
-          <button
-            type="button"
-            class="mis-passkey-button mis-passkey-warn"
-            @click="issue('reset')"
-          >
-            {{ $t('misIssueReset') }}
-          </button>
-        </div>
-
-        <div class="mis-passkey-block">
-          <h3>{{ $t('misLinkIssued') }}</h3>
-          <p
-            v-if="!links.length"
-            class="mis-passkey-empty"
-          >
-            {{ $t('misNoLink') }}
-          </p>
-          <div
-            v-for="link in links.slice(0, 3)"
-            :key="link.token"
-            class="mis-passkey-link"
-          >
-            <p>
-              {{ $t(link.type === 'reset' ? 'linkTypeReset' : 'linkTypeFirst') }} ·
-              {{ statusText(link) }} · {{ $t('linkExpiry', { time: expiry(link) }) }}
-            </p>
-            <p class="mis-passkey-url">{{ linkUrl(link.token) }}</p>
-            <div class="mis-passkey-link-actions">
-              <button
-                v-if="link.token === active?.token"
-                type="button"
-                class="mis-passkey-link-button"
-                @click="open(link.token)"
-              >
-                {{ $t('misOpenLink') }}
-              </button>
-              <button
-                type="button"
-                class="mis-passkey-link-button"
-                @click="copy(linkUrl(link.token))"
-              >
-                {{ $t('misCopyLink') }}
-              </button>
-              <button
-                v-if="linkStatus(link) === 'active'"
-                type="button"
-                class="mis-passkey-link-button mis-passkey-warn"
-                @click="invalidate(link.token)"
-              >
-                {{ $t('misInvalidate') }}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div
-          v-if="pending"
-          class="mis-passkey-block"
+        <el-table
+          :data="keys"
+          :header-cell-style="{ background: '#f4f6f9', color: '#697585', fontWeight: '400' }"
+          :empty-text="$t('passkeyEmpty')"
         >
-          <h3>{{ $t('misPending') }}</h3>
-          <p class="mis-passkey-row">
-            ● {{ pending.name }}<small>{{ pending.createdAt }}</small>
-          </p>
-          <div class="mis-passkey-actions">
-            <button
-              type="button"
-              class="mis-passkey-button"
-              @click="approve"
-            >
-              {{ $t('misApprove') }}
-            </button>
-            <button
-              type="button"
-              class="mis-passkey-button mis-passkey-warn"
-              @click="reject"
-            >
-              {{ $t('misReject') }}
-            </button>
-          </div>
-        </div>
+          <el-table-column
+            prop="name"
+            :label="$t('passkeyDeviceName')"
+            min-width="180"
+          />
+          <el-table-column
+            prop="createdAt"
+            :label="$t('passkeyAddedAt')"
+            min-width="200"
+          />
+          <el-table-column
+            :label="$t('passkeyLastUsedAt')"
+            min-width="200"
+          >
+            <template #default="{ row }">{{ row.lastUsed || '—' }}</template>
+          </el-table-column>
+        </el-table>
       </section>
     </main>
     <Footer />
@@ -238,28 +132,59 @@ async function copy(text) {
   background: #f5f5f5;
 }
 .mis-passkey-main {
-  display: flex;
-  justify-content: center;
-  padding: 48px 24px 96px;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px 24px 96px;
 }
-.mis-passkey-card {
-  width: 760px;
-  max-width: 100%;
-  padding: 36px 40px 32px;
-  border-radius: 8px;
+.passkey-card {
+  padding: 28px 30px 32px;
+  border-radius: 4px;
   background: #fff;
-  box-shadow: 0 1px 4px rgb(35 45 60 / 8%);
 }
-.mis-passkey-card h1 {
-  margin: 0 0 10px;
-  color: #171d27;
-  font-size: 22px;
+.passkey-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 22px;
+}
+.passkey-head h1 {
+  margin: 0;
+  color: #1f1f1f;
+  font-size: 20px;
   font-weight: 500;
 }
-.mis-passkey-caption {
-  margin: 0 0 22px;
-  color: #9aa3af;
-  font-size: 13px;
+.passkey-head p {
+  margin: 8px 0 0;
+  color: #9fa9bd;
+  font-size: 14px;
+}
+.passkey-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #606266;
+  font-size: 14px;
+}
+.passkey-add {
+  height: 38px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 4px;
+  background: #f5ff18;
+  color: #111;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.passkey-add:disabled {
+  background: #e6ea9b;
+  color: #6f7783;
+  cursor: default;
+}
+.mis-passkey-field {
+  display: block;
+  margin-bottom: 20px;
 }
 .mis-passkey-field span {
   display: block;
@@ -268,81 +193,6 @@ async function copy(text) {
   font-size: 14px;
 }
 .mis-passkey-select {
-  width: 320px;
-}
-.mis-passkey-block {
-  margin-top: 24px;
-  padding-top: 18px;
-  border-top: 1px solid #edf0f4;
-}
-.mis-passkey-block h3 {
-  margin: 0 0 12px;
-  color: #303744;
-  font-size: 15px;
-  font-weight: 600;
-}
-.mis-passkey-row {
-  display: flex;
-  justify-content: space-between;
-  margin: 6px 0;
-  color: #303744;
-  font-size: 13px;
-}
-.mis-passkey-row small {
-  color: #9aa3af;
-}
-.mis-passkey-empty {
-  margin: 0;
-  color: #9aa3af;
-  font-size: 13px;
-}
-.mis-passkey-actions {
-  display: flex;
-  gap: 14px;
-  margin-top: 18px;
-}
-.mis-passkey-button {
-  height: 38px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 4px;
-  background: #f5ff18;
-  color: #111;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.mis-passkey-warn {
-  background: #fdecec;
-  color: #c0392b;
-}
-.mis-passkey-link {
-  margin-bottom: 14px;
-  padding: 12px 14px;
-  border-radius: 4px;
-  background: #f7f9fb;
-  color: #303744;
-  font-size: 13px;
-}
-.mis-passkey-link p {
-  margin: 0 0 6px;
-}
-.mis-passkey-url {
-  color: #697585;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px;
-  overflow-wrap: anywhere;
-}
-.mis-passkey-link-actions {
-  display: flex;
-  gap: 12px;
-}
-.mis-passkey-link-button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #d9a600;
-  font-size: 13px;
-  cursor: pointer;
+  width: 360px;
 }
 </style>

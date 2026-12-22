@@ -1351,8 +1351,8 @@
   "resetPromptBody": "如需重置通行密鑰，請聯繫管理員預約面審。營運核實後會下發臨時綁定連結（有效期 5 小時），您可透過連結使用 OTP 登入後重新綁定通行密鑰。",
   "resetPromptGot": "我知道了",
   "forgotReset": "通行密鑰無法使用或驗證不通過？請聯繫管理員預約面審重置。",
-  "misPasskeyTitle": "Passkey 面核管理（演示）",
-  "misPasskeyCaption": "演示用：模擬營運在 MIS 下發/失效臨時連結並審核綁定申請。",
+  "misPasskeyTitle": "Passkey 面核管理",
+  "misPasskeyCaption": "面核現場：選擇客戶後，客戶當面掃描綁定通行密鑰，綁定直接生效。",
   "misAccount": "選擇帳號",
   "misKeys": "已綁定通行密鑰",
   "misIssueFirst": "下發首次綁定連結",
@@ -1377,5 +1377,5 @@
   "misStatusRejected": "已駁回",
   "accountNewKyc": "新註冊-未完成KYC",
   "accountRestrictedTip": "禁止：請先完成身分驗證與通行密鑰綁定",
-  "passkeyLinkDemo": "面核臨時連結體驗"
+  "passkeyLinkDemo": "面核綁定體驗"
 }

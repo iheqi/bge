@@ -52,6 +52,26 @@ export function removePasskey(id) {
   return true
 }
 
+// 面核现场直接为指定账号绑定：写入该账号自己的存储，绕过当前登录账号。当面完成即生效，
+// 因此不再经过 OTP 与 MIS 审核。
+export function addPasskeyFor(accountId, name) {
+  const list = passkeysOf(accountId)
+  if (list.length >= MAX_PASSKEYS) return null
+  const passkey = {
+    id: `pk-${accountId}-${Date.now()}`,
+    name,
+    createdAt: now(),
+    lastUsed: now(),
+    thisDevice: true,
+  }
+  try {
+    localStorage.setItem(`bge-demo:${accountId}:passkeys`, JSON.stringify([...list, passkey]))
+  } catch {
+    /* Storage can be disabled by the browser. */
+  }
+  return passkey
+}
+
 export function renamePasskey(id, name) {
   passkeys.value = passkeys.value.map((passkey) =>
     passkey.id === id ? { ...passkey, name } : passkey,

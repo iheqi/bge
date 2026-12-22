@@ -1351,8 +1351,8 @@
   "resetPromptBody": "To reset your passkey, contact an administrator to book the face-to-face review. Operations will issue a temporary binding link (valid for 5 hours) where you sign in with OTP and bind a new passkey.",
   "resetPromptGot": "Got it",
   "forgotReset": "Passkey unavailable or verification failed? Contact an administrator to book the face-to-face reset.",
-  "misPasskeyTitle": "Passkey face-review console (demo)",
-  "misPasskeyCaption": "Demo only: simulate operations issuing/invalidating links and reviewing bindings.",
+  "misPasskeyTitle": "Passkey face-review management",
+  "misPasskeyCaption": "Face-review site: pick the client, then the client scans to bind a passkey on the spot; it takes effect immediately.",
   "misAccount": "Account",
   "misKeys": "Bound passkeys",
   "misIssueFirst": "Issue first-binding link",
@@ -1377,5 +1377,5 @@
   "misStatusRejected": "Rejected",
   "accountNewKyc": "New sign-up · KYC incomplete",
   "accountRestrictedTip": "Disabled: complete identity verification and passkey binding first",
-  "passkeyLinkDemo": "Face-review temporary link demo"
+  "passkeyLinkDemo": "Face-review binding demo"
 }
