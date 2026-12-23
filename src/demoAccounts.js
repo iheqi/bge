@@ -259,24 +259,14 @@ export const demoAccounts = [
     passkeyLost: true,
   },
   {
-    // 新注册、KYC 尚未完成：允许账号密码 + OTP 登录，登录后只能提交 KYC，其余页面置灰禁止。
+    // 新注册、KYC 尚未完成（正在审批中）：账号密码 + OTP 登录，登录后 KYC 页显示「审核中」，
+    // 其余页面置灰禁止。
     id: '100011',
-    kind: 'unverified',
-    label: '新注册-未完成KYC',
-    kyc: null,
-    uid: '8395630812',
-    email: 'pending**kyc@gmail.com',
-    region: '中国香港',
-    scale: 0.1,
-  },
-  {
-    // 新注册、已提交 KYC、正在审批中：登录后 KYC 页显示「审核中」，其余页面仍受限。
-    id: '100012',
     kind: 'unverified',
     label: 'KYC审批中',
     kyc: null,
-    uid: '8395631208',
-    email: 'kyc**review@gmail.com',
+    uid: '8395630812',
+    email: 'pending**kyc@gmail.com',
     region: '中国香港',
     scale: 0.1,
     kycSubmittedAt: '2026-12-22 10:12:00',

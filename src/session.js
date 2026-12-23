@@ -35,7 +35,7 @@ export function signIn(id) {
     '100010': 'person',
   }
   const type = types[id] ?? null
-  const pending = !type && id === '100012'
+  const pending = !type && id === '100011'
   const profile = { id, kyc: Boolean(type), kycPending: pending, type }
   loggedIn.value = true
   accountId.value = profile.id

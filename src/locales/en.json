@@ -1375,7 +1375,6 @@
   "misStatusInvalidated": "Invalidated",
   "misStatusApproved": "Approved",
   "misStatusRejected": "Rejected",
-  "accountNewKyc": "New sign-up · KYC incomplete",
   "accountRestrictedTip": "Disabled: complete identity verification and passkey binding first",
   "passkeyLinkDemo": "Face-review binding demo",
   "accountKycPending": "KYC under review",
