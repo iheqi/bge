@@ -176,6 +176,27 @@ const doneMessage = computed(() =>
                 >{{ $t('kycPendingTime') }}：{{ $t('kycPendingDate') }}</small
               >
             </div>
+            <div class="kyc-pending-files">
+              <h3>{{ $t('kycPendingFiles') }}</h3>
+              <ul>
+                <li>
+                  <span>{{ $t('personDocId') }}</span
+                  ><em>{{ $t('kycFileUploaded') }}</em>
+                </li>
+                <li>
+                  <span>{{ $t('personDocAddress') }}</span
+                  ><em>{{ $t('kycFileUploaded') }}</em>
+                </li>
+                <li>
+                  <span>{{ $t('personDocAssets') }}</span
+                  ><em>{{ $t('kycFileUploaded') }}</em>
+                </li>
+                <li>
+                  <span>{{ $t('personDocExperience') }}</span
+                  ><em>{{ $t('kycFileUploaded') }}</em>
+                </li>
+              </ul>
+            </div>
           </template>
           <template v-else>
             <h2>{{ $t('text009') }}</h2>

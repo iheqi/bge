@@ -599,6 +599,42 @@
   color: #9aa2ad;
   font-size: 13px;
 }
+.kyc-pending-files {
+  max-width: 560px;
+  margin: 24px auto 0;
+  padding: 20px 24px;
+  border-radius: 6px;
+  background: #f6f8fa;
+  text-align: left;
+}
+.kyc-pending-files h3 {
+  margin: 0 0 14px;
+  color: #303744;
+  font-size: 15px;
+  font-weight: 600;
+}
+.kyc-pending-files ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kyc-pending-files li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #edf0f4;
+  color: #303744;
+  font-size: 14px;
+}
+.kyc-pending-files li:last-child {
+  border-bottom: 0;
+}
+.kyc-pending-files em {
+  color: #2f9e5c;
+  font-size: 13px;
+  font-style: normal;
+}
 .notice {
   margin-top: 40px;
   padding: 20px 16px;

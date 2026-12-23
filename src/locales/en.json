@@ -1383,5 +1383,7 @@
   "kycPendingTime": "Submitted at",
   "kycPendingDate": "2026-12-22 10:12",
   "misLoginTitle": "Sign in first",
-  "misLoginHint": "Sign in with the account bound to this link using the SMS and email codes."
+  "misLoginHint": "Sign in with the account bound to this link using the SMS and email codes.",
+  "kycPendingFiles": "Documents submitted",
+  "kycFileUploaded": "Uploaded"
 }

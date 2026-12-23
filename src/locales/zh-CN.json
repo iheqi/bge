@@ -1383,5 +1383,7 @@
   "kycPendingTime": "提交时间",
   "kycPendingDate": "2026-12-22 10:12",
   "misLoginTitle": "请先登录",
-  "misLoginHint": "请使用链接绑定的账户登录，输入手机与邮箱验证码。"
+  "misLoginHint": "请使用链接绑定的账户登录，输入手机与邮箱验证码。",
+  "kycPendingFiles": "已提交资料",
+  "kycFileUploaded": "已上传"
 }

@@ -159,6 +159,7 @@ function passkeyNeedBind() {
           <a
             class="demo-link-demo"
             href="/bge/hk/zh-CN/demo/mis-passkey?account=100005"
+            target="_blank"
             >{{ $t('passkeyLinkDemo') }} ›</a
           >
         </section>
