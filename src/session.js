@@ -18,6 +18,7 @@ export const loggedIn = ref(savedSession === 'in')
 // unverified, which is what the KYC gate is for.
 export const accountId = ref(savedAccount?.id ?? null)
 export const kycVerified = ref(savedAccount?.kyc === true)
+export const kycPending = ref(savedAccount?.kycPending === true)
 export const kycType = ref(savedAccount?.type ?? null)
 
 export function signIn(id) {
@@ -34,10 +35,12 @@ export function signIn(id) {
     '100010': 'person',
   }
   const type = types[id] ?? null
-  const profile = { id, kyc: Boolean(type), type }
+  const pending = !type && id === '100012'
+  const profile = { id, kyc: Boolean(type), kycPending: pending, type }
   loggedIn.value = true
   accountId.value = profile.id
   kycVerified.value = profile.kyc
+  kycPending.value = profile.kycPending
   kycType.value = profile.type
   try {
     localStorage.setItem(sessionKey, 'in')
@@ -48,6 +51,7 @@ export function signOut() {
   loggedIn.value = false
   accountId.value = null
   kycVerified.value = false
+  kycPending.value = false
   kycType.value = null
   try {
     localStorage.removeItem(sessionKey)

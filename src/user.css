@@ -593,6 +593,12 @@
   color: #303744;
   font-size: 19px;
 }
+.kyc-pending-time {
+  display: block;
+  margin-top: 12px;
+  color: #9aa2ad;
+  font-size: 13px;
+}
 .notice {
   margin-top: 40px;
   padding: 20px 16px;

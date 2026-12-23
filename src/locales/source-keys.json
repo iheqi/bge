@@ -584,5 +584,6 @@
   "API申请-无需问卷": "accountApiNoQuestionnaire",
   "已删除": "recordDeleted",
   "通行密钥损坏-需重置": "accountPasskeyLost",
-  "新注册-未完成KYC": "accountNewKyc"
+  "新注册-未完成KYC": "accountNewKyc",
+  "KYC审批中": "accountKycPending"
 }

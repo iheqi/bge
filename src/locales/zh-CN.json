@@ -1377,5 +1377,12 @@
   "misStatusRejected": "已驳回",
   "accountNewKyc": "新注册-未完成KYC",
   "accountRestrictedTip": "禁止：请先完成身份认证与通行密钥绑定",
-  "passkeyLinkDemo": "面核绑定体验"
+  "passkeyLinkDemo": "面核绑定体验",
+  "accountKycPending": "KYC审批中",
+  "kycPendingTitle": "身份认证审核中",
+  "kycPendingMessage": "您的身份认证资料已提交，正在审核中，审核结果将通过短信或邮件通知。",
+  "kycPendingTime": "提交时间",
+  "kycPendingDate": "2026-12-22 10:12",
+  "misLoginTitle": "请先登录",
+  "misLoginHint": "请使用链接绑定的账户登录，输入手机与邮箱验证码。"
 }

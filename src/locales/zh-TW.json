@@ -1377,5 +1377,12 @@
   "misStatusRejected": "已駁回",
   "accountNewKyc": "新註冊-未完成KYC",
   "accountRestrictedTip": "禁止：請先完成身分驗證與通行密鑰綁定",
-  "passkeyLinkDemo": "面核綁定體驗"
+  "passkeyLinkDemo": "面核綁定體驗",
+  "accountKycPending": "KYC審批中",
+  "kycPendingTitle": "身分驗證審核中",
+  "kycPendingMessage": "您的身分驗證資料已提交，正在審核中，審核結果將通過短訊或郵件通知。",
+  "kycPendingTime": "提交時間",
+  "kycPendingDate": "2026-12-22 10:12",
+  "misLoginTitle": "請先登入",
+  "misLoginHint": "請使用連結綁定的帳戶登入，輸入手機與郵箱驗證碼。"
 }
