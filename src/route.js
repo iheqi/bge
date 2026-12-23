@@ -70,6 +70,14 @@ if (single)
     const anchor = event.target.closest?.('a[href]')
     const href = anchor?.getAttribute('href')
     if (!href?.startsWith('/bge/')) return
+    // A target="_blank" link would walk out of the single file (file:// cannot resolve the bare
+    // path), so it opens the same document in a new tab with the route carried in the hash.
+    if (anchor.target === '_blank') {
+      event.preventDefault()
+      const base = window.location.href.split('#')[0]
+      window.open(`${base}#${href}`, '_blank')
+      return
+    }
     if (anchor.target && anchor.target !== '_self') return
     event.preventDefault()
     go(href)
