@@ -6,7 +6,7 @@ import { ElMessage } from 'element-plus'
 import { i18n, tr } from './i18n'
 import { signIn } from './session'
 import { demoAccounts } from './demoAccounts'
-import { go } from './route'
+import { go, routeSearch } from './route'
 import PasskeyGuard from './PasskeyGuard.vue'
 import { passkeysOf } from './passkeys'
 import { recovered } from './passkeyLinks'
@@ -25,6 +25,14 @@ const pendingPasskeys = ref([])
 // Reset guidance: an unusable passkey goes through face review and a temporary link.
 const resetPromptOpen = ref(false)
 const t = (key) => i18n.global.t(key)
+
+// 面核临时链接复用老登录页：账号由链接 `?account=<id>` 指定并锁定，登录成功后进入绑定页。
+const linkAccount = new URLSearchParams(routeSearch()).get('account') || ''
+if (linkAccount) {
+  account.value = linkAccount
+  picked.value = linkAccount
+  password.value = 'bge-demo'
+}
 
 function submit() {
   if (!account.value.trim()) return ElMessage.warning(t('loginAccountPlaceholder'))
@@ -80,6 +88,8 @@ function confirmSecurity() {
   const profile = demoAccounts.find((item) => item.id === id)
   signIn(id)
   securityOpen.value = false
+  // 临时链接登录成功后进入绑定页，而不是常规的 KYC / 待绑定页。
+  if (linkAccount) return go(`/bge/hk/zh-CN/demo/mis-passkey?account=${linkAccount}`)
   if (!profile?.kyc) return go('/bge/hk/zh-CN/user/kyc')
   go('/bge/hk/zh-CN/passkey-pending')
 }
@@ -102,10 +112,17 @@ function passkeyNeedBind() {
     />
     <main class="login-main">
       <section class="login-card">
-        <h1>{{ $t('text212') }}</h1>
+        <h1>{{ linkAccount ? $t('misLoginTitle') : $t('text212') }}</h1>
+        <p
+          v-if="linkAccount"
+          class="login-link-hint"
+        >
+          {{ $t('misLoginHint') }}
+        </p>
         <el-input
           v-model="account"
           class="login-input"
+          :disabled="!!linkAccount"
           :placeholder="$t('loginAccountPlaceholder')"
         />
         <el-input
@@ -141,7 +158,10 @@ function passkeyNeedBind() {
             >{{ $t('loginRegister') }}</a
           >
         </div>
-        <section class="demo-accounts">
+        <section
+          v-if="!linkAccount"
+          class="demo-accounts"
+        >
           <p>{{ $t('demoLoginPick') }}</p>
           <div class="demo-account-row">
             <button
@@ -158,8 +178,7 @@ function passkeyNeedBind() {
           <em>{{ $t('demoLoginHint') }}</em>
           <a
             class="demo-link-demo"
-            href="/bge/hk/zh-CN/demo/mis-passkey?account=100005"
-            target="_blank"
+            href="/bge/hk/zh-CN/login?account=100005"
             >{{ $t('passkeyLinkDemo') }} ›</a
           >
         </section>
@@ -355,6 +374,13 @@ function passkeyNeedBind() {
   text-align: center;
   font-size: 24px;
   font-weight: 500;
+}
+.login-link-hint {
+  margin: -36px 0 26px;
+  color: #9aa2ad;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.7;
 }
 .login-input {
   margin-bottom: 22px;
