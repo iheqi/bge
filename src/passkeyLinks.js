@@ -148,3 +148,68 @@ export function rejectPending(accountId) {
 // A damaged-passkey account counts as recovered once its temporary binding has been approved.
 export const recovered = (accountId) =>
   readLinks().some((link) => link.accountId === accountId && link.status === 'approved')
+
+// ---------------------------------------------------------------------------
+// 后台审批（双人复核）：清空重置、删除单把密钥都先提交申请，再由另一名运营人员审批。
+
+const APPROVALS_KEY = 'bge-passkey-approvals'
+export const readApprovals = () => read(APPROVALS_KEY, [])
+const saveApprovals = (list) => write(APPROVALS_KEY, list)
+const nowStr = () => new Date().toLocaleString('sv-SE').slice(0, 19)
+
+export function submitApproval({ type, accountId, keyId, keyName, remark, applicant }) {
+  const approval = {
+    id: `ar-${Date.now()}`,
+    type,
+    accountId,
+    keyId,
+    keyName,
+    remark,
+    applicant,
+    createdAt: nowStr(),
+    status: 'pending',
+  }
+  saveApprovals([approval, ...readApprovals()])
+  return approval
+}
+
+export function approveApproval(id, reviewer) {
+  const approvals = readApprovals()
+  const item = approvals.find((a) => a.id === id)
+  if (!item) return { error: 'not-found' }
+  if (item.applicant === reviewer) return { error: 'self-approve' }
+  if (item.type === 'clear-reset') {
+    // 清空全部密钥并下发 5 小时重置链接。
+    try {
+      localStorage.setItem(`bge-demo:${item.accountId}:passkeys`, '[]')
+    } catch {
+      /* Storage can be disabled by the browser. */
+    }
+    createLink(item.accountId, 'reset')
+  } else if (item.type === 'delete-key') {
+    const keys = passkeysOf(item.accountId)
+    if (keys.length <= 1) return { error: 'last-key' }
+    try {
+      localStorage.setItem(
+        `bge-demo:${item.accountId}:passkeys`,
+        JSON.stringify(keys.filter((k) => k.id !== item.keyId)),
+      )
+    } catch {
+      /* Storage can be disabled by the browser. */
+    }
+  }
+  saveApprovals(
+    approvals.map((a) =>
+      a.id === id ? { ...a, status: 'approved', reviewer, reviewedAt: nowStr() } : a,
+    ),
+  )
+  return { ok: true }
+}
+
+export function rejectApproval(id, reviewer) {
+  saveApprovals(
+    readApprovals().map((a) =>
+      a.id === id ? { ...a, status: 'rejected', reviewer, reviewedAt: nowStr() } : a,
+    ),
+  )
+}
