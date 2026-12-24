@@ -178,7 +178,7 @@ function passkeyNeedBind() {
           <em>{{ $t('demoLoginHint') }}</em>
           <a
             class="demo-link-demo"
-            href="/bge/hk/zh-CN/demo/mis-console"
+            href="/bge/hk/zh-CN/login?account=100005"
             >{{ $t('passkeyLinkDemo') }} ›</a
           >
         </section>

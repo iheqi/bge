@@ -32,7 +32,6 @@ import PasskeyManage from './PasskeyManage.vue'
 import PasskeyPending from './PasskeyPending.vue'
 import PasskeyActivate from './PasskeyActivate.vue'
 import MisPasskey from './MisPasskey.vue'
-import MisConsole from './MisConsole.vue'
 import DemoNote from './DemoNote.vue'
 import { kycVerified, loggedIn } from './session'
 import { restricted, restrictedAllowed } from './accountGate'
@@ -58,60 +57,58 @@ const page = computed(() =>
     ? 'passkey-activate'
     : path.includes('/passkey-pending')
       ? 'passkey-pending'
-      : path.includes('/demo/mis-console')
-        ? 'mis-console'
-        : path.includes('/demo/mis-passkey')
-          ? 'mis-passkey'
-          : path.includes('/forgot-password')
-            ? 'forgot-password'
-            : path.includes('/login')
-              ? 'login'
-              : path.includes('/support/announcement')
-                ? 'announcement'
-                : path.includes('/market')
-                  ? 'market'
-                  : path.includes('/quote-limit')
-                    ? 'quote-limit'
-                    : path.includes('/user/fiat/deposit')
-                      ? 'fiat-deposit'
-                      : path.includes('/user/crypto/deposit')
-                        ? 'crypto-deposit'
-                        : path.includes('/user/crypto/withdraw')
-                          ? 'crypto-withdraw'
-                          : path.includes('/user/fiat/withdraw')
-                            ? 'fiat-withdraw'
-                            : path.includes('/user/payment')
-                              ? 'payment'
-                              : path.includes('/user/api')
-                                ? 'api'
-                                : path.includes('/user/security/passkey-manage')
-                                  ? 'passkey-manage'
-                                  : path.includes('/user/security')
-                                    ? 'user-security'
-                                    : // A record's detail page sits under /user/report, so its branch has to come first.
-                                      path.includes('/user/report/detail')
-                                      ? 'report-detail'
-                                      : path.includes('/user/report')
-                                        ? 'report'
-                                        : path.includes('/user/kyc/person')
-                                          ? 'kyc-person'
-                                          : path.includes('/user/kyc/corp')
-                                            ? 'kyc-corp'
-                                            : path.includes('/user/kyc/institution')
-                                              ? 'kyc-institution'
-                                              : path.includes('/user/kyc')
-                                                ? 'kyc'
-                                                : path.includes('/user/assets')
-                                                  ? 'assets'
-                                                  : path.includes('/user/dashboard')
-                                                    ? 'dashboard'
-                                                    : path.includes('/otc')
-                                                      ? 'otc'
-                                                      : path.includes('/security')
-                                                        ? 'security'
-                                                        : path.includes('/about')
-                                                          ? 'about'
-                                                          : 'home',
+      : path.includes('/demo/mis-passkey')
+        ? 'mis-passkey'
+        : path.includes('/forgot-password')
+          ? 'forgot-password'
+          : path.includes('/login')
+            ? 'login'
+            : path.includes('/support/announcement')
+              ? 'announcement'
+              : path.includes('/market')
+                ? 'market'
+                : path.includes('/quote-limit')
+                  ? 'quote-limit'
+                  : path.includes('/user/fiat/deposit')
+                    ? 'fiat-deposit'
+                    : path.includes('/user/crypto/deposit')
+                      ? 'crypto-deposit'
+                      : path.includes('/user/crypto/withdraw')
+                        ? 'crypto-withdraw'
+                        : path.includes('/user/fiat/withdraw')
+                          ? 'fiat-withdraw'
+                          : path.includes('/user/payment')
+                            ? 'payment'
+                            : path.includes('/user/api')
+                              ? 'api'
+                              : path.includes('/user/security/passkey-manage')
+                                ? 'passkey-manage'
+                                : path.includes('/user/security')
+                                  ? 'user-security'
+                                  : // A record's detail page sits under /user/report, so its branch has to come first.
+                                    path.includes('/user/report/detail')
+                                    ? 'report-detail'
+                                    : path.includes('/user/report')
+                                      ? 'report'
+                                      : path.includes('/user/kyc/person')
+                                        ? 'kyc-person'
+                                        : path.includes('/user/kyc/corp')
+                                          ? 'kyc-corp'
+                                          : path.includes('/user/kyc/institution')
+                                            ? 'kyc-institution'
+                                            : path.includes('/user/kyc')
+                                              ? 'kyc'
+                                              : path.includes('/user/assets')
+                                                ? 'assets'
+                                                : path.includes('/user/dashboard')
+                                                  ? 'dashboard'
+                                                  : path.includes('/otc')
+                                                    ? 'otc'
+                                                    : path.includes('/security')
+                                                      ? 'security'
+                                                      : path.includes('/about')
+                                                        ? 'about'
+                                                        : 'home',
 )
 </script>
 
@@ -119,7 +116,6 @@ const page = computed(() =>
   <el-config-provider :locale="elementLocale">
     <PasskeyActivate v-if="page === 'passkey-activate'" />
     <PasskeyPending v-else-if="page === 'passkey-pending'" />
-    <MisConsole v-else-if="page === 'mis-console'" />
     <MisPasskey v-else-if="page === 'mis-passkey'" />
     <ForgotPassword v-else-if="page === 'forgot-password'" />
     <Login v-else-if="page === 'login'" />
