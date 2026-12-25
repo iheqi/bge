@@ -13,14 +13,14 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:modelValue', 'verified'])
 
-const codes = reactive({ sms: '', email: '', ga: '' })
+const codes = reactive({ sms: '', email: '' })
 const open = ref(props.modelValue)
 watch(
   () => props.modelValue,
   (value) => {
     open.value = value
     // Reopening always starts from an empty form.
-    if (value) Object.assign(codes, { sms: '', email: '', ga: '' })
+    if (value) Object.assign(codes, { sms: '', email: '' })
   },
 )
 function close() {
@@ -32,7 +32,7 @@ function sendCode(channel) {
 }
 function confirm() {
   // The demo accepts any six digits per field; the point is the flow, not the codes.
-  if (!/^\d{6}$/.test(codes.sms) || !/^\d{6}$/.test(codes.email) || !/^\d{6}$/.test(codes.ga)) {
+  if (!/^\d{6}$/.test(codes.sms) || !/^\d{6}$/.test(codes.email)) {
     return ElMessage.warning(t('apiDemoHint'))
   }
   close()
@@ -80,15 +80,6 @@ function confirm() {
           {{ $t('apiSend') }}
         </button></label
       >
-    </div>
-    <div class="verify-field">
-      <p>{{ $t('apiGaLabel') }}</p>
-      <label class="verify-line"
-        ><input
-          v-model="codes.ga"
-          :placeholder="$t('apiGaLabel')"
-          maxlength="6"
-      /></label>
     </div>
     <div class="verify-actions">
       <button

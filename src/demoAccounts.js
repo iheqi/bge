@@ -1086,10 +1086,10 @@ function buildFrozen(balances, spot, otc) {
 }
 
 const VERIFICATION = {
-  person: { email: true, phone: false, ga: true, passwordUpdatedAt: '2026-08-18' },
-  corporation: { email: true, phone: true, ga: true, passwordUpdatedAt: '2026-06-04' },
-  institution: { email: true, phone: true, ga: true, passwordUpdatedAt: '2026-04-21' },
-  unverified: { email: true, phone: false, ga: false, passwordUpdatedAt: '2026-10-11' },
+  person: { email: true, phone: false, passwordUpdatedAt: '2026-08-18' },
+  corporation: { email: true, phone: true, passwordUpdatedAt: '2026-06-04' },
+  institution: { email: true, phone: true, passwordUpdatedAt: '2026-04-21' },
+  unverified: { email: true, phone: false, passwordUpdatedAt: '2026-10-11' },
 }
 
 export function buildAccount(profile) {

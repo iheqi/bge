@@ -18,7 +18,6 @@ const captchaOpen = ref(false)
 const captchaState = ref('idle')
 const securityOpen = ref(false)
 const smsCode = ref('')
-const gaCode = ref('')
 const passkeyOpen = ref(false)
 const pendingAccount = ref('')
 const pendingPasskeys = ref([])
@@ -294,17 +293,6 @@ function passkeyNeedBind() {
             >
               {{ $t('apiSend') }}
             </button>
-          </label>
-        </div>
-        <div class="security-field">
-          <p class="security-label">{{ $t('loginGaLabel') }}</p>
-          <p class="security-hint">{{ $t('apiGaLabel') }}</p>
-          <label class="security-line">
-            <input
-              v-model="gaCode"
-              maxlength="6"
-              :placeholder="$t('apiGaLabel')"
-            />
           </label>
         </div>
         <div class="security-actions">
