@@ -95,10 +95,31 @@ function rowTime(row) {
   if (month) return `${month[1]}-${month[2].padStart(2, '0')}-01`
   return name.slice(0, 10).replaceAll('/', '-')
 }
+const walletStatusMatches = (status, filter) =>
+  filter === 'all' ||
+  (filter === 'pending' && status === '处理中') ||
+  (filter === 'success' && status === '已成功') ||
+  (filter === 'refunded' && status === '已退款') ||
+  (filter === 'failed' && status === '已失败') ||
+  (filter === 'completed' && status === '已完成') ||
+  (filter === 'cancelled' && status === '已取消')
 const mockRows = computed(() => {
+  let rows = rawRows.value
+  if (type === 'wallet' && walletTab.value !== 'transfer') {
+    rows = rows.filter((row) => {
+      // Black asset and dust deposits stay out of the wallet lists; transfers are unaffected.
+      const status = String(row[walletTab.value === 'digital' ? 5 : 6])
+      if (['黑资产', '小额粉尘'].includes(status)) return false
+      const direction = row[1] === '存款' ? 'deposit' : 'withdraw'
+      if (walletDirection.value !== 'all' && direction !== walletDirection.value) return false
+      if (walletCoin.value !== 'all' && row[2] !== walletCoin.value) return false
+      if (!walletStatusMatches(status, walletStatus.value)) return false
+      return true
+    })
+  }
   const range = applied.value[type]
-  if (!range || range.length !== 2 || !range[0] || !range[1]) return rawRows.value
-  return rawRows.value.filter((row) => inRange(rowTime(row), range))
+  if (!range || range.length !== 2 || !range[0] || !range[1]) return rows
+  return rows.filter((row) => inRange(rowTime(row), range))
 })
 function resetWalletFilters() {
   walletCoin.value = 'all'
@@ -180,14 +201,26 @@ watch(walletDirection, () => { walletStatus.value = 'all' })
 const tabKey = computed(() =>
   type === 'spot' ? spotTab.value : type === 'wallet' ? walletTab.value : 'all',
 )
-const split = computed(() => splitColumns(type, tabKey.value))
+const split = computed(() => splitColumns(type, tabKey.value, walletDirection.value))
 // The rows are position arrays, so the table is fed by index. The original row index rides along as
 // well: a filtered list still has to open the detail page of the row it is showing.
 const tableRows = computed(() =>
-  mockRows.value.map((row) => ({
-    ...Object.fromEntries(row.map((cell, index) => [String(index), cell])),
-    __id: rawRows.value.indexOf(row),
-  })),
+  mockRows.value.map((row) => {
+    const id = rawRows.value.indexOf(row)
+    if (type === 'wallet' && walletTab.value === 'digital' && walletDirection.value === 'deposit') {
+      // 入金类型 sits after 类型; every later cell shifts one column to the right.
+      const cells = {}
+      row.forEach((cell, index) => {
+        cells[String(index < 2 ? index : index + 1)] = cell
+      })
+      cells['2'] = account.value.walletRecords.digitalDetail[id]?.depositType ?? '常规'
+      return { ...cells, __id: id }
+    }
+    return {
+      ...Object.fromEntries(row.map((cell, index) => [String(index), cell])),
+      __id: id,
+    }
+  }),
 )
 // Which detail page an action column opens, or null when the row has none.
 const detailType = computed(() => {
@@ -503,9 +536,17 @@ const matchDetailHref = (row) => detailHref('otc-match', row.orderNo)
               </el-select>
               <el-select v-if="['fiat', 'digital'].includes(walletTab)" v-model="walletStatus" :aria-label="$t('text063')" class="filter-select">
                 <el-option :label="tr('全部状态')" value="all" />
-                <el-option :label="tr('处理中')" value="pending" />
-                <el-option :label="tr('已完成')" value="completed" />
-                <el-option v-if="walletDirection === 'withdraw'" :label="tr('已取消')" value="cancelled" />
+                <template v-if="walletDirection === 'deposit'">
+                  <el-option :label="tr('处理中')" value="pending" />
+                  <el-option :label="tr('已成功')" value="success" />
+                  <el-option :label="tr('已退款')" value="refunded" />
+                  <el-option :label="tr('已失败')" value="failed" />
+                </template>
+                <template v-else>
+                  <el-option :label="tr('处理中')" value="pending" />
+                  <el-option :label="tr('已完成')" value="completed" />
+                  <el-option :label="tr('已取消')" value="cancelled" />
+                </template>
               </el-select>
               <el-date-picker
                 v-model="walletRange"

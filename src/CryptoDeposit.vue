@@ -188,6 +188,7 @@ async function copyAddress() {
                   <li>{{ $t('depositNote1', { coin }) }}</li>
                   <li>{{ $t('depositNote2', { confirmations: active.confirmations }) }}</li>
                   <li>{{ $t('depositNote3', { min: active.min, coin }) }}</li>
+                  <li>{{ $t('depositNote5') }}</li>
                   <li>{{ $t('depositNote4') }}</li>
                   <li>{{ $t('commonSecurityNote') }}</li>
                 </ul>

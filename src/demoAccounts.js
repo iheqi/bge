@@ -585,50 +585,91 @@ function buildSpot(random, profile, plan, trade) {
 }
 
 function buildWallet(random, profile, scale, bank) {
-  const coins = ['BTC', 'ETH', 'USDT', 'USDC']
   const networks = { BTC: 'Bitcoin', ETH: 'ERC20', USDT: 'TRC20', USDC: 'ERC20' }
   const addresses = ['bc1q...9x2k', '0x9e37...7285', 'TXk8...q7fa', '0x41bd...c0e9']
-  // The first coin of each pair came in, the second went out, so the detail page has both
-  // directions to fork on.
+  // Wallet deposit status follows the deposit order state machine; withdrawals keep theirs.
+  const displayStatus = (direction, status, depositType) => {
+    if (direction !== '存款') return status
+    if (status === '已受理退款') return '已退款'
+    if (status === '已上账') return '已成功'
+    if (depositType === '空投' && ['空投挂账', '不明资产挂账'].includes(status)) return '已失败'
+    if (['黑资产', '小额粉尘'].includes(status)) return status
+    return '处理中'
+  }
+  const txidFor = (coin) =>
+    coin === 'BTC'
+      ? `a${hexKey(random, 62)}`
+      : coin === 'USDT'
+        ? `T${hexKey(random, 40)}`
+        : `0x${hexKey(random, 56)}`
   const digital = []
   const digitalDetail = []
-  coins.forEach((symbol, index) => {
-    const deposit = index < 2
-    const status = index === 3 ? '处理中' : '已完成'
+  const makeRecord = (coin, direction, depositType, rawStatus, hours, address, refund) => {
     const quantity = Number((scale * (0.05 + random() * 0.4)).toFixed(8))
-    const fee = deposit ? 0 : Number((quantity * 0.002).toFixed(8))
-    const detail = {
-      direction: deposit ? '存款' : '取款',
+    const fee = direction === '存款' ? 0 : Number((quantity * 0.002).toFixed(8))
+    const txid = txidFor(coin)
+    const record = {
+      direction,
+      depositType,
       no: String(
-        1209056642998171648n + BigInt(numericSeed(profile.id)) * 131n + BigInt(index) * 7717n,
+        1209056642998171648n + BigInt(numericSeed(profile.id)) * 131n + BigInt(hours) * 7717n,
       ),
       uid: profile.uid,
-      coin: symbol,
-      network: networks[symbol],
+      coin,
+      network: networks[coin],
       quantity,
       fee,
       received: Number((quantity - fee).toFixed(8)),
-      txid: deposit ? `0x${hexKey(random, 56)}` : '—',
-      address: addresses[index],
-      addressVerified: index === 0 ? '已认证' : index === 3 ? '未认证' : '已认证',
-      confirmations: status === '处理中' ? 3 : 19 + index * 7,
+      txid,
+      address,
+      addressVerified: '已认证',
+      confirmations: ['已上账', '已完成'].includes(rawStatus) ? 19 : 3,
       bank: bank?.name ?? '—',
       bankAccount: bank?.account ?? '—',
       companyBank: 'Bank of China (Hong Kong)',
       companyAccount: '012-875-12345678',
-      serial: deposit ? paymentSerial(profile.id, index) : '—',
-      risk: deposit ? (index === 0 ? '低风险' : '关注') : '—',
-      createTime: stamp(30 + index * 22),
-      status,
+      serial: direction === '存款' ? paymentSerial(profile.id, hours) : '—',
+      risk: direction === '存款' ? '低风险' : '—',
+      createTime: stamp(hours),
+      status: displayStatus(direction, rawStatus, depositType),
+      rawStatus,
     }
+    if (refund) {
+      record.refundAmount = Number((quantity - refund.fee).toFixed(8))
+      record.refundFee = refund.fee
+      record.refundTxid = refund.txid
+      record.refundAddress = refund.address
+      record.refundReason = refund.reason
+    }
+    return record
+  }
+  // Airdrop deposit, posted deposit, refunded deposit, failed-only airDrop state, pending review,
+  // a withdrawal pair, and black asset / dust deposits that the wallet list filters out.
+  const digitalRows = [
+    makeRecord('BTC', '存款', '空投', '空投挂账', 30, addresses[0]),
+    makeRecord('ETH', '存款', '常规', '已上账', 52, addresses[1]),
+    makeRecord('USDT', '存款', '常规', '已受理退款', 74, addresses[2], {
+      fee: 0.01,
+      txid: `T${hexKey(random, 40)}`,
+      address: addresses[2],
+      reason: 'AML 风险复核未通过，按原路退回',
+    }),
+    makeRecord('USDC', '存款', '常规', '不明资产挂账', 96, addresses[3]),
+    makeRecord('BTC', '存款', '常规', '待审批上账', 118, addresses[0]),
+    makeRecord('ETH', '取款', null, '已完成', 140, addresses[1]),
+    makeRecord('USDT', '取款', null, '处理中', 162, addresses[2]),
+    makeRecord('USDC', '存款', null, '黑资产', 184, addresses[3]),
+    makeRecord('BTC', '存款', null, '小额粉尘', 206, addresses[0]),
+  ]
+  digitalRows.forEach((detail) => {
     digitalDetail.push(detail)
     digital.push([
       detail.createTime,
       detail.direction,
-      symbol,
-      quantity.toFixed(8),
-      addresses[index],
-      status,
+      detail.coin,
+      detail.quantity.toFixed(8),
+      detail.address,
+      detail.status,
       '详情',
     ])
   })

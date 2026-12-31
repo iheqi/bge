@@ -49,7 +49,11 @@ const walletRecord = computed(() => {
     detailType === 'wallet-fiat'
       ? account.value.walletRecords.fiatDetail
       : account.value.walletRecords.digitalDetail
-  return list[Number(detailId)] ?? null
+  const record = list[Number(detailId)] ?? null
+  // Black asset and dust records are not returned by the backend list; keep their detail
+  // unreachable by direct URL as well, mirroring the backend's invisible response.
+  if (record && ['黑资产', '小额粉尘'].includes(record.status)) return null
+  return record
 })
 const intentRecord = computed(
   () => account.value.otc.intentOrders.find((order) => order.orderId === detailId) ?? null,
@@ -82,6 +86,14 @@ const spotItems = (order) => {
 
 // A deposit and a withdrawal are different documents, so the wallet detail forks on the direction
 // the seeded row carries.
+const txLink = (value) =>
+  value && value !== '—'
+    ? value.startsWith('0x')
+      ? `https://etherscan.io/tx/${value}`
+      : value.startsWith('T')
+        ? `https://tronscan.org/#/transaction/${value}`
+        : `https://blockstream.info/tx/${value}`
+    : null
 const walletItems = (record) => {
   const deposit = record.direction === '存款'
   const common = [
@@ -104,19 +116,42 @@ const walletItems = (record) => {
       ['状态', record.status],
     ].filter(Boolean)
   }
+  if (deposit) {
+    const items = [
+      ['存款单号', record.no],
+      ...common,
+      ['入金类型', record.depositType ?? '常规'],
+      ['网络', record.network],
+      ['存款数量', fmt(record.quantity, 8)],
+      ['TXID', record.txid, txLink(record.txid)],
+      ['用户地址', record.address],
+      ['地址认证', record.addressVerified],
+      ['确认数', record.confirmations],
+      ['申请时间', record.createTime],
+      ['存款状态', record.status === '已受理退款' ? '已退款' : record.status],
+    ]
+    if (record.refundAmount != null) {
+      items.push(
+        ['退款金额', fmt(record.refundAmount, 8)],
+        ['退款HashID', record.refundTxid, txLink(record.refundTxid)],
+        ['退款地址', record.refundAddress],
+        ['退款理由', record.refundReason ?? '—'],
+      )
+    }
+    return items.filter(Boolean)
+  }
   return [
-    [deposit ? '存款单号' : '取款单号', record.no],
+    ['取款单号', record.no],
     ...common,
     ['网络', record.network],
-    [deposit ? '存款数量' : '取款数量', fmt(record.quantity, 8)],
-    deposit ? null : ['手续费', fmt(record.fee, 8)],
-    deposit ? null : ['汇出金额', fmt(record.received, 8)],
-    deposit ? ['TXID', record.txid] : ['出款地址', record.address],
-    deposit ? ['用户地址', record.address] : null,
-    deposit ? ['地址认证', record.addressVerified] : null,
+    ['取款数量', fmt(record.quantity, 8)],
+    ['手续费', fmt(record.fee, 8)],
+    ['汇出金额', fmt(record.received, 8)],
+    ['出款地址', record.address],
+    ['TXID', record.txid, txLink(record.txid)],
     ['确认数', record.confirmations],
     ['申请时间', record.createTime],
-    [deposit ? '存款状态' : '状态', record.status],
+    ['状态', record.status],
   ].filter(Boolean)
 }
 
@@ -360,6 +395,14 @@ const empty = computed(() => !blocks.value.length)
 .detail-desc :deep(.el-descriptions__cell) {
   border-color: #ebeef5;
 }
+.detail-tx-link {
+  color: #dfb200;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.detail-tx-link:hover {
+  color: #c99400;
+}
 /* Repo el-table: 12px #606266 header on #f5f7fa, 500-weight #606266 cells, no row rules. */
 .report-table {
   width: 100%;
@@ -457,7 +500,14 @@ const empty = computed(() => !blocks.value.length)
                 v-for="(item, itemIndex) in block.items"
                 :key="itemIndex"
                 :label="tr(item[0])"
-                >{{ tr(item[1]) }}</el-descriptions-item
+                ><a
+                  v-if="item[2]"
+                  class="detail-tx-link"
+                  :href="item[2]"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >{{ tr(item[1]) }}</a
+                ><template v-else>{{ tr(item[1]) }}</template></el-descriptions-item
               >
             </el-descriptions>
             <div

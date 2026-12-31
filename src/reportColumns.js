@@ -36,7 +36,7 @@ export function listHref(type) {
 
 // The position arrays behind the spot, wallet and settle tables carry no field names, so the label
 // list is also the field list: index N of a row is index N of this array.
-export function columns(type, tab) {
+export function columns(type, tab, direction) {
   if (type === 'spot') {
     if (tab === 'deals')
       return [
@@ -79,6 +79,9 @@ export function columns(type, tab) {
     if (tab === 'fiat')
       return ['时间', '类型', '法币', '汇款金额', '汇款银行卡', '银行卡标签', '状态', '详情']
     if (tab === 'transfer') return ['时间', '币种', '数量', '从', '到', '状态']
+    // Digital deposits carry 入金类型 right after 类型; withdrawals and other tabs keep the base columns.
+    if (direction === 'deposit')
+      return ['时间', '类型', '入金类型', '数字货币', '数量', '发起方地址', '状态', '详情']
     return ['时间', '类型', '数字货币', '数量', '发起方地址', '状态', '详情']
   }
   if (type === 'settle') return ['结单名称', '操作']
@@ -86,8 +89,8 @@ export function columns(type, tab) {
 }
 
 // The labels rendered through a formatter, plus the trailing action column when the list has one.
-export function splitColumns(type, tab) {
-  const all = columns(type, tab)
+export function splitColumns(type, tab, direction) {
+  const all = columns(type, tab, direction)
   const last = all[all.length - 1]
   return ACTIONS.has(last) ? { head: all.slice(0, -1), action: last } : { head: all, action: null }
 }
