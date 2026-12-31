@@ -1,320 +1,264 @@
 <script setup>
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { Search } from '@element-plus/icons-vue'
-import SiteHeader from './SiteHeader.vue'
-import Footer from './Footer.vue'
 import { tr } from './i18n'
-import {
-  CRYPTO_FUNDING_FEES,
-  FIAT_FUNDING_FEES,
-  OTC_FEE_PAIRS,
-  REFUND_FEES,
-  SPOT_FEE_PAIRS,
-} from './feeData'
 // Standalone fee schedule page (/user/fee-standard), reachable from the fee centre.
 const active = ref('spot')
-const fundingTab = ref('digital')
+const fundingTab = ref('crypto')
 const search = ref('')
 const tabs = [
   ['spot', 'text460'],
   ['funding', 'text427'],
-  ['otc', 'feeTabOtc'],
+  ['otc', 'text229'],
   ['refund', 'text461'],
 ]
-const spotFees = SPOT_FEE_PAIRS.map(([pair, tag]) => ({
-  pair,
-  tag,
-  maker: '0.20%',
-  taker: '0.25%',
+const spotFees = [
+  ['BTC/USDC', '仅PI'],
+  ['ETH/USDC', '仅PI'],
+  ['BTC/HKD', ''],
+  ['ETH/HKD', ''],
+  ['USDC/USD', '仅PI'],
+  ['BTC/USDT', '仅PI'],
+  ['ETH/USDT', '仅PI'],
+  ['USDT/USD', '仅PI'],
+  ['USDT/HKD', '仅PI'],
+].map(([pair, tag]) => ({ pair, tag, maker: '0%', taker: '0.25%' }))
+const fundingFees = {
+  crypto: [
+    ['ETH', 'ETH', '0.00010000', '0.00000000', '0.00400000'],
+    ['USDC', 'ETH', '10.00000000', '0.00000000', '10.00000000'],
+    ['USDT', 'ETH', '10.00000000', '0.00000000', '10.00000000'],
+    ['BTC', 'BTC', '0.00005000', '0.00000000', '0.00012000'],
+  ].map(([coin, network, minDeposit, fee, minWithdraw]) => ({ coin, network, minDeposit, fee, minWithdraw })),
+  fiat: [
+    ['USD', 'USD', '10.00', '0.00', '10.00'],
+    ['HKD', 'HKD', '100.00', '0.00', '100.00'],
+  ].map(([coin, network, minDeposit, fee, minWithdraw]) => ({ coin, network, minDeposit, fee, minWithdraw })),
+}
+const refundFees = ['ETH(ERC20)', 'USDC(ERC20)', 'USDT(ERC20)', 'BTC(Bitcoin)'].map((coin) => ({
+  coin,
+  fee: 'text441',
 }))
-const otcFees = OTC_FEE_PAIRS.map(([pair, base]) => ({
-  pair,
-  buy: `${base.toFixed(2)}%`,
-  sell: `${base.toFixed(2)}%`,
-}))
-const query = computed(() => search.value.trim().toUpperCase())
-const visibleSpot = computed(() => spotFees.filter((row) => row.pair.includes(query.value)))
-const visibleOtc = computed(() => otcFees.filter((row) => row.pair.includes(query.value)))
-const visibleCryptoFunding = computed(() =>
-  CRYPTO_FUNDING_FEES.filter((row) => !query.value || row.coin.includes(query.value)),
+// OTC keeps the commission split of the previous demo data: buy / sell rate per pair.
+const otcFees = [
+  ['BTC/USDC', '0.15%', '0.15%'],
+  ['ETH/USDC', '0.15%', '0.15%'],
+  ['BTC/HKD', '0.10%', '0.10%'],
+  ['ETH/HKD', '0.10%', '0.10%'],
+  ['USDC/USD', '0.05%', '0.05%'],
+  ['BTC/USDT', '0.15%', '0.15%'],
+  ['ETH/USDT', '0.15%', '0.15%'],
+  ['USDT/USD', '0.05%', '0.05%'],
+  ['USDT/HKD', '0.05%', '0.05%'],
+].map(([pair, buy, sell]) => ({ pair, buy, sell }))
+const funding = computed(() => fundingFees[fundingTab.value])
+const visibleSpot = computed(() =>
+  spotFees.filter((row) => row.pair.includes(search.value.trim().toUpperCase())),
 )
-const visibleFiatFunding = computed(() =>
-  FIAT_FUNDING_FEES.filter((row) => !query.value || row.coin.includes(query.value)),
+const visibleOtc = computed(() =>
+  otcFees.filter((row) => row.pair.includes(search.value.trim().toUpperCase())),
 )
 const visibleRefund = computed(() =>
-  REFUND_FEES.filter((row) => !query.value || row.coin.toUpperCase().includes(query.value)),
+  refundFees.filter((row) => row.coin.toUpperCase().includes(search.value.trim().toUpperCase())),
 )
-// The underline follows the active tab the way AssetsTabs positions its active bar in the repo.
-const tabsEl = ref(null)
-const activeBar = ref({ width: '0px', transform: 'translateX(0px)' })
-const updateBar = () => {
-  nextTick(() => {
-    const el = tabsEl.value?.querySelector('.xc-assets-tabs-item.active')
-    if (!el) return
-    activeBar.value = {
-      width: `${el.offsetWidth}px`,
-      transform: `translateX(${el.offsetLeft}px)`,
-    }
-  })
-}
-watch(active, updateBar)
-onMounted(updateBar)
 </script>
 
 <template>
-  <div class="fee-standard-page">
-    <SiteHeader />
-    <main class="fee-standard">
-      <section class="fee-rank-title">
-        <h1>
-          <span>{{ $t('text459') }}</span>
-        </h1>
-      </section>
+  <main class="fee-standard">
+    <h1>{{ $t('text459') }}</h1>
 
-      <section class="trade-area">
-        <div
-          ref="tabsEl"
-          class="xc-assets-tabs"
-        >
-          <div
-            class="active-bar"
-            :style="activeBar"
-          ></div>
-          <div
+    <section class="fee-card">
+      <div class="fee-standard-head">
+        <div class="fee-tabs">
+          <button
             v-for="[value, label] in tabs"
             :key="value"
-            class="xc-assets-tabs-item medium"
+            type="button"
             :class="{ active: active === value }"
             @click="active = value"
           >
             {{ $t(label) }}
-          </div>
+          </button>
         </div>
         <el-input
           v-model="search"
-          class="fee-title-search"
+          class="fee-search"
           :prefix-icon="Search"
           :placeholder="$t('text283')"
           :aria-label="$t('text283')"
           clearable
         />
-      </section>
-
-      <div
-        v-if="active === 'spot'"
-        class="standard-trade-fee-list"
-      >
-        <table class="fee-list base-fee">
-          <tr>
-            <th>{{ $t('text432') }}</th>
-            <th>{{ $t('text428') }}</th>
-            <th>{{ $t('text429') }}</th>
-          </tr>
-          <tr
-            v-for="row in visibleSpot"
-            :key="row.pair"
-          >
-            <td>
-              {{ tr(row.pair) }}
-              <span
-                v-if="row.tag"
-                class="trade-type"
-                >({{ tr(row.tag) }})</span
-              >
-            </td>
-            <td>{{ row.maker }}</td>
-            <td>{{ row.taker }}</td>
-          </tr>
-          <tr v-if="!visibleSpot.length">
-            <td
-              class="fee-empty"
-              colspan="3"
-            >
-              {{ $t('text066') }}
-            </td>
-          </tr>
-        </table>
       </div>
 
-      <div
-        v-else-if="active === 'funding'"
-        class="fiat-fee-list"
-      >
-        <ul class="coin-tab-group">
-          <li
-            :class="{ active: fundingTab === 'digital' }"
-            @click="fundingTab = 'digital'"
+      <template v-if="active === 'spot'">
+        <table class="fee-table">
+          <thead>
+            <tr>
+              <th>{{ $t('text432') }}</th>
+              <th>{{ $t('text428') }}</th>
+              <th>{{ $t('text429') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="row in visibleSpot"
+              :key="row.pair"
+            >
+              <td>
+                {{ tr(row.pair) }}<small v-if="row.tag">（{{ tr(row.tag) }}）</small>
+              </td>
+              <td>{{ row.maker }}</td>
+              <td>{{ row.taker }}</td>
+            </tr>
+            <tr v-if="!visibleSpot.length">
+              <td
+                class="fee-empty"
+                colspan="3"
+              >
+                {{ $t('text066') }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </template>
+
+      <template v-else-if="active === 'funding'">
+        <div class="fee-sub-tabs">
+          <button
+            type="button"
+            :class="{ active: fundingTab === 'crypto' }"
+            @click="fundingTab = 'crypto'"
           >
             {{ $t('text439') }}
-          </li>
-          <li
+          </button>
+          <button
+            type="button"
             :class="{ active: fundingTab === 'fiat' }"
             @click="fundingTab = 'fiat'"
           >
             {{ $t('text440') }}
-          </li>
-        </ul>
-        <table
-          v-if="fundingTab === 'digital'"
-          class="fee-list digital"
-        >
-          <tr>
-            <th>{{ $t('text433') }}</th>
-            <th>{{ $t('text434') }}</th>
-            <th>{{ $t('text435') }}</th>
-            <th>{{ $t('text436') }}</th>
-            <th>{{ $t('text437') }}</th>
-            <th>{{ $t('text438') }}</th>
-          </tr>
-          <tr
-            v-for="row in visibleCryptoFunding"
-            :key="row.coin + row.network"
-          >
-            <td>{{ row.coin }}</td>
-            <td>{{ row.network }}</td>
-            <td>{{ $t('text441') }}</td>
-            <td>{{ row.minDeposit }}</td>
-            <td>{{ row.withdrawFee }}</td>
-            <td>{{ row.minWithdraw }}</td>
-          </tr>
-          <tr v-if="!visibleCryptoFunding.length">
-            <td
-              class="fee-empty"
-              colspan="6"
-            >
-              {{ $t('text066') }}
-            </td>
-          </tr>
-        </table>
-        <table
-          v-else
-          class="fee-list fiat"
-        >
-          <tr>
-            <th>{{ $t('text433') }}</th>
-            <th>{{ $t('text465') }}</th>
-            <th>{{ $t('text466') }}</th>
-            <th>{{ $t('text467') }}</th>
-            <th>{{ $t('text468') }}</th>
-          </tr>
-          <tr
-            v-for="row in visibleFiatFunding"
-            :key="row.coin"
-          >
-            <td>{{ row.coin }}</td>
-            <td>{{ $t('text441') }}</td>
-            <td>{{ row.minDeposit }}</td>
-            <td>{{ row.withdrawFee }}</td>
-            <td>{{ row.minWithdraw }}</td>
-          </tr>
-          <tr v-if="!visibleFiatFunding.length">
-            <td
-              class="fee-empty"
-              colspan="5"
-            >
-              {{ $t('text066') }}
-            </td>
-          </tr>
-        </table>
-      </div>
-
-      <div
-        v-else-if="active === 'otc'"
-        class="standard-trade-fee-list"
-      >
-        <table class="fee-list base-fee">
-          <tr>
-            <th>{{ $t('text432') }}</th>
-            <th>{{ $t('text400') }}</th>
-            <th>{{ $t('text401') }}</th>
-          </tr>
-          <tr
-            v-for="row in visibleOtc"
-            :key="row.pair"
-          >
-            <td>{{ tr(row.pair) }}</td>
-            <td>{{ row.buy }}</td>
-            <td>{{ row.sell }}</td>
-          </tr>
-          <tr v-if="!visibleOtc.length">
-            <td
-              class="fee-empty"
-              colspan="3"
-            >
-              {{ $t('text066') }}
-            </td>
-          </tr>
-        </table>
-      </div>
-
-      <div
-        v-else
-        class="fiat-fee-list"
-      >
-        <div class="xc-kyc-warning">
-          <span
-            class="xc-kyc-warning-icon"
-            aria-hidden="true"
-            >⚠</span
-          >
-          <span>{{ $t('text463') }}</span>
+          </button>
         </div>
-        <table class="fee-list refund">
-          <tr>
-            <th>{{ $t('text433') }}</th>
-            <th>{{ $t('text462') }}</th>
-          </tr>
-          <tr
-            v-for="row in visibleRefund"
-            :key="row.coin"
-          >
-            <td>{{ row.coin }}</td>
-            <td>{{ $t(row.fee) }}</td>
-          </tr>
-          <tr v-if="!visibleRefund.length">
-            <td
-              class="fee-empty"
-              colspan="2"
+        <table class="fee-table">
+          <thead>
+            <tr>
+              <th>{{ $t('text433') }}</th>
+              <th>{{ $t('text434') }}</th>
+              <th>{{ $t('text435') }}</th>
+              <th>{{ $t('text436') }}</th>
+              <th>{{ $t('text437') }}</th>
+              <th>{{ $t('text438') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="row in funding"
+              :key="row.coin"
             >
-              {{ $t('text066') }}
-            </td>
-          </tr>
+              <td>{{ row.coin }}</td>
+              <td>{{ row.network }}</td>
+              <td>{{ $t('text441') }}</td>
+              <td>{{ row.minDeposit }}</td>
+              <td>{{ row.fee }}</td>
+              <td>{{ row.minWithdraw }}</td>
+            </tr>
+          </tbody>
         </table>
-      </div>
-    </main>
-    <Footer />
-  </div>
+      </template>
+
+      <template v-else-if="active === 'otc'">
+        <table class="fee-table">
+          <thead>
+            <tr>
+              <th>{{ $t('text432') }}</th>
+              <th>{{ $t('text400') }}</th>
+              <th>{{ $t('text401') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="row in visibleOtc"
+              :key="row.pair"
+            >
+              <td>{{ tr(row.pair) }}</td>
+              <td>{{ row.buy }}</td>
+              <td>{{ row.sell }}</td>
+            </tr>
+            <tr v-if="!visibleOtc.length">
+              <td
+                class="fee-empty"
+                colspan="3"
+              >
+                {{ $t('text066') }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </template>
+
+      <template v-else>
+        <p class="fee-notice">{{ $t('text463') }}</p>
+        <table class="fee-table">
+          <thead>
+            <tr>
+              <th>{{ $t('text433') }}</th>
+              <th>{{ $t('text462') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="row in visibleRefund"
+              :key="row.coin"
+            >
+              <td>{{ row.coin }}</td>
+              <td>{{ $t(row.fee) }}</td>
+            </tr>
+            <tr v-if="!visibleRefund.length">
+              <td
+                class="fee-empty"
+                colspan="2"
+              >
+                {{ $t('text066') }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </template>
+    </section>
+  </main>
 </template>
 
 <style scoped>
-.fee-standard-page {
-  min-height: 100vh;
+.fee-standard {
+  min-height: calc(100vh - 72px);
+  padding: 64px 0 112px;
   background: #f6f6f6;
   color: #10151f;
 }
-.fee-standard {
+.fee-standard > h1,
+.fee-card {
   width: 1200px;
-  max-width: 100%;
-  margin: 0 auto;
-  padding: 64px 0 112px;
+  max-width: calc(100% - 32px);
+  margin-left: auto;
+  margin-right: auto;
 }
-.fee-rank-title {
-  width: 100%;
-}
-.fee-rank-title h1 {
-  margin: 0;
+.fee-standard > h1 {
+  margin-top: 0;
+  margin-bottom: 0;
+  color: #10151f;
   font-size: 32px;
   font-weight: 500;
   line-height: 48px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
 }
-.trade-area {
-  position: relative;
+.fee-card {
   margin-top: 40px;
+  padding: 0;
 }
-.xc-assets-tabs {
+.fee-standard-head {
+  position: relative;
+  display: block;
+}
+.fee-tabs {
   display: flex;
   align-items: center;
   color: #909399;
@@ -322,155 +266,136 @@ onMounted(updateBar)
   border-bottom: solid 1px #e4e7ed;
   position: relative;
 }
-.active-bar {
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  height: 2px;
-  background-color: #ffd633;
-  z-index: 1;
-  transition: transform 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
-  list-style: none;
-}
-.xc-assets-tabs-item {
-  font-size: 22px;
+.fee-tabs button {
+  position: relative;
+  padding: 0 0 16px;
+  border: 0;
+  background: none;
+  color: #909399;
+  font-size: 20px;
   font-weight: 400;
-  padding-bottom: 16px;
   cursor: pointer;
 }
-.xc-assets-tabs-item + .xc-assets-tabs-item {
+.fee-tabs button + button {
   margin-left: 72px;
 }
-.xc-assets-tabs-item.active {
+.fee-tabs button.active {
   color: #10151f;
   font-weight: 500;
 }
-.xc-assets-tabs-item.medium {
-  font-size: 20px;
+.fee-tabs button.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background-color: #ffd633;
 }
-.fee-title-search {
+.fee-search {
   position: absolute;
   right: 0;
   top: 18px;
   width: 240px;
 }
-.standard-trade-fee-list .fee-list {
-  width: 100%;
-  border-collapse: collapse;
-  border: 1px solid #ebeef5;
-  margin-top: 40px;
+.fee-search :deep(.el-input__wrapper) {
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #dcdfe6 inset;
 }
-.standard-trade-fee-list .fee-list.base-fee td,
-.standard-trade-fee-list .fee-list.base-fee th {
-  width: 33.333%;
-}
-.standard-trade-fee-list .fee-list td,
-.standard-trade-fee-list .fee-list th,
-.fiat-fee-list .fee-list td,
-.fiat-fee-list .fee-list th {
-  border: 1px solid #ebeef5;
-  text-align: center;
-  height: 48px;
-  color: #10151f;
-}
-.standard-trade-fee-list .fee-list th,
-.fiat-fee-list .fee-list th {
-  background: #f8f9fb;
-  font-size: 14px;
-  font-weight: 500;
-}
-.standard-trade-fee-list .fee-list td,
-.fiat-fee-list .fee-list td {
-  font-size: 14px;
-}
-.standard-trade-fee-list .trade-type {
-  color: #9fa9bd;
-}
-.fiat-fee-list .coin-tab-group {
+.fee-sub-tabs {
   display: flex;
-  margin-top: 24px;
-  padding: 0;
-  list-style: none;
+  margin: 24px 0 0;
 }
-.fiat-fee-list .coin-tab-group li {
+.fee-sub-tabs button {
   display: flex;
   height: 48px;
   padding: 12px 16px;
   justify-content: center;
   align-items: center;
-  cursor: pointer;
+  border: 0;
+  background: none;
   color: #9fa9bd;
   margin-right: 8px;
+  font-size: 14px;
   font-weight: 500;
+  cursor: pointer;
 }
-.fiat-fee-list .coin-tab-group li:hover {
+.fee-sub-tabs button:hover {
   color: #10151f;
 }
-.fiat-fee-list .coin-tab-group li.active {
+.fee-sub-tabs button.active {
   border-radius: 8px;
   background: #f5f7fa;
   color: #10151f;
 }
-.fiat-fee-list .fee-list {
-  width: 100%;
-  border-collapse: collapse;
-  border: 1px solid #ebeef5;
-  margin-top: 24px;
-}
-.fiat-fee-list .fee-list.digital td,
-.fiat-fee-list .fee-list.digital th {
-  width: 16.66%;
-}
-.fiat-fee-list .fee-list.fiat td,
-.fiat-fee-list .fee-list.fiat th {
-  width: 20%;
-}
-.fiat-fee-list .fee-list.refund td,
-.fiat-fee-list .fee-list.refund th {
-  width: 50%;
-}
-.fee-empty {
-  height: 120px;
-  color: #9fa9bd;
-  font-size: 14px;
-  font-weight: 400;
-}
-.xc-kyc-warning {
-  margin-top: 24px;
+.fee-notice {
+  display: flex;
+  gap: 8px;
+  margin: 24px 0 0;
   padding: 16px 20px;
   border: 1px solid #f2d27a;
   background: #fffbe9;
   color: #6d7585;
   font-size: 14px;
   line-height: 22px;
-  display: flex;
-  gap: 8px;
 }
-.xc-kyc-warning-icon {
+.fee-notice::before {
+  content: '⚠';
   flex: 0 0 auto;
   color: #e6a23c;
 }
-@media (max-width: 1240px) {
-  .fee-standard {
-    padding-left: 24px;
-    padding-right: 24px;
-  }
+.fee-table {
+  width: 100%;
+  margin-top: 24px;
+  border-collapse: collapse;
+  border: 1px solid #ebeef5;
+  font-size: 14px;
+}
+.fee-table th {
+  height: 48px;
+  padding: 8px 14px;
+  border: 1px solid #ebeef5;
+  background: #f8f9fb;
+  color: #10151f;
+  font-size: 14px;
+  font-weight: 500;
+}
+.fee-table td {
+  height: 48px;
+  padding: 8px 14px;
+  border: 1px solid #ebeef5;
+  text-align: center;
+  color: #10151f;
+  font-size: 14px;
+}
+.fee-table td small {
+  color: #9fa9bd;
+}
+.fee-table .fee-empty {
+  height: 120px;
+  color: #9fa9bd;
 }
 @media (max-width: 900px) {
-  .xc-assets-tabs-item {
+  .fee-standard {
+    padding: 32px 0 48px;
+  }
+  .fee-tabs {
+    flex-wrap: wrap;
+  }
+  .fee-tabs button {
     font-size: 16px;
   }
-  .xc-assets-tabs-item + .xc-assets-tabs-item {
+  .fee-tabs button + button {
     margin-left: 24px;
   }
-  .fee-title-search {
+  .fee-search {
     position: static;
     width: 100%;
     margin-top: 12px;
   }
-  .fee-standard td,
-  .fee-standard th {
-    font-size: 12px !important;
+  .fee-table {
+    font-size: 12px;
   }
 }
 </style>
