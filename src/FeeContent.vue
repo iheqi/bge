@@ -195,7 +195,7 @@ const visibleOtc = computed(() =>
 
 <style scoped>
 .fee-center {
-  flex: 1;
+  flex: 0 1 1200px;
   min-width: 0;
   width: 1200px;
   max-width: 100%;
