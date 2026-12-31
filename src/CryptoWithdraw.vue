@@ -317,61 +317,421 @@ function goBindPasskey() {
 </template>
 
 <style scoped>
-.withdraw-main{padding:24px;flex:1;min-width:0}
-.withdraw-box{padding:24px 28px 32px;background:#fff}
-.withdraw-title{margin:0 0 26px;padding-left:12px;border-left:8px solid #ffd52a;font-size:22px;font-weight:600}
-.withdraw-notice{display:flex;align-items:center;gap:8px;padding:14px 18px;border:1px solid #f2d27a;background:#fffbe9;color:#8a7a4b;font-size:13px}
-.withdraw-notice a{margin-left:auto;color:#d9a600;text-decoration:none;white-space:nowrap}
-.withdraw-notice-icon{display:inline-flex;color:#e6a23c}
-.withdraw-columns{display:flex;gap:48px;margin-top:30px;align-items:flex-start}
-.withdraw-form{flex:1;min-width:0;max-width:720px}
-.withdraw-aside{display:flex;width:340px;flex:0 0 340px;flex-direction:column;gap:16px;padding-left:44px;border-left:1px solid #edf0f4;align-self:stretch}
-.withdraw-label{margin:0 0 10px;color:#303744;font-size:15px}
-.withdraw-select{width:100%}
-.withdraw-select :deep(.el-select__wrapper){min-height:46px;border-radius:4px;box-shadow:0 0 0 1px #dfe4ec inset}
-.coin-option{display:inline-flex;align-items:center;gap:10px}
-.coin-option i{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#eceff3;color:#8a94a6;font-size:12px;font-style:normal}
-.coin-option small{color:#9ba3ae}
-.withdraw-address-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:26px 0 10px}
-.withdraw-address-head .withdraw-label{margin:0}
-.withdraw-link{color:#d9a600;font-size:13px;text-decoration:none}
-.withdraw-link:hover{color:#b98c00}
-.withdraw-network{display:flex;align-items:center;gap:16px;padding:14px 18px;border:1px solid #dfe4ec;border-radius:4px;color:#303744;font-size:14px}
-.withdraw-network b{font-weight:400}
-.withdraw-network span{color:#8a94a6}
-.withdraw-fee{margin-left:auto;white-space:nowrap}
-.coin-badge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#fdf3d0;color:#e0a800;font-size:12px;font-style:normal;flex:0 0 auto}
-.withdraw-unverified{margin-top:28px;border:1px solid #edf0f4;text-align:center}
-.withdraw-illustration{display:block;margin:56px auto 26px;width:220px;height:160px}
-.withdraw-unverified p{margin:0 0 60px;color:#171d27;font-size:17px;font-weight:500}
-.withdraw-verify{display:block;height:52px;line-height:52px;background:#f5ff18;color:#111;font-size:16px;text-decoration:none}
-.withdraw-verify:hover{background:#e8f000}
-.withdraw-qty{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:28px 0 10px}
-.withdraw-qty .withdraw-label{margin:0}
-.withdraw-available{color:#8a94a6;font-size:13px}
-.withdraw-input :deep(.el-input__wrapper){min-height:46px;border-radius:4px;box-shadow:0 0 0 1px #dfe4ec inset}
-.withdraw-all{padding:0;border:0;background:none;color:#d9a600;font-size:14px;cursor:pointer}
-.withdraw-summary{display:flex;justify-content:space-between;gap:16px;margin-top:16px;padding:16px 18px;background:#f7f8fa;color:#6f7783;font-size:13px}
-.withdraw-summary b{color:#303744;font-weight:500}
-.withdraw-submit{width:100%;height:48px;margin-top:26px;border:0;border-radius:4px;background:#f5ff18;color:#111;font-size:16px;font-weight:600;cursor:pointer}
-.withdraw-submit:hover{background:#e8f000}
-.withdraw-card{padding:20px;background:#f4f7fa}
-.withdraw-card h3{margin:0 0 16px;color:#303744;font-size:16px;font-weight:600}
-.withdraw-quota{margin:0 0 14px;color:#c9a227;font-size:14px;font-weight:600}
-.withdraw-card ul{margin:0;padding-left:16px;color:#6f7783;font-size:13px;line-height:1.9}
-.withdraw-card li{margin:0 0 8px}
-.faq-q{margin:0 0 6px;color:#c9a227;font-size:13px}
-.faq-q::before{content:'•';margin-right:6px}
-.faq-a{margin:0 0 14px;color:#6f7783;font-size:13px;line-height:1.8}
-.withdraw-records-title{margin:44px 0 20px;padding-left:12px;border-left:8px solid #ffd52a;font-size:20px;font-weight:600}
-.withdraw-table-head,.withdraw-row{display:grid;grid-template-columns:1.25fr .8fr .8fr .9fr .9fr .7fr 2fr .9fr .6fr;align-items:center;gap:8px;padding:0 12px;text-align:center}
-.withdraw-table-head{height:44px;background:#f4f6f9;color:#697585;font-size:13px}
-.withdraw-row{min-height:58px;border-bottom:1px solid #edf0f4;color:#697585;font-size:13px}
-.withdraw-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.withdraw-th-icon{display:inline-flex;align-items:center;justify-content:center;gap:4px}
-.withdraw-info{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:#ffd52a;color:#fff;font-size:10px;font-style:normal}
-.withdraw-empty{padding:60px 0;color:#9aa2ad;font-size:14px;text-align:center}
-.withdraw-footnote{margin:18px 0 0;color:#9aa2ad;font-size:12px}
-.withdraw-footnote a{color:#d9a600;text-decoration:none}
-@media (max-width:1200px){.withdraw-columns{flex-direction:column;gap:24px;align-items:stretch}.withdraw-aside{width:100%;flex:1 1 auto;padding-left:0;border-left:0}}
+.withdraw-main {
+  padding: 24px;
+  flex: 1;
+  min-width: 0;
+}
+.withdraw-box {
+  padding: 24px 28px 32px;
+  background: #fff;
+}
+.withdraw-title {
+  display: flex;
+  align-items: center;
+  margin: 0 0 30px;
+  color: #10151f;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 30px;
+}
+.withdraw-title::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 8px;
+  height: 20px;
+  margin-right: 12px;
+  border-radius: 4px;
+  background: #ffd633;
+}
+.withdraw-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 20px;
+  border: 1px solid #f2d27a;
+  background: #fffbe9;
+  color: #6d7585;
+  font-size: 14px;
+  line-height: 22px;
+}
+.withdraw-notice a {
+  margin-left: auto;
+  color: #dfb200;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.withdraw-notice-icon {
+  display: inline-flex;
+  color: #dfb200;
+}
+.withdraw-columns {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 40px;
+}
+.withdraw-form {
+  flex: 1;
+  min-width: 0;
+  padding-right: 48px;
+  border-right: 1px solid #f0f2f5;
+}
+.withdraw-aside {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 32px;
+  padding-left: 48px;
+  align-self: stretch;
+}
+.withdraw-label {
+  margin: 0 0 8px;
+  color: #10151f;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+}
+.withdraw-select {
+  width: 100%;
+}
+.withdraw-select :deep(.el-select__wrapper) {
+  min-height: 48px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px #dcdfe6 inset;
+}
+.withdraw-select :deep(.el-select__selected-item) {
+  color: #606266;
+}
+.coin-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.coin-option i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #eceff3;
+  color: #8a94a6;
+  font-size: 12px;
+  font-style: normal;
+}
+.coin-option small {
+  color: #c0c4cc;
+}
+.withdraw-address-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 32px 0 8px;
+}
+.withdraw-address-head .withdraw-label {
+  margin: 0;
+}
+.withdraw-link {
+  color: #dfb200;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.withdraw-link:hover {
+  color: #ffd633;
+}
+.withdraw-network {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 540px;
+  max-width: 100%;
+  min-height: 52px;
+  margin-bottom: 8px;
+  padding: 12px 16px;
+  border: 1px solid #e4e7ed;
+  border-radius: 4px;
+  color: #10151f;
+  font-size: 14px;
+}
+.withdraw-network b {
+  font-weight: 400;
+}
+.withdraw-network span {
+  color: #6d7585;
+  font-size: 12px;
+}
+.withdraw-fee {
+  margin-left: auto;
+  color: #6d7585;
+  white-space: nowrap;
+}
+.coin-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fdf3d0;
+  color: #dfb200;
+  font-size: 12px;
+  font-style: normal;
+  flex: 0 0 auto;
+}
+.withdraw-unverified {
+  margin-top: 16px;
+  border: 1px solid #ebeef5;
+  text-align: center;
+}
+.withdraw-illustration {
+  display: block;
+  margin: 60px auto 0;
+  width: 165px;
+  height: 123px;
+}
+.withdraw-unverified p {
+  width: 346px;
+  max-width: 100%;
+  margin: 40px auto 0;
+  color: #10151f;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 30px;
+}
+.withdraw-verify {
+  display: block;
+  height: 52px;
+  margin-top: 64px;
+  line-height: 52px;
+  background: #ffff38;
+  color: #10151f;
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.withdraw-verify:hover {
+  background: #ebeb34;
+}
+.withdraw-qty {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 32px 0 8px;
+}
+.withdraw-qty .withdraw-label {
+  margin: 0;
+}
+.withdraw-available {
+  color: #10151f;
+  font-size: 12px;
+  font-weight: 500;
+}
+.withdraw-input :deep(.el-input__wrapper) {
+  min-height: 48px;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+  border-bottom: 1px solid #dcdfe6;
+}
+.withdraw-input :deep(.el-input__wrapper:hover) {
+  box-shadow: none;
+  border-bottom-color: #c0c4cc;
+}
+.withdraw-input :deep(.el-input__wrapper.is-focus) {
+  box-shadow: none;
+  border-bottom-color: #ffd633;
+}
+.withdraw-input :deep(.el-input__inner) {
+  color: #10151f;
+  font-size: 20px;
+  font-weight: 700;
+}
+.withdraw-input :deep(.el-input__inner::placeholder) {
+  color: #c0c4cc;
+  font-size: 14px;
+  font-weight: 400;
+}
+.withdraw-all {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #dfb200;
+  font-size: 14px;
+  cursor: pointer;
+}
+.withdraw-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 4px;
+  background: #f5f7fa;
+  color: #6d7585;
+  font-size: 12px;
+  line-height: 24px;
+}
+.withdraw-summary b {
+  color: #10151f;
+  font-weight: 500;
+}
+.withdraw-submit {
+  width: 100%;
+  height: 52px;
+  margin-top: 24px;
+  border: 0;
+  border-radius: 8px;
+  background: #ffff38;
+  color: #10151f;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.withdraw-submit:hover {
+  background: #ebeb34;
+}
+.withdraw-card {
+  padding: 16px;
+  border-radius: 4px;
+  background: #f5f7fa;
+}
+.withdraw-card h3 {
+  margin: 0 0 8px;
+  color: #10151f;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 25px;
+}
+.withdraw-quota {
+  margin: 0 0 8px;
+  color: #dfb200;
+  font-size: 14px;
+  font-weight: 600;
+}
+.withdraw-card ul {
+  margin: 0;
+  padding-left: 16px;
+  color: #6d7585;
+  font-size: 12px;
+  line-height: 24px;
+}
+.withdraw-card li {
+  margin: 0;
+}
+.faq-q {
+  margin: 0 0 4px;
+  color: #dfb200;
+  font-size: 14px;
+  font-weight: 600;
+}
+.faq-q::before {
+  content: '•';
+  margin-right: 6px;
+}
+.faq-a {
+  margin: 0 0 16px;
+  color: #6d7585;
+  font-size: 12px;
+  line-height: 24px;
+}
+.faq-a:last-child {
+  margin-bottom: 0;
+}
+.withdraw-records-title {
+  display: flex;
+  align-items: center;
+  margin: 30px 0 0;
+  padding: 30px 0;
+  color: #10151f;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 30px;
+}
+.withdraw-records-title::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 8px;
+  height: 20px;
+  margin-right: 12px;
+  border-radius: 4px;
+  background: #ffd633;
+}
+.withdraw-table-head,
+.withdraw-row {
+  display: grid;
+  grid-template-columns: 1.25fr 0.8fr 0.8fr 0.9fr 0.9fr 0.7fr 2fr 0.9fr 0.6fr;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  text-align: center;
+}
+.withdraw-table-head {
+  height: 40px;
+  background: #f8f9fb;
+  color: #6d7585;
+  font-size: 12px;
+}
+.withdraw-row {
+  min-height: 48px;
+  border-bottom: 1px solid #ebeef5;
+  color: #6d7585;
+  font-size: 14px;
+}
+.withdraw-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.withdraw-th-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.withdraw-info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffd633;
+  color: #fff;
+  font-size: 10px;
+  font-style: normal;
+}
+.withdraw-empty {
+  padding: 100px 0;
+  color: #6d7585;
+  font-size: 12px;
+  text-align: center;
+}
+.withdraw-footnote {
+  margin: 8px 0 0;
+  color: #10151f;
+  font-size: 12px;
+  line-height: 22px;
+}
+.withdraw-footnote a {
+  color: #dfb200;
+  text-decoration: none;
+}
+@media (max-width: 1200px) {
+  .withdraw-columns {
+    flex-direction: column;
+    gap: 24px;
+    align-items: stretch;
+  }
+  .withdraw-form {
+    padding-right: 0;
+    border-right: 0;
+  }
+  .withdraw-aside {
+    padding-left: 0;
+  }
+}
 </style>

@@ -11,36 +11,41 @@
   </section>
 </template>
 <style scoped>
+/* Aligned to the repo's warning box (xc-kyc-warning) and primary button. */
 .kyc-required {
   padding: 56px 32px;
-  border: 1px solid #f2d27a;
-  border-radius: 6px;
-  background: #fffbe9;
+  border: 1px solid #ffe58f;
+  border-radius: 2px;
+  background: #fffbe6;
   text-align: center;
 }
 .kyc-required h3 {
   margin: 0 0 12px;
-  color: #171d27;
+  color: #606266;
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .kyc-required p {
   margin: 0 0 24px;
-  color: #737b87;
+  color: #606266;
   font-size: 14px;
+  line-height: 20px;
 }
 .kyc-required a {
   display: inline-flex;
   align-items: center;
   height: 40px;
-  padding: 0 28px;
-  border-radius: 6px;
-  background: #f5ff18;
-  color: #111;
+  padding: 0 20px;
+  border: 1px solid #ffff38;
+  border-radius: 8px;
+  background: #ffff38;
+  color: #10151f;
   font-size: 14px;
+  font-weight: 500;
   text-decoration: none;
 }
 .kyc-required a:hover {
-  background: #e8f000;
+  border-color: #ebeb34;
+  background: #ebeb34;
 }
 </style>

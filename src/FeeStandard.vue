@@ -230,7 +230,7 @@ const visibleRefund = computed(() =>
 
 <style scoped>
 .fee-standard {
-  min-height: calc(100vh - 72px);
+  min-height: calc(100vh - 64px);
   padding: 64px 0 112px;
   background: #f6f6f6;
   color: #10151f;
@@ -351,6 +351,19 @@ const visibleRefund = computed(() =>
   border-collapse: collapse;
   border: 1px solid #ebeef5;
   font-size: 14px;
+}
+/* fee-standard's spot table starts 40px below the tabs (trade-fee-list); fiat/refund keep 24px. */
+.fee-standard-head + .fee-table {
+  margin-top: 40px;
+}
+.fee-standard-head + .fee-table th,
+.fee-standard-head + .fee-table td {
+  width: 33.333%;
+}
+/* fiat-fee-list digital table: six equal columns. */
+.fee-sub-tabs + .fee-table th,
+.fee-sub-tabs + .fee-table td {
+  width: 16.666%;
 }
 .fee-table th {
   height: 48px;

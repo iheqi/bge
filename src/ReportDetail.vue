@@ -252,66 +252,87 @@ const empty = computed(() => !blocks.value.length)
 </script>
 
 <style scoped>
+/* Sidebar follows the repo's assets menu (200px, 32px top offset, 1px divider, #ffff38 active edge). */
 .user-layout .order-sidebar {
-  flex: 0 0 220px;
-  width: 220px;
+  flex: 0 0 200px;
+  width: 200px;
+  padding-top: 32px;
+  border-right: 1px solid #ebeef5;
 }
 .user-layout .order-sidebar a {
-  padding: 0 24px;
+  gap: 6px;
+  padding: 0 16px 0 39px;
+  border-right: 1px solid transparent;
+  color: #131415;
   white-space: nowrap;
+}
+.user-layout .order-sidebar a.sel {
+  background: #f7f7f7;
+  border-right-color: #ffff38;
+}
+.user-layout .order-sidebar :deep(.el-icon) {
+  font-size: 21px;
 }
 .report-main {
   min-width: 0;
+}
+.report-box {
+  padding: 20px 24px 100px;
+  border-radius: 10px;
 }
 .order-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 0 0 22px;
-  border-bottom: 1px solid #dce2eb;
+  padding: 0 0 16px;
+  border-bottom: 1px solid #e4e7ed;
 }
 .order-title {
   margin: 0;
+  color: #10151f;
   font-size: 22px;
   font-weight: 500;
+  line-height: 30px;
 }
+/* Repo plain button: 14px/500 #606266, 8px radius, #dcdfe6 border. */
 .detail-back {
   display: inline-flex;
   align-items: center;
   height: 40px;
-  padding: 0 28px;
-  border: 1px solid #dce2eb;
-  border-radius: 5px;
+  padding: 0 20px;
+  border: 1px solid #dcdfe6;
+  border-radius: 8px;
   background: #fff;
-  color: #303744;
+  color: #606266;
   font-size: 14px;
+  font-weight: 500;
   text-decoration: none;
 }
 .detail-back:hover {
-  border-color: #f0d000;
-  color: #b98c00;
+  border-color: #dfb200;
+  color: #dfb200;
 }
 .detail-heading {
-  margin: 34px 0 16px;
+  margin: 32px 0 16px;
   padding-left: 10px;
-  border-left: 4px solid #f0d000;
-  color: #171d27;
+  border-left: 4px solid #ffd633;
+  color: #10151f;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .detail-block:first-child .detail-heading {
   margin-top: 26px;
 }
 .detail-list {
-  border: 1px solid #e5e9f0;
-  border-radius: 6px;
+  border: 1px solid #ebeef5;
+  border-radius: 4px;
 }
 .detail-list > div {
   display: flex;
   gap: 24px;
-  padding: 16px 22px;
-  border-bottom: 1px solid #eef1f6;
+  padding: 12px 22px;
+  border-bottom: 1px solid #ebeef5;
   font-size: 14px;
 }
 .detail-list > div:last-child {
@@ -319,24 +340,66 @@ const empty = computed(() => !blocks.value.length)
 }
 .detail-list span {
   flex: 0 0 180px;
-  color: #7d8695;
+  color: #9fa9bd;
 }
 .detail-list b {
-  color: #303744;
+  color: #10151f;
   font-weight: 500;
   overflow-wrap: anywhere;
 }
 .detail-desc :deep(.el-descriptions__label) {
   width: 180px;
-  color: #7d8695;
+  background: #f8f9fb;
+  color: #6d7585;
   font-weight: 400;
 }
 .detail-desc :deep(.el-descriptions__content) {
-  color: #303744;
+  color: #10151f;
+  font-weight: 500;
+}
+.detail-desc :deep(.el-descriptions__cell) {
+  border-color: #ebeef5;
+}
+/* Repo el-table: 12px #606266 header on #f5f7fa, 500-weight #606266 cells, no row rules. */
+.report-table {
+  width: 100%;
+  margin-top: 22px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: #606266;
+  font-size: 14px;
+  --el-table-border-color: transparent;
+}
+.report-table :deep(th.el-table__cell) {
+  padding: 8px 0;
+  background: #f5f7fa;
+}
+.report-table :deep(th.el-table__cell .cell) {
+  color: #606266;
+  font-size: 12px;
+  font-weight: 400;
+}
+.report-table :deep(td.el-table__cell) {
+  height: 56px;
+  border-bottom: none;
+  color: #606266;
+  font-weight: 500;
+}
+.report-table :deep(td.el-table__cell .cell) {
+  color: #606266;
+}
+.report-table :deep(.el-table__cell.is-left) {
+  text-align: left;
+}
+.report-table :deep(.el-table__cell.is-right) {
+  text-align: right;
+}
+.report-table :deep(.el-table__inner-wrapper::before) {
+  background-color: transparent;
 }
 .detail-empty {
   padding: 120px 0;
-  color: #a4abb5;
+  color: #9fa9bd;
   font-size: 14px;
   text-align: center;
 }
@@ -417,7 +480,7 @@ const empty = computed(() => !blocks.value.length)
                 )
               "
               class="report-table"
-              :header-cell-style="{ background: '#f4f6f9', color: '#697585', fontWeight: '400' }"
+              :header-cell-style="{ background: '#f5f7fa', color: '#606266', fontWeight: '400' }"
             >
               <el-table-column
                 v-for="(column, columnIndex) in block.head"
@@ -426,7 +489,7 @@ const empty = computed(() => !blocks.value.length)
                 :prop="String(columnIndex)"
                 :label="tr(column)"
                 min-width="120"
-                align="center"
+                align="left"
               />
             </el-table>
           </div>

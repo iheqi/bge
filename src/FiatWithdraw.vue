@@ -277,55 +277,346 @@ function goBindPasskey() {
   </div>
 </template>
 <style scoped>
-.fiat-main{padding:24px;flex:1;min-width:0}
-.fiat-box{padding:24px 28px 32px;background:#fff}
-.fiat-title{margin:0 0 40px;padding-left:12px;border-left:8px solid #ffd52a;font-size:22px;font-weight:600}
-.fiat-columns{display:flex;gap:48px;align-items:flex-start}
-.fiat-form{flex:1;min-width:0;max-width:775px}
-.fiat-aside{width:340px;flex:0 0 340px;padding-left:44px;border-left:1px solid #edf0f4;align-self:stretch}
-.fiat-aside h3{margin:0 0 16px;color:#303744;font-size:16px;font-weight:600}
-.fiat-aside-box{padding:20px;background:#f4f7fa}
-.fiat-quota{margin:0 0 12px;color:#c9a227;font-size:13px;font-weight:600}
-.fiat-aside-box ul{margin:0;padding-left:16px;color:#6f7783;font-size:13px;line-height:1.9}
-.fiat-aside-box li{margin:0 0 8px}
-.fiat-label{margin:0 0 12px;color:#303744;font-size:15px}
-.fiat-select{width:100%}
-.fiat-select :deep(.el-select__wrapper){min-height:46px;border-radius:4px;box-shadow:0 0 0 1px #dfe4ec inset}
-.coin-option{display:inline-flex;align-items:center;gap:10px}
-.coin-option i{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#eceff3;color:#8a94a6;font-size:11px;font-style:normal}
-.coin-option small{color:#9ba3ae}
-.fiat-card-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:34px 0 12px}
-.fiat-card-head .fiat-label{margin:0}
-.fiat-link{color:#d9a600;font-size:13px;text-decoration:none}
-.fiat-link:hover{color:#b98c00}
-.fiat-card{display:flex;align-items:center;gap:16px;padding:14px 18px;border:1px solid #dfe4ec;border-radius:4px;color:#303744;font-size:14px}
-.fiat-card b{font-weight:400}
-.fiat-card span{color:#8a94a6}
-.fiat-tag{margin-left:auto;white-space:nowrap}
-.coin-badge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:24px;border-radius:4px;background:#fdf3d0;color:#e0a800;font-size:11px;font-style:normal;flex:0 0 auto}
-.fiat-no-card{padding:44px 0 30px;text-align:center}
-.fiat-illustration{display:block;margin:0 auto;width:170px;height:120px}
-.fiat-no-card p{margin:10px 0 0;color:#9aa2ad;font-size:13px}
-.fiat-amount{margin-top:44px}
-.fiat-available{margin:0 0 6px;text-align:right;color:#6f7783;font-size:13px}
-.fiat-input-line{display:flex;align-items:center;gap:12px;padding:0 0 12px;border-bottom:1px solid #dfe4ec}
-.fiat-input-line input{flex:1;min-width:0;border:0;outline:none;background:transparent;color:#303744;font-size:15px}
-.fiat-input-line input::placeholder{color:#b6bcc6}
-.fiat-input-line b{color:#6f7783;font-size:15px;font-weight:400}
-.fiat-percent{display:flex;gap:8px;margin-top:14px}
-.fiat-percent button{min-width:38px;height:22px;padding:0 6px;border:1px solid #e2e6ed;border-radius:2px;background:#f7f8fa;color:#6f7783;font-size:12px;cursor:pointer}
-.fiat-percent button:hover{border-color:#f0d000;color:#d9a600}
-.fiat-summary{margin:16px 0 0;color:#6f7783;font-size:13px}
-.fiat-summary b{color:#303744;font-weight:500}
-.fiat-submit{width:100%;height:48px;margin-top:28px;border:0;border-radius:4px;background:#f5ff18;color:#111;font-size:16px;font-weight:600;cursor:pointer}
-.fiat-submit:hover{background:#e8f000}
-.fiat-records-title{margin:56px 0 20px;padding-left:12px;border-left:8px solid #ffd52a;font-size:20px;font-weight:600}
-.fiat-table-head,.fiat-row{display:grid;grid-template-columns:1.2fr .6fr 1fr .7fr 1fr 1.5fr 1fr .9fr .7fr .5fr;align-items:center;gap:8px;padding:0 12px;text-align:center}
-.fiat-table-head{height:44px;background:#f4f6f9;color:#697585;font-size:13px}
-.fiat-row{min-height:58px;border-bottom:1px solid #edf0f4;color:#697585;font-size:13px}
-.fiat-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fiat-empty{padding:60px 0;color:#9aa2ad;font-size:14px;text-align:center}
-.fiat-footnote{margin:18px 0 0;color:#9aa2ad;font-size:12px}
-.fiat-footnote a{color:#d9a600;text-decoration:none}
-@media (max-width:1200px){.fiat-columns{flex-direction:column;gap:24px;align-items:stretch}.fiat-aside{width:100%;flex:1 1 auto;padding-left:0;border-left:0}.fiat-form{max-width:none}}
+.fiat-main {
+  padding: 24px;
+  flex: 1;
+  min-width: 0;
+}
+.fiat-box {
+  padding: 24px 28px 32px;
+  background: #fff;
+}
+.fiat-title {
+  display: flex;
+  align-items: center;
+  margin: 0 0 30px;
+  color: #10151f;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 30px;
+}
+.fiat-title::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 8px;
+  height: 20px;
+  margin-right: 12px;
+  border-radius: 4px;
+  background: #ffd633;
+}
+.fiat-columns {
+  display: flex;
+  align-items: flex-start;
+}
+.fiat-form {
+  flex: 1;
+  min-width: 0;
+  padding-right: 48px;
+  border-right: 1px solid #f0f2f5;
+}
+.fiat-aside {
+  flex: 1;
+  min-width: 0;
+  padding-left: 48px;
+  align-self: stretch;
+}
+.fiat-aside h3 {
+  margin: 0 0 8px;
+  color: #10151f;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 25px;
+}
+.fiat-aside-box {
+  padding: 16px;
+  border-radius: 4px;
+  background: #f5f7fa;
+}
+.fiat-quota {
+  margin: 0 0 8px;
+  color: #dfb200;
+  font-size: 14px;
+  font-weight: 600;
+}
+.fiat-aside-box ul {
+  margin: 0;
+  padding-left: 16px;
+  color: #6d7585;
+  font-size: 12px;
+  line-height: 24px;
+}
+.fiat-aside-box li {
+  margin: 0;
+}
+.fiat-label {
+  margin: 0 0 8px;
+  color: #10151f;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 25px;
+}
+.fiat-select {
+  width: 100%;
+}
+.fiat-select :deep(.el-select__wrapper) {
+  min-height: 48px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px #dcdfe6 inset;
+}
+.fiat-select :deep(.el-select__selected-item) {
+  color: #606266;
+}
+.coin-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.coin-option i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #eceff3;
+  color: #8a94a6;
+  font-size: 11px;
+  font-style: normal;
+}
+.coin-option small {
+  color: #c0c4cc;
+}
+.fiat-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 32px 0 0;
+}
+.fiat-card-head .fiat-label {
+  margin: 0;
+}
+.fiat-link {
+  color: #dfb200;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 17px;
+  text-decoration: none;
+}
+.fiat-link:hover {
+  color: #ffd633;
+}
+.fiat-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  margin-top: 20px;
+  padding: 14px 18px;
+  border: 1px solid #ebeef5;
+  border-radius: 4px;
+  color: #10151f;
+  font-size: 14px;
+}
+.fiat-card b {
+  font-weight: 500;
+}
+.fiat-card span {
+  color: #6d7585;
+}
+.fiat-tag {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.coin-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  border-radius: 4px;
+  background: #fdf3d0;
+  color: #dfb200;
+  font-size: 11px;
+  font-style: normal;
+  flex: 0 0 auto;
+}
+.fiat-no-card {
+  margin-top: 20px;
+  padding: 60px 0 40px;
+  text-align: center;
+}
+.fiat-illustration {
+  display: block;
+  margin: 0 auto;
+  width: 107px;
+  height: 80px;
+}
+.fiat-no-card p {
+  margin: 0;
+  color: #6d7585;
+  font-size: 12px;
+  line-height: 40px;
+}
+.fiat-amount {
+  margin-top: 32px;
+}
+.fiat-available {
+  margin: 0 0 6px;
+  text-align: right;
+  color: #10151f;
+  font-size: 12px;
+  font-weight: 500;
+}
+.fiat-input-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0;
+  border-bottom: 1px solid #dcdfe6;
+}
+.fiat-input-line:focus-within {
+  border-bottom-color: #ffd633;
+}
+.fiat-input-line input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #10151f;
+  font-size: 20px;
+  font-weight: 700;
+}
+.fiat-input-line input::placeholder {
+  color: #c0c4cc;
+  font-size: 14px;
+  font-weight: 400;
+}
+.fiat-input-line b {
+  color: #10151f;
+  font-size: 14px;
+  font-weight: 400;
+}
+.fiat-percent {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.fiat-percent button {
+  min-width: 0;
+  height: auto;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: #f0f2f5;
+  color: #131415;
+  font-size: 10px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.fiat-percent button:hover {
+  background: #e6e9ef;
+}
+.fiat-summary {
+  margin: 16px 0 0;
+  color: #6d7585;
+  font-size: 12px;
+  line-height: 24px;
+}
+.fiat-summary b {
+  color: #10151f;
+  font-weight: 500;
+}
+.fiat-submit {
+  width: 100%;
+  height: 52px;
+  margin-top: 24px;
+  border: 0;
+  border-radius: 8px;
+  background: #ffff38;
+  color: #10151f;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.fiat-submit:hover {
+  background: #ebeb34;
+}
+.fiat-records-title {
+  display: flex;
+  align-items: center;
+  margin: 30px 0 0;
+  padding: 30px 0;
+  color: #10151f;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 30px;
+}
+.fiat-records-title::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 8px;
+  height: 20px;
+  margin-right: 12px;
+  border-radius: 4px;
+  background: #ffd633;
+}
+.fiat-table-head,
+.fiat-row {
+  display: grid;
+  grid-template-columns: 1.2fr 0.6fr 1fr 0.7fr 1fr 1.5fr 1fr 0.9fr 0.7fr 0.5fr;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  text-align: center;
+}
+.fiat-table-head {
+  height: 40px;
+  background: #f8f9fb;
+  color: #6d7585;
+  font-size: 12px;
+}
+.fiat-row {
+  min-height: 48px;
+  border-bottom: 1px solid #ebeef5;
+  color: #6d7585;
+  font-size: 14px;
+}
+.fiat-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fiat-empty {
+  padding: 100px 0;
+  color: #6d7585;
+  font-size: 12px;
+  text-align: center;
+}
+.fiat-footnote {
+  margin: 8px 0 0;
+  color: #10151f;
+  font-size: 12px;
+  line-height: 22px;
+}
+.fiat-footnote a {
+  color: #dfb200;
+  text-decoration: none;
+}
+@media (max-width: 1200px) {
+  .fiat-columns {
+    flex-direction: column;
+    gap: 24px;
+    align-items: stretch;
+  }
+  .fiat-form {
+    padding-right: 0;
+    border-right: 0;
+  }
+  .fiat-aside {
+    padding-left: 0;
+  }
+}
 </style>

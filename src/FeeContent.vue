@@ -139,6 +139,10 @@ const visibleSpot = computed(() =>
 </template>
 
 <style scoped>
+/* Repo fee-rank sits on the #f6f6f6 page background. */
+:global(.parameter-page .user-layout) {
+  background: #f6f6f6;
+}
 .fee-center {
   flex: 0 1 1200px;
   min-width: 0;

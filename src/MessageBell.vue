@@ -159,12 +159,12 @@ function leave(event) {
   height: 32px;
   border: 0;
   background: transparent;
-  color: #f5ff18;
+  color: #ffff38;
   cursor: pointer;
   padding: 0;
 }
 .message-trigger:hover {
-  color: #e8f000;
+  color: #dfb200;
 }
 /* The unread dot hangs off the icon, so it stays on the bell once the badge widens the trigger. */
 .message-icon {
@@ -186,7 +186,7 @@ function leave(event) {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #f15a64;
+  background: #d34e47;
 }
 .message-preview {
   position: absolute;
@@ -195,10 +195,10 @@ function leave(event) {
   width: 350px;
   max-width: calc(100vw - 24px);
   background: #fff;
-  color: #333;
-  border: 1px solid #eee;
+  color: #10151f;
+  border: 1px solid #ebeef5;
   border-radius: 4px;
-  box-shadow: 0 4px 14px #0002;
+  box-shadow: 0 8px 16px rgba(28, 35, 48, 0.12);
   text-align: left;
   overflow: hidden;
 }
@@ -208,16 +208,19 @@ function leave(event) {
   align-items: center;
   justify-content: flex-end;
   padding: 0 12px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid #ebeef5;
 }
 .message-preview .preview-toolbar button {
   border: 0;
   background: transparent;
-  color: #888;
+  color: #6d7585;
   padding: 0;
   font-size: 12px;
   height: auto;
   cursor: pointer;
+}
+.message-preview .preview-toolbar button:hover {
+  color: #10151f;
 }
 .preview-toolbar button:disabled {
   cursor: default;
@@ -225,7 +228,7 @@ function leave(event) {
 }
 .preview-tabs {
   display: flex;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid #ebeef5;
 }
 .message-preview .preview-tabs button {
   flex: 1;
@@ -235,36 +238,39 @@ function leave(event) {
   border-bottom: 2px solid transparent;
   border-radius: 0;
   background: #fff;
-  color: #666;
+  color: #6d7585;
   font-size: 13px;
   cursor: pointer;
 }
+.message-preview .preview-tabs button:hover {
+  color: #10151f;
+}
 .message-preview .preview-tabs button.selected {
-  border-bottom-color: #efc600;
-  color: #d8af00;
+  border-bottom-color: #ffd633;
+  color: #10151f;
 }
 .preview-body {
   max-height: 360px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: #c6c6c6 #f6f6f6;
+  scrollbar-color: #c0c4cc #f6f6f6;
 }
 .message-preview .preview-message {
   display: flex;
   gap: 10px;
   min-height: 83px;
   padding: 12px 10px;
-  border-bottom: 1px solid #f2f2f2;
-  color: #333;
+  border-bottom: 1px solid #f0f2f5;
+  color: #10151f;
   text-decoration: none;
   white-space: normal;
 }
 .preview-message.unread {
-  background: #fffbe5;
+  background: #fffbe9;
 }
 .preview-message:hover {
-  background: #f6f7f9;
+  background: #f5f7fa;
 }
 .preview-icon {
   width: 36px;
@@ -287,38 +293,42 @@ function leave(event) {
   line-height: 1.5;
 }
 .preview-copy strong {
-  font-weight: 600;
+  font-weight: 500;
+  color: #10151f;
 }
 .preview-copy p {
   margin: 2px 0;
-  color: #888;
+  color: #6d7585;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .preview-copy time {
   font-size: 12px;
-  color: #aaa;
+  color: #9fa9bd;
 }
 .message-preview .preview-more {
   display: block;
   padding: 15px 0;
   text-align: center;
-  border-top: 1px solid #eee;
-  color: #d8af00;
+  border-top: 1px solid #ebeef5;
+  color: #dfb200;
   font-size: 13px;
   text-decoration: none;
+}
+.message-preview .preview-more:hover {
+  color: #b98c00;
 }
 .preview-empty {
   padding: 35px 0;
   text-align: center;
-  color: #999;
+  color: #9fa9bd;
   font-size: 13px;
 }
 .message-trigger:focus-visible,
 .message-preview a:focus-visible,
 .message-preview button:focus-visible {
-  outline: 2px solid #12b99e;
+  outline: 2px solid #ffd633;
   outline-offset: -2px;
 }
 </style>

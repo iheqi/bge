@@ -332,35 +332,49 @@ function next() {
 </template>
 
 <style scoped>
-.person-hero{position:relative;display:flex;align-items:center;gap:24px;max-width:955px;min-height:180px;margin-bottom:26px;padding:44px 40px;background:linear-gradient(90deg,#fdf4e0,#fdf9ee 70%,#fefdf9);overflow:hidden}
-.person-hero-text b{display:block;color:#d9a600;font-size:21px;font-weight:600}
-.person-hero-text span{display:block;margin-top:14px;color:#8a8f99;font-size:15px}
+/* Aligned to customer-web pages/user/kyc/person/prepare.vue + components/kyc/*. */
+.person-box{min-height:750px;padding:26px 24px 150px;border-radius:10px;background:#fff}
+.person-title{display:inline-block;margin:0 0 24px;padding-bottom:0;border-bottom:4px solid #ffd633;color:#1f1f1f;font-size:20px;font-weight:500;line-height:30px}
+.person-hero{position:relative;display:flex;align-items:center;gap:24px;max-width:955px;min-height:180px;margin-bottom:32px;padding:20px 360px 20px 20px;background:#fff9e8;overflow:hidden}
+.person-hero-text b{display:block;color:#c99400;font-size:20px;font-weight:600}
+.person-hero-text span{display:block;margin-top:4px;color:#6d7585;font-size:14px;font-weight:400;line-height:20px}
 .person-hero-art{position:absolute;right:0;bottom:0;width:330px;height:172px}
-.person-modes{display:flex;gap:16px;max-width:955px;margin-bottom:26px}
-.person-modes button{flex:1;height:78px;border:1px solid transparent;border-radius:4px;background:#f4f6f9;color:#4a5560;font-size:16px;cursor:pointer}
-.person-modes button.active{border-color:#e8c34a;background:#fdf6e6;color:#171d27}
-.person-steps{position:relative;display:flex;align-items:center;max-width:955px;min-height:152px;padding:34px 40px;background:linear-gradient(90deg,#fdf4e0,#fdf9f0 70%,#fefdf9);overflow:hidden}
-.person-steps-text p{margin:0;color:#171d27;font-size:22px;font-weight:500}
-.person-step-label{margin-right:6px;color:#8a8f99;font-size:20px;font-weight:400}
-.person-step-no{color:#d9a600;font-weight:600}
-.person-steps-text small{display:block;margin-top:14px;color:#d9a600;font-size:13px}
+/* AccountType tabs: 80px #f8f9fb tiles, active gets the #ffd633 frame and 16% fill. */
+.person-modes{display:flex;gap:16px;max-width:955px;margin-bottom:32px}
+.person-modes button{flex:1;box-sizing:border-box;height:80px;border:2px solid transparent;border-radius:8px;background:#f8f9fb;color:#6d7585;font-size:16px;font-weight:500;cursor:pointer}
+.person-modes button.active{border-color:#ffd633;background:rgb(255 214 51 / 16%);color:#10151f}
+.person-steps{position:relative;display:flex;align-items:center;max-width:955px;min-height:152px;margin:30px 0;padding:48px 32% 48px 30px;background:linear-gradient(68deg,rgb(255 249 232 / 42%) 0%,rgb(255 237 188 / 42%) 100%);overflow:hidden}
+.person-steps-text p{margin:0;color:#606266;font-size:18px;font-weight:500;line-height:25px}
+.person-step-label{margin-right:10px;color:#606266;font-size:24px;font-weight:500}
+.person-step-no{color:#dfb200;font-size:20px;font-weight:500}
+.person-steps-text small{display:block;margin:10px 0 20px;color:#c99400;font-size:14px;line-height:20px}
 .person-steps-art{position:absolute;right:20px;bottom:0;width:280px;height:140px}
+/* Section title band: 24px #dfb200 label with arrow, 1px rule underneath. */
+.person-chip-row{display:flex;align-items:center;gap:18px;max-width:955px;margin:32px 0 24px;border-bottom:1px solid #c4c4c4}
+.person-chip{position:relative;display:inline-block;min-width:0;height:24px;padding:0 50px;background:#dfb200;color:#fff;font-size:16px;font-weight:400;line-height:24px;clip-path:none}
+.person-chip::after{position:absolute;right:-24px;bottom:0;width:0;height:0;border-top:24px solid transparent;border-bottom:24px solid #dfb200;border-right:24px solid transparent;border-left:24px solid transparent;content:''}
+/* Document list: repo kyc-need-item, 14px/20 #10151f with 24px gaps. */
 .person-list{max-width:955px;margin:0;padding:0;list-style:none;counter-reset:doc}
-.person-list li{position:relative;counter-increment:doc;padding-left:28px;color:#303744;font-size:15px;line-height:2.4}
-.person-list li::before{content:counter(doc) ')';position:absolute;left:0;color:#303744}
-.person-onsite{max-width:955px;padding:40px 44px 24px;background:#f6f6f6}
-.person-onsite-title{position:relative;margin:0 0 30px;padding-left:22px;color:#303744;font-size:16px;font-weight:600}
-.person-onsite-title::before{content:'';position:absolute;left:0;top:50%;width:9px;height:9px;transform:translateY(-50%);background:#f0c518}
-.person-onsite-sub{margin:0 0 22px;color:#303744;font-size:15px}
+.person-list li{position:relative;counter-increment:doc;padding-left:28px;color:#10151f;font-size:14px;line-height:20px}
+.person-list li + li{margin-top:24px}
+.person-list li::before{content:counter(doc) ')';position:absolute;left:0;color:#10151f}
+/* On-site block: repo kyc-need-box (#f8f9fb, 8px radius, 24px padding). */
+.person-onsite{max-width:955px;padding:24px;border-radius:8px;background:#f8f9fb}
+.person-onsite-title{position:relative;margin:0 0 10px;padding-left:20px;color:#10151f;font-size:14px;font-weight:400;line-height:30px}
+.person-onsite-title::before{content:'';position:absolute;left:0;top:10px;width:10px;height:10px;background:#dfb200}
+.person-onsite-sub{margin:24px 0;color:#10151f;font-size:14px;line-height:20px}
 .person-onsite-list{margin:0;padding:0;list-style:none;counter-reset:doc}
-.person-onsite-list > li{position:relative;counter-increment:doc;margin-bottom:30px;padding-left:30px;color:#303744;font-size:15px;line-height:1.9}
+.person-onsite-list > li{position:relative;counter-increment:doc;margin-bottom:24px;padding-left:30px;color:#10151f;font-size:14px;line-height:20px}
 .person-onsite-list > li::before{content:counter(doc) ')';position:absolute;left:0}
-.person-onsite-list b{font-weight:600}
-.person-note{margin-top:14px}
-.person-note p{margin:0 0 8px;color:#8a8f99;font-size:13px;line-height:1.9}
-.person-office{margin-top:44px;padding-top:24px}
-.person-office p{margin:0 0 10px;color:#8a8f99;font-size:14px;line-height:1.8}
-.person-next{width:300px;height:48px;border:0;border-radius:4px;background:#f5ff18;color:#111;font-size:16px;font-weight:600;cursor:pointer}
-.person-next:hover{background:#e8f000}
-@media (max-width:1200px){.person-hero{padding:32px 24px}.person-hero-art{position:static;width:100%;height:200px}.person-actions{flex-direction:column}.person-back,.person-next{width:100%}}
+.person-onsite-list b{font-weight:500}
+.person-note{margin-top:8px}
+.person-note p{margin:0 0 8px;color:#6d7585;font-size:12px;line-height:18px}
+.person-office{margin-top:40px;padding-top:0}
+.person-office p{margin:0 0 8px;color:#6d7585;font-size:14px;line-height:20px}
+.person-actions{display:flex;justify-content:space-between;gap:24px;max-width:955px;margin-top:40px}
+.person-back{display:inline-flex;align-items:center;justify-content:center;width:300px;height:50px;border:1px solid #dcdfe6;border-radius:8px;background:#fff;color:#606266;font-size:16px;font-weight:500;text-decoration:none}
+.person-back:hover{border-color:#dfb200;color:#dfb200}
+.person-next{width:300px;height:50px;border:1px solid #ffff38;border-radius:8px;background:#ffff38;color:#10151f;font-size:16px;font-weight:500;cursor:pointer}
+.person-next:hover{border-color:#ebeb34;background:#ebeb34}
+@media (max-width:1200px){.person-hero{padding:20px}.person-hero-art{position:static;width:100%;height:200px}.person-actions{flex-direction:column}.person-back,.person-next{width:100%}}
 </style>

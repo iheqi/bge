@@ -699,7 +699,7 @@ onMounted(() => {
     <h2 class="api-bar-title api-record-title">{{ $t('apiApplicationTitle') }}</h2>
     <el-table
       :data="applications"
-      :header-cell-style="{ background: '#f4f6f9', color: '#697585', fontWeight: '400' }"
+      :header-cell-style="{ background: '#f8f9fb', color: '#6d7585', fontWeight: '400' }"
       :empty-text="$t('text066')"
     >
       <el-table-column
@@ -817,7 +817,7 @@ onMounted(() => {
     <el-table
       :data="production"
       row-key="id"
-      :header-cell-style="{ background: '#f4f6f9', color: '#697585', fontWeight: '400' }"
+      :header-cell-style="{ background: '#f8f9fb', color: '#6d7585', fontWeight: '400' }"
       :empty-text="$t('text066')"
     >
       <el-table-column
@@ -1119,7 +1119,7 @@ onMounted(() => {
 </template>
 <style scoped>
 .api-key-records {
-  --el-color-primary: #c9a000;
+  --el-color-primary: #ffd633;
 }
 .api-head {
   display: flex;
@@ -1129,12 +1129,22 @@ onMounted(() => {
   margin-bottom: 22px;
 }
 .api-bar-title {
+  display: flex;
+  align-items: center;
   margin: 0;
-  padding-left: 12px;
-  border-left: 8px solid #ffd52a;
-  color: #171d27;
+  color: #10151f;
   font-size: 22px;
   font-weight: 600;
+  line-height: 30px;
+}
+.api-bar-title::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 8px;
+  height: 20px;
+  margin-right: 12px;
+  border-radius: 4px;
+  background: #ffd633;
 }
 .api-head-actions {
   display: flex;
@@ -1142,60 +1152,73 @@ onMounted(() => {
   gap: 20px;
 }
 .api-doc-link {
-  color: #d9a600;
+  color: #dfb200;
   text-decoration: none;
   font-size: 14px;
   cursor: pointer;
 }
 .api-doc-link:hover {
-  color: #b98c00;
+  color: #ffd633;
 }
 .api-apply {
   height: 40px;
   padding: 0 24px;
   border: 0;
-  border-radius: 4px;
-  background: #f5ff18;
-  color: #111;
+  border-radius: 8px;
+  background: #ffff38;
+  color: #10151f;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 .api-apply:hover {
-  background: #e8f000;
+  background: #ebeb34;
 }
 /* The pipeline is the first thing a client reads: what happens after the application. */
 .api-flow {
   margin: 0 0 8px;
   padding: 14px 18px;
   border-radius: 4px;
-  background: #f4f7fa;
+  background: #f5f7fa;
 }
 .api-flow b {
-  color: #303744;
+  color: #10151f;
   font-size: 14px;
 }
 .api-flow p {
   margin: 6px 0 0;
-  color: #697585;
+  color: #6d7585;
   font-size: 13px;
   line-height: 1.8;
 }
 .api-record-title {
-  margin: 44px 0 18px;
+  margin: 0;
+  padding: 30px 0;
 }
 .api-key-records :deep(.el-table) {
   font-size: 14px;
 }
+.api-key-records :deep(.el-table th.el-table__cell) {
+  padding: 8px 0;
+  background: #f8f9fb;
+}
+.api-key-records :deep(.el-table th.el-table__cell .cell) {
+  color: #6d7585;
+  font-size: 12px;
+  font-weight: 400;
+}
 .api-key-records :deep(.el-table__cell) {
   padding: 14px 0;
 }
+.api-key-records :deep(.el-table td.el-table__cell .cell) {
+  color: #6d7585;
+}
 .api-masked-key {
-  color: #303744;
+  color: #10151f;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 .api-muted {
-  color: #b6bcc6;
+  color: #9fa9bd;
 }
 /* 状态 chips; the application states and the production-key states share the shape. */
 .api-state {
@@ -1207,12 +1230,12 @@ onMounted(() => {
 }
 .api-state-valid,
 .api-state-effective {
-  background: #e8f7ec;
-  color: #2f9e5c;
+  background: rgba(0, 145, 102, 0.1);
+  color: #009166;
 }
 .api-state-testing {
-  background: #fff8dc;
-  color: #b98c00;
+  background: rgba(255, 214, 51, 0.16);
+  color: #dfb200;
 }
 .api-state-report {
   background: #fff1e6;
@@ -1223,18 +1246,18 @@ onMounted(() => {
   color: #2f6fd0;
 }
 .api-state-rejected {
-  background: #fdecec;
-  color: #c0392b;
+  background: rgba(211, 78, 71, 0.1);
+  color: #d34e47;
 }
 .api-state-creating,
 .api-state-generating,
 .api-state-expired,
 .api-state-revoked {
-  background: #f0f2f5;
-  color: #8a93a0;
+  background: #f5f7fa;
+  color: #9fa9bd;
 }
 .api-action {
-  color: #d9a600;
+  color: #dfb200;
   font-size: 14px;
   padding: 0;
 }
@@ -1242,13 +1265,13 @@ onMounted(() => {
   margin-left: 12px;
 }
 .api-action:hover {
-  color: #b98c00;
+  color: #ffd633;
 }
 .api-danger {
-  color: #e0443a;
+  color: #d34e47;
 }
 .api-danger:hover {
-  color: #c2352c;
+  color: #d34e47;
 }
 /* Dialogs */
 .api-steps {
@@ -1256,32 +1279,39 @@ onMounted(() => {
   align-items: center;
   gap: 10px;
   margin-bottom: 20px;
-  color: #9aa3af;
+  color: #9fa9bd;
   font-size: 13px;
 }
 .api-steps span.active {
-  color: #b98c00;
+  color: #dfb200;
   font-weight: 600;
 }
 .api-q {
   margin: 18px 0 10px;
-  color: #303744;
+  color: #10151f;
   font-size: 14px;
   font-weight: 600;
 }
 .api-key-records :deep(.el-checkbox),
 .api-key-records :deep(.el-radio) {
   margin-right: 24px;
-  color: #505967;
+  color: #606266;
 }
 .api-key-records :deep(.el-checkbox__input.is-checked .el-checkbox__inner),
 .api-key-records :deep(.el-radio__input.is-checked .el-radio__inner) {
-  border-color: #f0d000;
-  background: #f0d000;
+  border-color: #ffd633;
+  background: #ffd633;
+}
+.api-key-records :deep(.el-checkbox__input.is-checked .el-checkbox__inner::after) {
+  border-color: #10151f;
+}
+.api-key-records :deep(.el-radio__input.is-checked .el-radio__inner::after) {
+  background: #10151f;
 }
 .api-key-records :deep(.el-form-item__label) {
-  color: #303744;
-  font-size: 14px;
+  color: #10151f;
+  font-size: 16px;
+  font-weight: 500;
   padding-bottom: 6px;
 }
 .api-submit {
@@ -1289,19 +1319,19 @@ onMounted(() => {
   height: 46px;
   margin-top: 8px;
   border: 0;
-  border-radius: 4px;
-  background: #f5ff18;
-  color: #111;
+  border-radius: 8px;
+  background: #ffff38;
+  color: #10151f;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 .api-submit:hover {
-  background: #e8f000;
+  background: #ebeb34;
 }
 .api-scope-hint {
   margin: 0 0 10px;
-  color: #b98c00;
+  color: #dfb200;
   font-size: 13px;
 }
 .api-cancel-form {
@@ -1311,7 +1341,7 @@ onMounted(() => {
   padding: 0;
   border: 0;
   background: none;
-  color: #9aa3af;
+  color: #9fa9bd;
   font-size: 13px;
   cursor: pointer;
 }
@@ -1330,7 +1360,7 @@ onMounted(() => {
   gap: 12px;
   margin-bottom: 10px;
   font-size: 13px;
-  color: #697585;
+  color: #6d7585;
 }
 .api-secret-row > span {
   flex: 0 0 110px;
@@ -1339,7 +1369,7 @@ onMounted(() => {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-  color: #171d27;
+  color: #10151f;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-weight: 500;
 }
@@ -1347,7 +1377,7 @@ onMounted(() => {
   padding: 0;
   border: 0;
   background: none;
-  color: #d9a600;
+  color: #dfb200;
   font-size: 13px;
   cursor: pointer;
 }
@@ -1365,39 +1395,39 @@ onMounted(() => {
   width: 150px;
   height: 40px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 8px;
   font-size: 15px;
   cursor: pointer;
 }
 .api-dialog-cancel {
-  background: #eef0f5;
-  color: #171d27;
+  background: #edeff5;
+  color: #10151f;
 }
 .api-dialog-confirm {
-  background: #f5ff18;
-  color: #111;
-  font-weight: 600;
+  background: #ffff38;
+  color: #10151f;
+  font-weight: 500;
 }
 .api-report-meta {
   display: grid;
   grid-template-columns: 140px 1fr;
   gap: 10px 12px;
   margin: 0 0 16px;
-  color: #697585;
+  color: #6d7585;
   font-size: 13px;
 }
 .api-report-meta dt {
-  color: #9aa3af;
+  color: #9fa9bd;
 }
 .api-report-meta dd {
   margin: 0;
-  color: #303744;
+  color: #10151f;
 }
 .api-download {
   padding: 0;
   border: 0;
   background: none;
-  color: #d9a600;
+  color: #dfb200;
   font-size: 13px;
   cursor: pointer;
 }
@@ -1406,7 +1436,7 @@ onMounted(() => {
   width: 100%;
   height: 150px;
   margin-top: 8px;
-  border: 1px dashed #c8cfd9;
+  border: 1px dashed #c0c4cc;
   border-radius: 4px;
   background: #fafbfc;
   cursor: crosshair;
@@ -1417,7 +1447,7 @@ onMounted(() => {
   padding: 0;
   border: 0;
   background: none;
-  color: #9aa3af;
+  color: #9fa9bd;
   font-size: 13px;
   cursor: pointer;
 }
@@ -1433,8 +1463,8 @@ onMounted(() => {
 .key-detail-title {
   margin: 0 0 16px;
   padding-left: 10px;
-  border-left: 4px solid #ffd52a;
-  color: #303744;
+  border-left: 4px solid #ffd633;
+  color: #10151f;
   font-size: 15px;
   font-weight: 600;
 }
@@ -1443,23 +1473,23 @@ onMounted(() => {
 }
 .key-detail-basic :deep(.el-descriptions__label) {
   width: 112px;
-  background: #f4f6f9;
-  color: #697585;
+  background: #f8f9fb;
+  color: #6d7585;
   font-weight: 400;
 }
 .key-detail-basic :deep(.el-descriptions__content) {
-  color: #303744;
+  color: #10151f;
   font-size: 14px;
   overflow-wrap: anywhere;
 }
 .key-detail-note {
   margin-left: 12px;
-  color: #929ba9;
+  color: #9fa9bd;
   font-size: 12px;
 }
 .key-detail-caption {
   margin: -8px 0 14px;
-  color: #929ba9;
+  color: #9fa9bd;
   font-size: 13px;
   line-height: 1.7;
 }
@@ -1473,8 +1503,12 @@ onMounted(() => {
 }
 .api-tree :deep(.el-checkbox__input.is-checked .el-checkbox__inner),
 .api-tree :deep(.el-checkbox__input.is-checked.is-disabled .el-checkbox__inner) {
-  border-color: #f0d000;
-  background: #f0d000;
+  border-color: #ffd633;
+  background: #ffd633;
+}
+.api-tree :deep(.el-checkbox__input.is-checked .el-checkbox__inner::after),
+.api-tree :deep(.el-checkbox__input.is-checked.is-disabled .el-checkbox__inner::after) {
+  border-color: #10151f;
 }
 .api-tree-node {
   display: flex;
@@ -1484,10 +1518,10 @@ onMounted(() => {
   min-width: 0;
 }
 .api-tree-label {
-  color: #303744;
+  color: #10151f;
 }
 .api-tree-path {
-  color: #929ba9;
+  color: #9fa9bd;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
 }
@@ -1499,7 +1533,7 @@ onMounted(() => {
   white-space: nowrap;
 }
 .api-tree-tag-public {
-  background: #f0f2f5;
-  color: #8a93a0;
+  background: #f5f7fa;
+  color: #9fa9bd;
 }
 </style>

@@ -90,7 +90,7 @@ function escape(event) {
   right: 0;
   width: 180px;
   padding: 8px 0;
-  background: #2d3443;
+  background: #2c323f;
   border-radius: 16px;
   box-shadow: 0 6px 16px #0002;
   overflow: hidden;
@@ -110,17 +110,17 @@ function escape(event) {
 }
 .currency-switcher .currency-option:hover,
 .currency-switcher .currency-option.selected {
-  background: #3a4355;
-  color: #f4ff19;
+  background: #383f4f;
+  color: #ffff38;
 }
 .currency-switcher button:focus-visible {
-  outline: 2px solid #f4ff19;
+  outline: 2px solid #ffff38;
   outline-offset: -2px;
 }
 .currency-rate {
   display: block;
   padding: 8px 16px;
-  color: #b8c0cf;
+  color: #9fa9bd;
   font-size: 11px;
   line-height: 1.6;
 }

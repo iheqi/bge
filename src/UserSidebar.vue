@@ -46,34 +46,42 @@ const isActive = (href) => {
   </aside>
 </template>
 <style scoped>
+/* Repo common/AssetsMenu.vue: 200px white rail, 32px top offset, 1px divider, #f7f7f7 active row. */
 .user-sidebar {
   width: 200px;
   flex: 0 0 200px;
-  min-height: calc(100vh - 72px);
-  padding-top: 25px;
+  min-height: calc(100vh - 64px - 320px);
+  padding-top: 32px;
   background: #fff;
+  border-right: 1px solid #ebeef5;
 }
 .user-sidebar a {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0;
   height: 56px;
-  padding: 0 28px;
-  color: #303744;
+  padding: 0 0 0 39px;
+  color: #131415;
   text-decoration: none;
   white-space: nowrap;
   font-size: 14px;
+  border-right: 1px solid transparent;
+  overflow: hidden;
 }
 .user-sidebar a.sel {
-  background: #f5f5f5;
-  border-right: 2px solid #f5ff18;
+  background: #f7f7f7;
+  border-right-color: #ffff38;
+}
+.user-sidebar a.sel :deep(.el-icon) {
+  color: #dfb200;
 }
 .user-sidebar a.disabled {
-  color: #c2c8d0;
+  color: #c0c4cc;
   cursor: not-allowed;
 }
 .user-sidebar :deep(.el-icon) {
-  font-size: 18px;
+  margin-right: 6px;
+  font-size: 21px;
 }
 .sidebar-tag {
   margin-left: 8px;

@@ -214,3 +214,283 @@ const cards = [
     </footer>
   </div>
 </template>
+
+<style scoped>
+/* Aligned with customer-web pages/about.vue and pages/security.vue (styles live in company.css). */
+.company-page {
+  min-width: 1280px;
+  background: #f6f6f6;
+  color: #10151f;
+}
+/* about.vue: hero min-height 484 + title padding-top 180, top:-64 (repo header is 64px);
+   the demo header is 64px inside the hero, so the visible hero is 466px (530 with header).
+   The .company-page prefix outranks locales/layout.css's html[lang='en'] overrides. */
+.company-page .company-hero {
+  height: auto;
+  min-height: 530px;
+  padding-bottom: 40px;
+  background: url('/images/about-bg.jpg') center top / cover no-repeat;
+  color: #fff;
+}
+/* security.vue: fixed 484px hero with 170px bottom padding, visible 420px below the header. */
+.company-page .company-hero.security {
+  height: 484px;
+  min-height: 484px;
+  padding-bottom: 170px;
+  background: url('/images/about-bg.jpg') center top / cover no-repeat;
+}
+.company-page .company-intro {
+  max-width: 846px;
+  margin: 0 auto;
+  padding: 116px 0 0;
+  text-align: center;
+}
+.company-page .company-intro h1 {
+  margin: 0;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 72px;
+}
+.company-page .company-intro p {
+  margin: 10px 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 32px;
+}
+.company-page .company-intro h1 + p {
+  margin-top: 16px;
+}
+.company-page .company-hero.security .company-intro {
+  max-width: 848px;
+}
+.company-page .company-hero.security .company-intro p {
+  margin: 16px 0 40px;
+}
+.company-body {
+  display: flow-root;
+  background: #f6f6f6;
+}
+/* about-culture: 1024px row, two 480px columns, 100px icons, 32px/48 500 titles, 16px/24 secondary desc. */
+.mission-grid {
+  width: 1024px;
+  max-width: none;
+  margin: 56px auto 0;
+  padding: 0;
+  grid-template-columns: 480px 480px;
+  gap: 64px;
+}
+.mission-icon {
+  width: 100px;
+  height: 100px;
+  margin: 0 auto;
+  color: #ffd500;
+  font-size: 66px;
+  line-height: 100px;
+}
+.mission-grid h2 {
+  margin: 40px 0 0;
+  color: #10151f;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 48px;
+}
+.mission-grid p {
+  margin: 24px 0 0;
+  color: #6d7585;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: left;
+}
+/* about-team-director: 1024px block, 226px person column + 40px gap, 20px/30 names. */
+.directors {
+  width: 1024px;
+  max-width: none;
+  margin: 120px auto 0;
+  padding: 0 0 160px;
+}
+.directors > h2 {
+  margin: 0;
+  color: #10151f;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 48px;
+}
+.directors article {
+  display: flex;
+  grid-template-columns: none;
+  gap: 0;
+  margin: 40px 0;
+}
+.directors article > div {
+  flex: 0 0 226px;
+  width: 226px;
+  margin-right: 40px;
+}
+.directors h3 {
+  margin: 0;
+  color: #10151f;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 30px;
+}
+.directors span {
+  display: block;
+  margin-top: 8px;
+  color: #6d7585;
+  font-size: 16px;
+  line-height: 24px;
+}
+.directors p {
+  flex: 1;
+  margin: 0;
+  color: #6d7585;
+  font-size: 14px;
+  line-height: 24px;
+  text-align: left;
+}
+/* security-culture: 1024px rows, 94px top gap, 160px between rows, images 984x760 -> 492x380. */
+.security-body {
+  padding-top: 94px;
+}
+.security-row {
+  width: 1024px;
+  max-width: none;
+  min-height: 0;
+  margin: 0 auto 160px;
+  display: flex;
+  gap: 0;
+  align-items: center;
+}
+.security-row > div {
+  flex: 1;
+  min-width: 0;
+}
+.security-row > div:first-child {
+  margin-right: 40px;
+}
+.security-row.reverse {
+  padding-top: 0;
+}
+.security-row h2,
+.system-security h2 {
+  margin: 0;
+  color: #10151f;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 48px;
+}
+.security-row p {
+  margin: 16px 0 0;
+  color: #6d7585;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+}
+.security-illustration {
+  width: 100%;
+  height: 380px;
+  border-radius: 0;
+  box-shadow: none;
+  color: #ffd500;
+  font-size: 170px;
+}
+.security-illustration.server {
+  font-size: 180px;
+}
+/* security-container: 1024px, 24px gap, a spans two rows, b/c stacked right, d 204px full width. */
+.system-security {
+  width: 1024px;
+  max-width: none;
+  margin: 56px auto 0;
+  padding-bottom: 160px;
+}
+.system-security > p {
+  margin: 16px 0 40px;
+  color: #6d7585;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+}
+.security-grid {
+  grid-template-columns: repeat(2, calc(50% - 12px));
+  grid-gap: 24px;
+  grid-template-rows: 1fr 1fr 204px;
+  margin-top: 0;
+}
+.security-card {
+  padding: 40px 40px 0;
+  border-radius: 24px;
+  background: #f8f9fb;
+  min-height: 0;
+}
+.security-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 64px;
+  color: #10151f;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 48px;
+}
+.security-card h3 span {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  margin-right: 0;
+  border-radius: 50%;
+  background: #ffff38;
+  color: #10151f;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 36px;
+}
+.security-card p {
+  margin: 0;
+  color: #6d7585;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+}
+.card-0 {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  min-height: 753px;
+}
+.card-0 p {
+  min-height: 256px;
+}
+.card-1 {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 0;
+}
+.card-2 {
+  grid-column: 2;
+  grid-row: 2;
+  min-height: 0;
+}
+.card-3 {
+  grid-column: 1 / 3;
+  grid-row: 3;
+  min-height: 204px;
+}
+.card-3 h3 {
+  margin-bottom: 40px;
+}
+.identity-art {
+  left: 40px;
+  right: 40px;
+  bottom: 0;
+  height: 345px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffd400;
+  font-size: 110px;
+}
+.identity-art span {
+  font-size: 50px;
+  color: #fff;
+}
+</style>

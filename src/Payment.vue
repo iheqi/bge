@@ -166,3 +166,156 @@ const usageCodes = (usage) =>
     <KycNotice v-model="showKycNotice" />
   </div>
 </template>
+<style scoped>
+.payment-box {
+  padding: 24px 24px 40px;
+}
+.payment-tabs {
+  height: auto;
+  padding-top: 20px;
+  align-items: center;
+  border-bottom: 1px solid #e4e7ed;
+}
+.payment-tabs a {
+  padding-bottom: 16px;
+  color: #909399;
+  font-size: 22px;
+  font-weight: 400;
+}
+.payment-tabs a.active {
+  color: #10151f;
+  font-weight: 500;
+  border-bottom: 2px solid #ffd633;
+}
+.payment-title {
+  min-height: 0;
+  margin-top: 4px;
+  padding: 17px 0;
+}
+.payment-title h2 {
+  color: #10151f;
+  font-size: 18px;
+  font-weight: 500;
+}
+.add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  min-width: 107px;
+  padding: 0 16px;
+  border: 1px solid #ffff38;
+  border-radius: 4px;
+  background: #fff;
+  color: #dfb200;
+  font-size: 14px;
+  font-weight: 500;
+}
+.add-btn:hover {
+  border-color: #ffd633;
+  color: #ffd633;
+}
+.payment-head {
+  background: #f8f9fb;
+  color: #6d7585;
+  font-size: 12px;
+}
+.payment-empty small {
+  color: #6d7585;
+  font-size: 12px;
+}
+.notice-bar {
+  margin: 24px 0 32px;
+  padding: 16px 20px;
+  border: 1px solid #f2d27a;
+  background: #fffbe9;
+  color: #6d7585;
+  font-size: 14px;
+  line-height: 22px;
+}
+.wallet-filters {
+  margin: 24px 0;
+  gap: 16px;
+}
+.wallet-filters button,
+.wallet-filters input {
+  height: 40px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  color: #606266;
+  font-size: 14px;
+}
+.wallet-filters input {
+  width: 374px;
+}
+.wallet-filters input::placeholder {
+  color: #c0c4cc;
+}
+.wallet-filter-select {
+  width: 120px;
+}
+.wallet-filter-select :deep(.el-select__wrapper) {
+  min-height: 40px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px #dcdfe6 inset;
+}
+.wallet-filters .search-btn {
+  border: 0;
+  border-radius: 8px;
+  background: #ffff38;
+  color: #10151f;
+  font-weight: 500;
+}
+.wallet-filters .search-btn:hover {
+  background: #ebeb34;
+}
+.bank-saved-row {
+  min-height: 48px;
+  color: #6d7585;
+  font-size: 14px;
+}
+.bank-pending {
+  color: #9fa9bd;
+}
+.bank-pending .el-icon {
+  color: #c0c4cc;
+}
+.bank-edit {
+  color: #dfb200;
+}
+.bank-delete {
+  color: #606266;
+}
+.bank-pagination {
+  margin-top: 25px;
+}
+.bank-pagination :deep(.el-pager li.is-active) {
+  background: #dfb200;
+  color: #fff;
+}
+.wallet-saved-row {
+  min-height: 48px;
+  color: #6d7585;
+  font-size: 14px;
+}
+.wallet-saved-row > span:first-child {
+  color: #10151f;
+}
+.wallet-unverified {
+  color: #d34e47;
+}
+.wallet-action {
+  color: #dfb200;
+  font-size: 14px;
+}
+.wallet-action:hover {
+  color: #ffd633;
+}
+.wallet-delete {
+  color: #606266;
+  font-size: 14px;
+}
+.wallet-delete:hover {
+  color: #dfb200;
+}
+</style>

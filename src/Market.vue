@@ -339,7 +339,7 @@ function trade() {
   margin: 0 auto;
 }
 .market-tickers {
-  background: #f5f5f5;
+  background: #f6f6f6;
   padding: 14px 0 24px;
 }
 .ticker-cards {
@@ -448,7 +448,7 @@ function trade() {
 }
 .market-modes button.selected {
   color: #151923;
-  background: #f5ff18;
+  background: #ffff38;
 }
 .market-search {
   width: 300px;
@@ -511,7 +511,7 @@ function trade() {
 /* The caret wrapper is 14px tall, so the two carets stack back to back:
    the ascending one on top, the descending one below it. */
 .market-table {
-  --el-color-primary: #d9a600;
+  --el-color-primary: #dfb200;
 }
 .market-table :deep(.sort-caret) {
   border-width: 3px;
@@ -552,7 +552,7 @@ function trade() {
   border: 0;
   padding: 8px 12px;
   border-radius: 5px;
-  background: #f5ff18;
+  background: #ffff38;
   color: #151923;
   font-size: 14px;
   cursor: pointer;

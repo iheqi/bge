@@ -104,7 +104,7 @@ function confirm() {
 <style scoped>
 .verify-title {
   margin: 0;
-  color: #171d27;
+  color: #10151f;
   font-size: 20px;
   font-weight: 500;
   text-align: center;
@@ -114,7 +114,7 @@ function confirm() {
 }
 .verify-field p {
   margin: 0 0 10px;
-  color: #3f4a56;
+  color: #6d7585;
   font-size: 14px;
 }
 .verify-line {
@@ -122,7 +122,7 @@ function confirm() {
   align-items: center;
   gap: 16px;
   padding-bottom: 10px;
-  border-bottom: 1px solid #dfe4ec;
+  border-bottom: 1px solid #ebeef5;
 }
 .verify-line input {
   flex: 1;
@@ -130,23 +130,23 @@ function confirm() {
   border: 0;
   outline: none;
   background: transparent;
-  color: #303744;
+  color: #10151f;
   font-size: 14px;
 }
 .verify-line input::placeholder {
-  color: #b6bcc6;
+  color: #9fa9bd;
 }
 .verify-line button {
   padding: 0;
   border: 0;
   background: none;
-  color: #d9a600;
+  color: #dfb200;
   font-size: 14px;
   cursor: pointer;
   white-space: nowrap;
 }
 .verify-line button:hover {
-  color: #b98c00;
+  color: #c9a000;
 }
 .verify-actions {
   display: flex;
@@ -164,19 +164,19 @@ function confirm() {
   cursor: pointer;
 }
 .verify-cancel {
-  background: #eef0f5;
-  color: #171d27;
+  background: #f5f7fa;
+  color: #10151f;
 }
 .verify-cancel:hover {
-  background: #e4e8ee;
+  background: #f5f7fa;
 }
 .verify-confirm {
-  background: #f5ff18;
+  background: #ffff38;
   color: #111;
   font-weight: 600;
 }
 .verify-confirm:hover {
-  background: #e8f000;
+  background: #ffff5c;
 }
 .verify-hint {
   margin: 16px 0 0;

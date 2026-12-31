@@ -180,7 +180,7 @@ function goBind() {
 <style scoped>
 .passkey-guard-hint {
   margin: 0 0 16px;
-  color: #697585;
+  color: #6d7585;
   font-size: 13px;
   line-height: 1.7;
 }
@@ -195,7 +195,7 @@ function goBind() {
 }
 .passkey-guard-title {
   margin: 0;
-  color: #171d27;
+  color: #10151f;
   font-size: 18px;
   font-weight: 600;
   text-align: center;
@@ -213,7 +213,7 @@ function goBind() {
   margin: 26px auto 0;
   border: 0;
   border-radius: 4px;
-  background: #f5ff18;
+  background: #ffff38;
   color: #111;
   font-size: 15px;
   font-weight: 600;
@@ -233,7 +233,7 @@ function goBind() {
 }
 .passkey-guard-wait {
   margin: 14px 0 0;
-  color: #d9a600;
+  color: #dfb200;
   font-size: 13px;
 }
 .passkey-guard-wait.center {
@@ -243,7 +243,7 @@ function goBind() {
   padding: 0;
   border: 0;
   background: none;
-  color: #d9a600;
+  color: #dfb200;
   font-size: 13px;
   cursor: pointer;
 }
@@ -269,11 +269,11 @@ function goBind() {
   cursor: pointer;
 }
 .passkey-guard-cancel {
-  background: #eef0f5;
-  color: #171d27;
+  background: #f5f7fa;
+  color: #10151f;
 }
 .passkey-guard-confirm {
-  background: #f5ff18;
+  background: #ffff38;
   color: #111;
   font-weight: 600;
 }

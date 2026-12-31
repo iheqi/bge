@@ -208,15 +208,18 @@ const menus = [
 </template>
 <style>
 .site-header {
-  height: 72px;
-  min-width: 1100px;
+  position: relative;
+  z-index: 9999;
+  height: 64px;
+  min-width: 1200px;
   padding: 0 40px;
   display: flex;
   align-items: center;
-  gap: 42px;
-  background: #090e13;
-  color: #c8cbd0;
+  gap: 40px;
+  background: #000;
+  color: rgba(255, 255, 255, 0.7);
   font-size: 14px;
+  font-weight: 500;
 }
 .site-header-brand {
   flex: 0 0 auto;
@@ -225,8 +228,8 @@ const menus = [
 }
 .site-header-brand img {
   display: block;
-  width: 116px;
-  height: 28px;
+  width: 120px;
+  height: auto;
 }
 .site-header-nav,
 .site-header-right {
@@ -237,17 +240,25 @@ const menus = [
 }
 .site-header-nav {
   align-self: stretch;
-  gap: 38px;
+  gap: 40px;
 }
 .site-header-right {
-  gap: 29px;
+  gap: 24px;
   margin-left: auto;
   align-self: stretch;
+}
+.site-header-right > a {
+  min-width: 80px;
+  height: 40px;
+  line-height: 40px;
+  text-align: center;
 }
 .site-header a {
   color: inherit;
   text-decoration: none;
+  transition: color 0.2s linear;
 }
+.site-header a:hover,
 .site-header-nav a.active,
 .site-header-right a.active {
   color: #fff;
@@ -262,21 +273,23 @@ const menus = [
   border-radius: 4px;
   font-size: 11px;
   font-style: normal;
+  font-weight: 400;
   line-height: 16px;
   vertical-align: 1px;
 }
 .nav-tag-new {
-  background: #f5ff18;
-  color: #111;
+  background: #ffff38;
+  color: #10151f;
 }
 .nav-tag-edit {
-  background: #f15a64;
+  background: #d34e47;
   color: #fff;
 }
 .site-header-company-reference {
   display: flex;
   align-items: center;
   align-self: stretch;
+  margin-left: 4px;
 }
 .site-header-company-trigger {
   display: flex;
@@ -285,6 +298,10 @@ const menus = [
 }
 .site-header-company-trigger .el-icon {
   font-size: 12px;
+  transition: transform 0.2s linear;
+}
+.site-header-company-reference:hover .el-icon {
+  transform: rotate(180deg);
 }
 .site-header-company-menu {
   display: flex;
@@ -294,62 +311,80 @@ const menus = [
   display: flex;
   align-items: center;
   height: 36px;
-  padding: 0 8px;
-  border-radius: 6px;
+  padding: 0 16px;
+  border-radius: 0;
   color: #fff;
   font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s linear;
 }
 .site-header .site-header-company-menu a:hover,
 .site-header .site-header-company-menu a.active {
-  background: #343b49;
-  color: #fff;
+  background: #383f4f;
+  color: #ffff38;
 }
 .site-header .site-header-menu-popper a {
   display: flex;
   align-items: center;
   height: 36px;
-  padding: 0 8px;
-  border-radius: 6px;
+  padding: 0 16px;
+  border-radius: 0;
   color: #fff;
   font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s linear;
 }
 .site-header .site-header-menu-popper a:hover,
 .site-header .site-header-menu-popper a.active {
-  background: #343b49;
-  color: #fff;
+  background: #383f4f;
+  color: #ffff38;
 }
 .site-header-menu-reference {
   display: flex;
   align-items: center;
   align-self: stretch;
 }
+.site-header-menu-reference a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 80px;
+  height: 40px;
+}
 .site-header-dropdown {
   display: flex;
   flex-direction: column;
 }
 .site-header-divider {
-  height: 16px;
-  border-left: 1px solid #41464d;
+  height: 14px;
+  margin-left: -8px;
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
 }
 .site-header-register,
 .site-header-contact {
-  height: 36px;
+  height: 40px;
+  min-width: 80px;
   padding: 0 20px;
   border: 0;
-  border-radius: 9px;
-  background: #f5ff18;
-  color: #111;
+  border-radius: 8px;
+  background: #ffff38;
+  color: #10151f;
   font: inherit;
+  font-weight: 500;
   cursor: pointer;
+}
+.site-header-register {
+  padding: 0;
 }
 .site-header-company-popper.el-popover,
 .site-header-orders-popper.el-popover,
 .site-header-assets-popper.el-popover {
   min-width: 0;
-  padding: 8px;
+  padding: 8px 0;
   border: 0;
-  background: #272c37;
+  background: #2c323f;
   border-radius: 16px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
 }
 </style>

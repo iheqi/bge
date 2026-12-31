@@ -1,8 +1,8 @@
 .user-page {
-  min-width: 1100px;
+  min-width: 1200px;
   background: #f6f6f6;
   min-height: 100vh;
-  color: #151923;
+  color: #10151f;
 }
 .user-nav nav,
 .avatar {
@@ -23,128 +23,180 @@
 }
 .user-layout {
   display: flex;
+  min-height: 500px;
 }
 /* 费率中心 keeps one centred content column, so the page background shows on both sides. */
 .parameter-page .user-layout {
   background: #f5f5f5;
-  min-height: calc(100vh - 72px);
+  min-height: calc(100vh - 64px);
 }
 .user-layout aside {
   width: 200px;
+  flex: 0 0 200px;
   background: #fff;
-  min-height: calc(100vh - 72px);
-  padding-top: 25px;
+  border-right: 1px solid #ebeef5;
+  min-height: calc(100vh - 64px - 320px);
+  padding-top: 32px;
 }
 .user-layout aside a {
   height: 56px;
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 0 40px;
-  color: #252a32;
+  gap: 6px;
+  padding: 0 0 0 39px;
+  color: #131415;
   text-decoration: none;
   font-size: 14px;
-  border-right: 2px solid transparent;
+  border-right: 1px solid transparent;
+  overflow: hidden;
 }
 .user-layout aside a.sel {
-  background: #f5f5f5;
-  border-right-color: #f4ff19;
+  background: #f7f7f7;
+  border-right-color: #ffff38;
 }
 .user-layout aside .el-icon {
-  font-size: 19px;
+  font-size: 21px;
 }
+/* Repo .cx-assets-layout-right: right of the 200px rail, 24px gutter, white card, 900–1920px. */
 .user-main {
   flex: 1;
-  padding: 24px;
-  max-width: 1700px;
+  margin: 24px;
+  padding: 0 0 16px;
+  background: #f6f6f6;
+  min-width: 900px;
+  max-width: 1920px;
+  min-height: calc(100vh - 64px - 320px - 48px);
 }
 .profile,
 .overview,
 .asset-box,
 .panels section {
   background: #fff;
-  border-radius: 5px;
+  border-radius: 4px;
 }
+/* Repo dashboard-kyc.vue: 40px avatar with 30px/16px margin, 20px/500 title, 12px meta line. */
 .profile {
   height: 100px;
-  padding: 25px;
+  padding: 0 8px;
   display: flex;
-  gap: 18px;
+  gap: 0;
   align-items: center;
 }
 .big {
   width: 44px;
   height: 44px;
 }
+.profile .big {
+  width: 40px;
+  height: 40px;
+  margin: 30px 16px;
+}
+.profile > div:last-child {
+  padding: 24px 0;
+}
 .profile h3 {
+  color: #10151f;
   font-size: 20px;
-  margin: 0 0 8px;
+  font-weight: 500;
+  line-height: 30px;
+  margin: 0;
 }
 .profile p {
   font-size: 12px;
-  color: #9aa8bb;
-  margin: 0;
+  line-height: 18px;
+  color: #10151f;
+  margin: 4px 0 0;
 }
+.profile p span {
+  color: #9fa9bd;
+}
+/* Repo dashboard/assets.scss + AssetsTabs.vue. */
 .overview {
   margin-top: 16px;
-  padding: 25px;
-  height: 353px;
+  padding: 24px;
+  height: auto;
+}
+.overview h2 {
+  color: #10151f;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 30px;
+  margin: 0;
 }
 .overview h2,
 .panels h2 {
   font-size: 20px;
-  margin: 0 0 22px;
+}
+.panels h2 {
+  margin: 0 0 16px;
 }
 .tabs {
-  height: 54px;
-  border-bottom: 1px solid #dde2e9;
+  height: 61px;
+  border-bottom: 1px solid #e4e7ed;
   display: flex;
   gap: 72px;
-  align-items: center;
-  color: #9298a3;
+  align-items: flex-end;
+  color: #909399;
   font-size: 16px;
 }
-.tabs b {
-  height: 54px;
-  padding-top: 4px;
-  border-bottom: 2px solid transparent;
-  cursor: pointer;
-}
-.tabs b.active {
-  border-bottom-color: #ffd500;
-  color: #1a202c;
-}
+.tabs b,
 .tabs span {
-  height: 54px;
-  padding-top: 4px;
+  height: 61px;
+  padding: 0 0 16px;
+  display: inline-flex;
+  align-items: flex-end;
+  line-height: 24px;
+  font-weight: 500;
   border-bottom: 2px solid transparent;
   cursor: pointer;
 }
+.tabs b.active,
 .tabs span.active {
-  border-bottom-color: #ffd500;
-  color: #1a202c;
+  border-bottom-color: #ffd633;
+  color: #10151f;
 }
 .label {
   font-size: 12px;
-  color: #9caabe;
-  margin: 40px 0 10px;
+  color: #9fa9bd;
+  margin: 40px 0 0;
 }
 .overview strong {
-  font-size: 40px;
   display: block;
+  color: #10151f;
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 56px;
+}
+.overview strong small {
+  color: #9fa9bd;
+  font-size: 16px;
+  font-weight: 400;
 }
 .overview button {
-  margin-top: 45px;
+  margin-top: 40px;
   width: 108px;
   height: 40px;
-  border: 0;
-  border-radius: 9px;
-  background: #f5ff16;
-  font-weight: bold;
+  border: 1px solid #ffff38;
+  border-radius: 8px;
+  background: #ffff38;
+  color: #10151f;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.overview button:hover {
+  border-color: #ebeb34;
+  background: #ebeb34;
 }
 .overview button.muted {
-  background: #edf0f6;
-  margin-left: 10px;
+  background: #edeff5;
+  border-color: #edeff5;
+  color: #10151f;
+  margin-left: 8px;
+}
+.overview button.muted:hover {
+  background: #f1f3f8;
+  border-color: #f1f3f8;
 }
 .panels {
   display: grid;
@@ -154,124 +206,197 @@
 }
 .panels section {
   height: 365px;
-  padding: 25px;
+  padding: 24px;
 }
 .panels h2 a {
   float: right;
-  color: #9aa8bb;
-  font-size: 13px;
+  color: #9fa9bd;
+  font-size: 14px;
   font-weight: normal;
+  margin-top: 5px;
   text-decoration: none;
 }
 .panels h2 a:hover {
-  color: #b98c00;
+  color: #6d7585;
 }
-/* The panels carry the 订单 module's own rows, so they use its table at the size a 365px panel can
-   hold — the module's is built for a full-width page. */
+/* Repo entrust-current.vue table: white 12px #9fa9bd header with an #ebeef5 rule, 14px/400 rows. */
 .panel-table {
-  font-size: 12px;
+  width: 100%;
+  color: #606266;
+  font-size: 14px;
 }
-.panel-table th.el-table__cell,
+.panel-table th.el-table__cell {
+  padding: 4px 0;
+  background: #fff !important;
+  border-bottom: 1px solid #ebeef5 !important;
+}
+.panel-table th.el-table__cell .cell {
+  height: 18px;
+  line-height: 18px;
+  color: #9fa9bd !important;
+  font-size: 12px;
+  font-weight: 400 !important;
+}
 .panel-table td.el-table__cell {
-  padding: 6px 0;
+  padding: 10px 0;
+  border-bottom: none;
+  color: #606266;
+  font-size: 14px;
+  font-weight: 400;
+}
+.panel-table td.el-table__cell .cell {
+  color: #606266;
 }
 .panel-table .cell {
   padding: 0 6px;
   line-height: 18px;
+}
+.panel-table .el-table__inner-wrapper::before {
+  background-color: transparent;
 }
 .empty {
   text-align: center;
   color: #a0a7b1;
   margin-top: 150px;
 }
+/* Repo entrust-report.vue empty copy: 14px #909399 centred in the panel. */
+.panels .empty {
+  margin-top: 10px;
+  color: #909399;
+  font-size: 14px;
+  line-height: 240px;
+}
 .dashboard-cards {
   display: grid;
-  grid-template-columns: 1.25fr 1.25fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
   margin-top: 16px;
 }
 .dashboard-card {
   min-height: 202px;
-  padding: 25px;
+  padding: 24px;
   background: #fff;
-  border-radius: 5px;
+  border-radius: 4px;
 }
 .dashboard-card header,
 .quick-links a,
-.activity-row {
+.activity-card .activity-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
-.dashboard-card h2 { margin: 0 0 26px; font-size: 20px; }
-.dashboard-card header a { color: #9aa8bb; font-size: 13px; text-decoration: none; }
-.activity-row { margin: 20px 0; font-size: 14px; }
-.activity-row small, .security-grid small { display: block; color: #9aa8bb; font-size: 12px; margin-top: 5px; font-weight: normal; }
-.activity-row b { text-align: right; }
-.security-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 40px; }
-.security-grid a, .quick-links a { color: #1a202c; text-decoration: none; }
-.security-grid .warning { color: #ff5c5c; }
-.quick-links { padding: 0 25px; }
-.quick-links a { min-height: 100px; border-bottom: 1px solid #eef0f4; }
-.quick-links a:last-child { border-bottom: 0; }
-.quick-links span { font-size: 22px; }
+.dashboard-card h2 { margin: 0 0 16px; font-size: 20px; }
+.dashboard-card header a { color: #9fa9bd; font-size: 14px; text-decoration: none; }
+.dashboard-card header a:hover { color: #6d7585; }
+/* Repo user-account-activity.vue: 58px rows, 14px/500 title line, 12px #9fa9bd time line. */
+.activity-card .activity-row { margin: 0 0 8px; padding: 8px 0; min-height: 58px; color: #10151f; font-size: 14px; font-weight: 500; }
+.activity-card .activity-row small { display: block; color: #9fa9bd; font-size: 12px; line-height: 18px; margin-top: 2px; font-weight: 400; }
+.activity-card .activity-row b { font-weight: 500; text-align: right; }
+/* Repo user-account-security.vue: two 50% columns, 54px rows, 14px/500 labels. */
+.security-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; margin-top: 16px; }
+.security-grid a { display: block; height: 54px; margin-bottom: 8px; color: #10151f; text-decoration: none; }
+.security-grid a b { display: block; color: #10151f; font-size: 14px; font-weight: 500; line-height: 20px; }
+.security-grid a:hover b { color: #dfb200; }
+.security-grid small { display: block; color: #6d7585; font-size: 12px; line-height: 18px; margin-top: 0; font-weight: 400; }
+.security-grid .warning { color: #d34e47; }
+/* Repo user-account-api.vue: two 78px titles in the same card padding. */
+.quick-links { padding: 24px; }
+.quick-links a { min-height: 78px; color: #10151f; font-size: 20px; font-weight: 700; text-decoration: none; border-bottom: 0; }
+.quick-links span { font-size: 18px; color: #9fa9bd; }
+/* Repo TotalAssets.vue: 178px yellow banner (radius 8), 16px title, 48px/56 money, 24px fiat line. */
 .asset-banner {
   height: 178px;
-  background: #ffd632;
-  border-radius: 5px;
-  padding: 38px 48px;
+  background: #ffd633;
+  border-radius: 8px;
+  padding: 36px 48px 40px;
   position: relative;
+  color: #10151f;
 }
 .asset-banner span {
   display: block;
+  font-size: 16px;
+  line-height: 22px;
 }
 .asset-banner strong {
   display: block;
-  font-size: 46px;
-  margin-top: 26px;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 56px;
+  margin-top: 24px;
 }
-.asset-banner small,
+.asset-banner small {
+  font-size: 24px;
+  line-height: 28px;
+}
 .asset-box small {
   font-size: 20px;
 }
 .asset-banner a {
   position: absolute;
   right: 48px;
-  top: 40px;
+  top: 36px;
+  font-size: 16px;
+  line-height: 22px;
 }
+/* Repo AssetsList.vue: radius 10 card with 48px side padding, 100px bottom. */
 .asset-box {
-  margin-top: 36px;
-  padding: 0 48px 30px;
+  margin-top: 20px;
+  padding: 0 48px 100px;
+  border-radius: 10px;
 }
 .asset-box > .tabs {
-  height: 70px;
+  height: 69px;
+  align-items: flex-start;
 }
 .asset-box > .label {
-  margin: 26px 0 14px;
+  margin: 25px 0 0;
+  color: #909399;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 22px;
 }
 .asset-box > strong {
+  display: block;
+  margin-top: 16px;
+  color: #10151f;
   font-size: 32px;
+  font-weight: 700;
+  line-height: 36px;
 }
 .asset-tools {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 33px 0 20px;
-  color: #6f7783;
-  font-size: 13px;
+  margin: 30px 0 22px;
+  color: #10151f;
+  font-size: 14px;
 }
 .search {
-  border: 1px solid #d9dee8;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
   width: 300px;
   height: 40px;
   display: flex;
   align-items: center;
   padding: 0 12px;
+  background: #fff;
 }
 .search input {
   border: 0;
   outline: none;
   flex: 1;
+  min-width: 0;
+  background: transparent;
+  color: #606266;
+  font-size: 14px;
+}
+.search:focus-within { border-color: #ffd633; }
+.search input::placeholder {
+  color: #c0c4cc;
+}
+.search .el-icon {
+  font-size: 18px;
+  color: #c0c4cc;
 }
 .coin-head,
 .coin-row {
@@ -281,17 +406,24 @@
 }
 .coin-head {
   height: 40px;
-  background: #f4f6f9;
-  color: #697384;
+  background: rgba(0, 0, 0, 0.03);
+  color: #606266;
   font-size: 12px;
-  padding: 0 10px;
+  padding: 0 26px;
+}
+.coin-head > span:last-child,
+.coin-row > div:last-child {
+  text-align: right;
 }
 .coin-row {
   height: 72px;
-  border-bottom: 1px solid #e2e6ed;
-  padding: 0 10px;
-  color: #646b76;
-  font-size: 14px;
+  border-bottom: 1px solid #ebeef5;
+  padding: 0 26px;
+  color: #606266;
+  font-size: 16px;
+}
+.coin-row:hover {
+  background: #f5f7fa;
 }
 .coin-row b {
   font-weight: 500;
@@ -299,7 +431,7 @@
 .coin-name {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 16px;
 }
 .coin-name i {
   font-style: normal;
@@ -316,31 +448,43 @@
 .coin-name span small,
 .coin-row b small {
   display: block;
-  color: #9aa2ad;
-  font-weight: normal;
+  color: #909399;
+  font-weight: 400;
   font-size: 12px;
   margin-top: 4px;
 }
 .coin-name em {
+  display: inline-block;
   font-style: normal;
-  color: #ff7043;
-  border: 1px solid #ff7043;
+  color: #fe7c36;
+  background: rgba(254, 124, 54, 0.1);
+  border: 1px solid #ff7c36;
+  border-radius: 4px;
+  padding: 0 5px;
+  line-height: 16px;
   font-size: 10px;
   margin-left: 4px;
 }
 .coin-row a {
-  color: #e1b600;
-  margin-right: 22px;
+  color: #dfb200;
+  margin-right: 20px;
+  font-size: 14px;
   text-decoration: none;
 }
+.coin-row a:last-child {
+  margin-right: 0;
+}
+.coin-row a:hover {
+  color: #e5c133;
+}
 .coin-row a.disabled {
-  color: #d9dde4;
+  color: #c0c4cc;
 }
 .global-avatar-menu {
   display: none;
   position: absolute;
   right: 105px;
-  top: 72px;
+  top: 64px;
   width: 200px;
   padding: 18px 12px 14px;
   background: #2d3443;
@@ -384,18 +528,22 @@
   font-size: 11px;
   margin-top: 6px;
 }
+/* Repo AssetsTabs.vue: 22px/400 tabs, 16px bottom padding, 2px #ffd633 active bar. */
 .asset-box .tabs b,
 .asset-box .tabs span {
   cursor: pointer;
-  height: 70px;
-  padding-top: 22px;
+  height: 69px;
+  padding: 20px 0 16px;
+  line-height: 31px;
   border-bottom: 2px solid transparent;
-  font-weight: 500;
-  color: #9298a3;
+  font-size: 22px;
+  font-weight: 400;
+  color: #909399;
 }
 .asset-box .tabs .active {
-  color: #151923;
-  border-bottom-color: #ffd500;
+  color: #10151f;
+  font-weight: 500;
+  border-bottom-color: #ffd633;
 }
 .kyc-main {
   padding: 24px;
@@ -468,7 +616,7 @@
 .investor-modal-close { position: absolute; top: 14px; right: 20px; border: 0; background: none; color: #9299a2; font-size: 30px; font-weight: 200; cursor: pointer; }
 .investor-modal-content { color: #697589; font-size: 14px; line-height: 1.55; }
 .investor-modal-content p { margin: 0 0 16px; }
-.investor-modal-confirm { position: absolute; right: 32px; bottom: 32px; left: 32px; height: 40px; border: 0; border-radius: 8px; background: #f5ff18; font-size: 14px; font-weight: 600; cursor: pointer; }
+.investor-modal-confirm { position: absolute; right: 32px; bottom: 32px; left: 32px; height: 40px; border: 0; border-radius: 8px; background: #ffff38; font-size: 14px; font-weight: 600; cursor: pointer; }
 .kyc-options {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -499,7 +647,7 @@
   height: 50px;
   border: 0;
   border-radius: 9px;
-  background: #f5ff18;
+  background: #ffff38;
   font-size: 16px;
 }
 .kyc-options .kyc-option-link {
@@ -527,7 +675,7 @@
   margin: 0 0 26px;
   padding-bottom: 8px;
   border-bottom: 2px dashed #f0d000;
-  color: #171d27;
+  color: #10151f;
   font-size: 22px;
   font-weight: 600;
 }
@@ -574,7 +722,7 @@
 }
 .person-back:hover {
   border-color: #f0d000;
-  color: #d9a600;
+  color: #dfb200;
 }
 
 .kyc-done {
@@ -596,7 +744,7 @@
 .kyc-pending-time {
   display: block;
   margin-top: 12px;
-  color: #9aa2ad;
+  color: #9fa9bd;
   font-size: 13px;
 }
 .kyc-pending-files {
@@ -623,7 +771,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 10px 0;
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid #ebeef5;
   color: #303744;
   font-size: 14px;
 }
@@ -674,7 +822,7 @@
   padding-bottom: 20px;
 }
 .report-tabs a.active {
-  color: #171d27;
+  color: #10151f;
   border-bottom: 2px solid #f0d000;
 }
 .sub-tabs {
@@ -819,7 +967,7 @@
   min-width: 32px;
   padding: 6px 8px;
   border-radius: 4px;
-  background: #f7f8fa;
+  background: #f8f9fb;
   text-align: center;
 }
 .report-page .user-layout aside {
@@ -828,94 +976,143 @@
 .report-page footer {
   padding-top: 60px;
 }
+/* Repo cx-assets-layout-right: main is the white card with a 24px gutter. Security index shows
+   the repo's .bg-gray surface; reset/bind forms sit on the white card itself. */
 .security-main {
-  padding: 24px;
   flex: 1;
+  margin: 24px;
+  padding: 0;
+  background: #f6f6f6;
+  min-width: 900px;
+  max-width: 1920px;
+  min-height: calc(100vh - 64px - 320px - 48px);
 }
+.security-main.security-subpage {
+  background: #fff;
+}
+/* Repo pages/user/security/reset-password.vue: pd-tb24 pd-lr24, form 376px, 38px top offset. */
 .reset-password-page { min-height: 660px; background: #fff; padding: 24px; }
-.reset-breadcrumb { display: flex; gap: 12px; color: #666; font-size: 14px; }
-.reset-breadcrumb span:nth-child(2) { color: #c4c8d0; }
-.password-form { width: 376px; margin: 40px auto 0; }
-.password-warning { display: flex; align-items: center; gap: 6px; height: 52px; margin-bottom: 28px; padding: 0 16px; border: 1px solid #f2cf7a; background: #fffaf0; color: #6e6e6e; font-size: 12px; }
-.password-warning:first-letter { color: #f1a91b; }
-.password-form label { display: block; margin-bottom: 18px; font-size: 16px; font-weight: 600; }
+.reset-breadcrumb { display: flex; gap: 12px; color: #606266; font-size: 14px; }
+.reset-breadcrumb b { font-weight: 400; color: #606266; }
+.reset-breadcrumb span:nth-child(2) { color: #c0c4cc; }
+.password-form { width: 376px; margin: 38px auto 100px; }
+.password-warning { display: flex; align-items: center; gap: 6px; min-height: 52px; margin-bottom: 20px; padding: 16px; border: 1px solid #ffe58f; border-radius: 2px; background: #fffbe6; color: #606266; font-size: 12px; line-height: 18px; }
+.password-warning:first-letter { color: #faad14; }
+.password-form label { display: block; margin-bottom: 22px; color: #10151f; font-size: 16px; font-weight: 500; }
 .password-form label i { color: #f25757; font-style: normal; }
-.password-input { display: flex; height: 48px; margin-top: 10px; border: 1px solid #d9dfe9; border-radius: 4px; overflow: hidden; }
-.password-input.invalid { border-color: #ff4d4f; }
-.password-input input { flex: 1; min-width: 0; border: 0; outline: 0; padding: 0 14px; font-size: 14px; }
-.password-input button { width: 42px; border: 0; background: #fff; color: #c5ccd7; cursor: pointer; }
-.email-page .password-input button { width: 96px; border-left: 1px solid #d9dfe9; color: #606978; font-size: 14px; }
-.password-form label small { display: block; margin-top: 5px; color: #ff4d4f; font-size: 12px; font-weight: normal; }
-.password-submit { width: 100%; height: 50px; margin-top: 20px; border: 0; border-radius: 8px; background: #f7ff16; font-size: 16px; font-weight: 600; cursor: pointer; }
+.password-input { display: flex; height: 48px; margin-top: 10px; border: 1px solid #dcdfe6; border-radius: 4px; overflow: hidden; }
+.password-input:focus-within { border-color: #ffd633; }
+.password-input.invalid { border-color: #f56c6c; }
+.password-input input { flex: 1; min-width: 0; border: 0; outline: 0; padding: 0 15px; color: #606266; font-size: 14px; }
+.password-input button { width: 42px; border: 0; background: #fff; color: #c0c4cc; cursor: pointer; }
+.email-page .password-input button { width: 96px; border-left: 1px solid #dcdfe6; color: #dfb200; font-size: 14px; }
+.password-form label small { display: block; margin-top: 5px; color: #f56c6c; font-size: 12px; font-weight: normal; }
+.password-submit { width: 100%; height: 48px; margin-top: 32px; border: 1px solid #ffff38; border-radius: 8px; background: #ffff38; color: #10151f; font-size: 16px; font-weight: 500; cursor: pointer; }
+.password-submit:hover { border-color: #ebeb34; background: #ebeb34; }
+/* Repo pages/user/security/bind-phone.vue: pd-tb24 pd-lr24 on the white card, 376px form. */
 .phone-binding {
   flex: 1;
   min-height: 530px;
-  margin: 12px 10px;
+  margin: 24px;
   background: #fff;
-  padding: 24px 20px;
+  padding: 24px;
+  min-width: 900px;
+  max-width: 1920px;
 }
-.binding-breadcrumb { display: flex; gap: 12px; color: #666; font-size: 14px; }
-.binding-breadcrumb span:nth-child(2) { color: #c4c8d0; }
-.binding-form { width: 376px; margin: 44px auto 0; }
-.binding-form label { display: block; margin: 0 0 10px; font-size: 16px; font-weight: 600; }
+.binding-breadcrumb { display: flex; gap: 12px; color: #606266; font-size: 14px; }
+.binding-breadcrumb b { font-weight: 400; color: #606266; }
+.binding-breadcrumb span:nth-child(2) { color: #c0c4cc; }
+.binding-form { width: 376px; margin: 38px auto 100px; }
+.binding-form label { display: block; margin: 0 0 10px; color: #10151f; font-size: 16px; font-weight: 500; }
 .binding-form label i { color: #f25757; font-style: normal; }
-.phone-input { height: 48px; border: 1px solid #dfe3ea; display: flex; align-items: center; border-radius: 4px; overflow: hidden; }
-.phone-input.invalid { border-color: #ff4d4f; }
+.phone-input { height: 48px; border: 1px solid #dcdfe6; display: flex; align-items: center; border-radius: 4px; overflow: hidden; }
+.phone-input:focus-within { border-color: #ffd633; }
+.phone-input.invalid { border-color: #f56c6c; }
 .phone-input span { background: #f04b3f; color: #fff; height: 32px; width: 48px; display: grid; place-items: center; }
-.phone-input b { padding: 0 16px; color: #666; border-right: 1px solid #dfe3ea; font-weight: normal; }
-.phone-input input { flex: 1; height: 100%; border: 0; outline: 0; padding: 0 14px; font-size: 14px; }
-.phone-input button { height: 100%; padding: 0 16px; border: 0; border-left: 1px solid #dfe3ea; background: #fff; color: #555; }
-.binding-form small { display: block; color: #ff4d4f; height: 30px; padding-top: 5px; }
+.phone-input b { padding: 0 16px; color: #606266; border-right: 1px solid #d8dce6; font-weight: normal; }
+.phone-input input { flex: 1; height: 100%; border: 0; outline: 0; padding: 0 14px; color: #606266; font-size: 14px; }
+.phone-input button { height: 100%; padding: 0 16px; border: 0; border-left: 1px solid #dcdfe6; background: #fff; color: #dfb200; font-size: 14px; cursor: pointer; }
+.binding-form small { display: block; color: #f56c6c; height: 30px; padding-top: 5px; }
 .binding-form label:nth-of-type(2) { margin-top: 2px; }
-.binding-submit { width: 100%; height: 50px; margin-top: 8px; border: 0; border-radius: 8px; background: #f7ff16; font-size: 16px; font-weight: 600; }
-.verify-grid a { color: inherit; text-decoration: none; cursor: pointer; }
+.binding-submit { width: 100%; height: 48px; margin-top: 8px; border: 1px solid #ffff38; border-radius: 8px; background: #ffff38; color: #10151f; font-size: 16px; font-weight: 500; cursor: pointer; }
+.binding-submit:hover { border-color: #ebeb34; background: #ebeb34; }
+/* Repo security.vue .xc-security-box: 4px radius, 28/26/20 padding, 10px gap, 16px/500 title, 12px desc. */
+.verify-grid a { color: #10151f; text-decoration: none; cursor: pointer; }
 .security-setting {
   background: #fff;
   min-height: 95px;
   margin-bottom: 10px;
-  padding: 28px 26px;
+  padding: 28px 26px 20px;
+  border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 .security-setting h3 {
+  margin: 0;
+  color: #10151f;
   font-size: 16px;
-  margin: 0 0 10px;
+  font-weight: 500;
+  line-height: 25px;
 }
 .security-setting p {
-  font-size: 13px;
-  color: #9aa2ae;
-  margin: 0;
+  margin: 4px 0 0;
+  color: #909399;
+  font-size: 12px;
+  line-height: 18px;
 }
 .security-setting > a,
 .security-setting > div > a {
-  color: #d9a900;
+  color: #dfb200;
   text-decoration: none;
-  margin-left: 28px;
+  margin-left: 24px;
   font-size: 14px;
+  white-space: nowrap;
+}
+.security-setting > a:hover,
+.security-setting > div > a:hover {
+  color: #e5c133;
 }
 .twofa {
   display: block;
   min-height: 160px;
 }
 .twofa > h3 {
-  margin-bottom: 10px;
+  margin-bottom: 0;
 }
+/* Repo Fa2Setting.vue: row of 2FA methods, 14px/500 name with a red action line. */
 .verify-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin-top: 30px;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 28px;
   font-size: 14px;
 }
+.security-setting .verify-grid a {
+  display: block;
+  margin-left: 0;
+  color: #10151f;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: normal;
+}
+.security-setting .verify-grid a:hover {
+  color: #dfb200;
+}
 .verify-grid div {
-  font-size: 15px;
+  font-size: 14px;
 }
 .verify-grid small {
   display: block;
-  color: #f05c55;
-  margin: 8px 0 0 30px;
+  color: #d34e47;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  margin: 2px 0 0;
 }
 .checks {
+  color: #10151f;
   font-size: 14px;
 }
 .devices {
@@ -927,26 +1124,37 @@
   margin-top: -28px;
 }
 .device-row {
-  margin-top: 25px;
-  color: #5f6672;
+  margin-top: 0;
+  padding: 12px 0;
+  color: #606266;
   font-size: 14px;
+  font-weight: 500;
+}
+.devices > a + .device-row {
+  margin-top: 20px;
 }
 .activity {
   display: block;
   min-height: 330px;
 }
-.activity-head {
-  background: #f4f6f9;
-  color: #697585;
-  padding: 12px;
-  margin-top: 22px;
+/* Repo ActivitesSecurity.vue el-table: 12px #606266 header on #f5f7fa, 500-weight body, no rules. */
+.activity .activity-head {
+  background: #f5f7fa;
+  color: #606266;
+  padding: 8px 10px;
+  margin-top: 20px;
   font-size: 12px;
+  font-weight: 400;
 }
-.activity-row {
-  padding: 14px 10px;
-  color: #606771;
+.activity .activity-row {
+  padding: 12px 10px;
+  color: #606266;
   font-size: 14px;
-  border-bottom: 1px solid #edf0f4;
+  font-weight: 500;
+  border-bottom: 0;
+}
+.activity .activity-row:hover {
+  background: #f5f7fa;
 }
 .api-main {
   padding: 24px;
@@ -984,7 +1192,7 @@
 }
 .payment-modal-mask { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: rgb(0 0 0 / 50%); }
 .payment-modal { position: relative; width: 494px; padding: 30px 47px 16px; background: #fff; border-radius: 4px; box-shadow: 0 2px 12px rgb(0 0 0 / 18%); }
-.payment-modal h2 { margin: 0 0 33px; color: #171d27; text-align: center; font-size: 18px; font-weight: 500; }
+.payment-modal h2 { margin: 0 0 33px; color: #10151f; text-align: center; font-size: 18px; font-weight: 500; }
 .payment-modal p { margin: 0 0 28px; color: #697589; text-align: center; font-size: 14px; }
 .payment-modal-close { position: absolute; top: 12px; right: 18px; border: 0; background: transparent; color: #b0b3b8; font-size: 24px; line-height: 1; cursor: pointer; }
 .payment-modal-summary { margin: 0; padding: 20px; background: #f6f6f6; border-radius: 6px; }
@@ -995,14 +1203,14 @@
 .payment-modal-actions { display: flex; gap: 11px; justify-content: center; margin-top: 49px; }
 .payment-modal-actions button, .payment-modal-actions a { width: 118px; height: 40px; border: 0; border-radius: 6px; text-align: center; line-height: 40px; text-decoration: none; font-size: 14px; cursor: pointer; box-sizing: border-box; }
 .payment-modal-actions .secondary { background: #eaedf3; color: #303744; }
-.payment-modal-actions .primary { background: #f5ff18; color: #111; }
+.payment-modal-actions .primary { background: #ffff38; color: #111; }
 .bank-saved-row { display: grid; grid-template-columns: repeat(7, 1fr); min-height: 56px; align-items: center; color: #697585; font-size: 13px; text-align: center; }
 .bank-pending { color: #8a9099; }
 .bank-pending .el-icon { margin-left: 4px; color: #c0c4cc; vertical-align: -2px; }
 .bank-edit { color: #d6a500; text-decoration: none; }
 .bank-delete { margin-left: 12px; border: 0; background: none; color: #e0443a; font-size: 13px; cursor: pointer; }
 .bank-pagination { justify-content: flex-end; margin-top: 24px; --el-pagination-bg-color: transparent; --el-pagination-button-disabled-bg-color: transparent; }
-.bank-pagination .el-pager li.is-active { background: #f5ff18; color: #111; }
+.bank-pagination .el-pager li.is-active { background: #ffff38; color: #111; }
 .payment-box {
   background: #fff;
   min-height: 650px;
@@ -1022,7 +1230,7 @@
   padding-bottom: 20px;
 }
 .payment-tabs a.active {
-  color: #171d27;
+  color: #10151f;
   border-bottom: 2px solid #f0d000;
 }
 /* The heading and its add button share one row, so the button no longer depends on a fixed top. */
@@ -1042,7 +1250,7 @@
   flex: 0 0 auto;
   border: 1px solid #e1ad00;
   background: #fff;
-  color: #d9a600;
+  color: #dfb200;
   border-radius: 9px;
   padding: 10px 18px;
   text-decoration: none;
@@ -1098,7 +1306,7 @@
 .wallet-filter-select { width: 140px; }
 .wallet-filter-select .el-select__wrapper { min-height: 40px; border-radius: 4px; box-shadow: 0 0 0 1px #d8dfeb inset; }
 .wallet-filters .search-btn {
-  background: #f5ff18;
+  background: #ffff38;
   color: #111;
   border: 0;
 }
@@ -1111,3 +1319,22 @@
 .wallet-unverified { color:#f04444; }
 .wallet-action, .wallet-delete { border:0; background:none; color:#d6a500; cursor:pointer; margin:0 7px; font-size:13px; }
 .wallet-delete { color:#d6a500; }
+/* User/security dialogs (frozen orders, passkey rename / learn more): repo element-reset tokens. */
+.frozen-orders-dialog .el-dialog__header,
+.passkey-rename-dialog .el-dialog__header,
+.passkey-intro-dialog .el-dialog__header { padding: 32px 32px 16px; line-height: 30px; }
+.frozen-orders-dialog .el-dialog__title,
+.passkey-rename-dialog .el-dialog__title,
+.passkey-intro-dialog .el-dialog__title { color: #10151f; font-size: 20px; line-height: 30px; font-weight: 500; }
+.frozen-orders-dialog .el-dialog__body { padding: 8px 32px 32px; }
+.passkey-rename-dialog .el-dialog__body { padding: 0 32px 32px; }
+.passkey-intro-dialog .el-dialog__body { padding: 24px 30px; color: #1f1f1f; font-size: 14px; line-height: 1.6; }
+/* Repo el-table defaults: 12px #606266 header on #f5f7fa, 500-weight #606266 cells, no rules. */
+.frozen-orders-dialog .el-table { --el-table-border-color: transparent; color: #606266; }
+.frozen-orders-dialog .el-table th.el-table__cell { padding: 8px 0; background: #f5f7fa !important; border-bottom: none; }
+.frozen-orders-dialog .el-table th.el-table__cell .cell { color: #606266 !important; font-size: 12px; font-weight: 400 !important; }
+.frozen-orders-dialog .el-table td.el-table__cell { padding: 12px 0; border-bottom: none; color: #606266; font-weight: 500; }
+.frozen-orders-dialog .el-table td.el-table__cell .cell { color: #606266; }
+.frozen-orders-dialog .el-table .el-table__inner-wrapper::before { background-color: transparent; }
+.frozen-orders-dialog .el-table .el-table__empty-text { line-height: 180px; color: #909399; font-size: 14px; font-weight: 400; }
+.frozen-orders-dialog .el-pager li.is-active { color: #dfb200; }

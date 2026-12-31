@@ -63,9 +63,9 @@ function toggle() {
   height: 34px;
   padding: 0 14px;
   border: 0;
-  border-left: 4px solid #f5ff18;
+  border-left: 4px solid #ffff38;
   background: #fffbe0;
-  color: #171d27;
+  color: #10151f;
   font: inherit;
   font-size: 13px;
   cursor: pointer;
@@ -75,7 +75,7 @@ function toggle() {
 }
 .demo-note-toggle em {
   margin-left: auto;
-  color: #9aa2ad;
+  color: #9fa9bd;
   font-size: 12px;
   font-style: normal;
 }
@@ -102,6 +102,6 @@ function toggle() {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #f5ff18;
+  background: #ffff38;
 }
 </style>

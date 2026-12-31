@@ -55,30 +55,33 @@ const detailArticle = computed(() => {
 </template>
 
 <style scoped>
-.announcement-page { min-width: 1100px; background: #fff; color: #303238; }
+.announcement-page { min-width: 1280px; background: #fff; color: #10151f; }
 .announcement-nav { height: 64px; padding: 0 30px; background: #20242a; }
 .announcement-nav .main-links, .announcement-nav .right-links { gap: 34px; }
 .announcement-nav .main-links a, .announcement-nav .right-links a { color: #d7d9dd; font-size: 14px; }
-.announcement-hero { height: 280px; background: #ebbd00; padding-top: 49px; text-align: center; color: #fff; }
-.announcement-hero h1 { margin: 0 0 28px; font-size: 42px; font-weight: 600; }
-.announcement-search { width: 700px; height: 56px; margin: auto; display: flex; align-items: center; padding: 0 16px 0 25px; border-radius: 15px; background: #fff; }
-.announcement-search input { flex: 1; border: 0; outline: 0; font-size: 16px; color: #555; }
-.announcement-search button { width: 80px; height: 40px; border: 0; border-radius: 10px; background: #f6ff16; font-weight: 600; cursor: pointer; }
+.announcement-hero { height: 280px; background: #ffe115; padding-top: 49px; text-align: center; color: #10151f; }
+.announcement-hero h1 { margin: 0 0 28px; font-size: 40px; line-height: 60px; font-weight: 500; }
+.announcement-search { width: 700px; height: 56px; margin: auto; display: flex; align-items: center; padding: 0 0 0 25px; border-radius: 16px; background: #fff; box-shadow: 0 8px 16px 0 rgba(236, 145, 0, 0.18); }
+.announcement-search input { flex: 1; min-width: 0; border: 0; outline: 0; padding: 0; font-size: 16px; color: #10151f; }
+.announcement-search input::placeholder { color: #9fa9bd; }
+.announcement-search button { width: 88px; height: 56px; border: 0; border-radius: 16px; background: #10151f; color: #fffbef; font-size: 16px; font-weight: 500; cursor: pointer; }
 .announcement-main { max-width: 1200px; min-height: 580px; margin: 20px auto 0; display: grid; grid-template-columns: 700px 330px; gap: 170px; }
-.announcement-content { border-top: 1px solid #e1e4e8; }
-.announcement-item { display: block; padding: 39px 0 31px; border-bottom: 1px solid #e1e4e8; }
-.announcement-item strong { display: block; color: #111; font-size: 14px; font-weight: 600; }
-time { display: block; margin-top: 9px; color: #9298a1; font-size: 14px; }
-.hot-announcements { padding-top: 43px; }
-.hot-announcements h2 { margin: 0 0 27px; font-size: 22px; }
-.hot-announcements a { display: flex; gap: 12px; margin: 0 0 22px; line-height: 1.5; font-size: 16px; color: #444; }
-.hot-announcements span { color: #f4ff00; font-size: 18px; }
+.announcement-content { border-top: 1px solid #ebeef5; }
+.announcement-item { display: block; padding: 39px 0 31px; border-bottom: 1px solid #ebeef5; }
+.announcement-item strong { display: block; color: #10151f; font-size: 14px; font-weight: 500; }
+time { display: block; margin-top: 9px; color: #9fa9bd; font-size: 14px; }
+.hot-announcements { padding-top: 40px; }
+.hot-announcements h2 { height: 33px; margin: 0 0 32px; font-size: 24px; font-weight: 600; line-height: 33px; color: #10151f; }
+.hot-announcements a { position: relative; display: block; margin: 0 0 25px; padding-left: 25px; font-size: 16px; font-weight: 500; line-height: 22px; color: #10151f; }
+.hot-announcements a:hover { color: #dfb200; }
+.hot-announcements span { position: absolute; left: 0; top: 0; color: #dfb200; font-size: 16px; line-height: 22px; }
 .is-detail { min-height: 560px; margin-top: 56px; }
 .is-detail .announcement-content { border-top: 0; }
-.back-link { color: #e6b900; font-size: 16px; }
-.is-detail h1 { margin: 28px 0 7px; font-size: 26px; }
-.article-body { margin-top: 40px; color: #171717; font-size: 15px; line-height: 2.8; }
+.back-link { color: #dfb200; font-size: 14px; }
+.back-link:hover { color: #b98c00; }
+.is-detail h1 { margin: 28px 0 7px; font-size: 32px; line-height: 48px; font-weight: 500; color: #10151f; }
+.article-body { margin-top: 40px; color: #6d7585; font-size: 14px; line-height: 2.2; }
 .article-body p { margin: 0 0 10px; }
-.empty { padding-top: 50px; text-align: center; color: #999; }
+.empty { padding-top: 50px; text-align: center; color: #9fa9bd; }
 @media (max-width: 1200px) { .announcement-main { padding: 0 24px; grid-template-columns: minmax(0, 1fr) 300px; gap: 70px; } .announcement-search { width: min(700px, calc(100% - 40px)); } }
 </style>

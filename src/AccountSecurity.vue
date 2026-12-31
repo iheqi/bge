@@ -180,7 +180,10 @@ function goBindPasskey() {
       class="user-layout"
     >
       <UserSidebar />
-      <main class="security-main">
+      <main
+        class="security-main"
+        :class="{ 'security-subpage': resetPage || bindEmailPage }"
+      >
         <section
           v-if="resetPage"
           class="reset-password-page"
@@ -476,6 +479,6 @@ function goBindPasskey() {
   cursor: pointer;
 }
 .demo-action:hover {
-  color: #d9a600;
+  color: #e5c133;
 }
 </style>

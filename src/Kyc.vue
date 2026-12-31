@@ -287,3 +287,186 @@ const doneMessage = computed(() =>
     </div>
   </div>
 </template>
+
+<style scoped>
+/* Aligned to customer-web pages/user/kyc/index.vue + assets/scss/kyc/index.scss. */
+.kyc-box {
+  min-height: 750px;
+  padding: 26px 24px 150px;
+  border-radius: 10px;
+  background: #fff;
+}
+.kyc-box h2 {
+  width: max-content;
+  margin: 0;
+  padding-bottom: 0;
+  border-bottom: 4px solid #ffd633;
+  color: #1f1f1f;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 30px;
+}
+.kyc-desc {
+  margin: 8px 0 0;
+  color: #9fa9bd;
+  font-size: 14px;
+  line-height: 20px;
+}
+/* 一般投资者 band: 24px high #dfb200 label with the repo's arrow cut. */
+.investor-tab {
+  position: relative;
+  display: inline-block;
+  width: auto;
+  height: 24px;
+  margin-top: 40px;
+  padding: 0 50px;
+  background: #dfb200;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  clip-path: none;
+}
+.investor-tab::after {
+  position: absolute;
+  right: -24px;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border-top: 24px solid transparent;
+  border-bottom: 24px solid #dfb200;
+  border-right: 24px solid transparent;
+  border-left: 24px solid transparent;
+  content: '';
+}
+/* 专业投资者介绍 link: repo's #9fa9bd 14px/500 sub-title. */
+.kyc-rule {
+  display: block;
+  margin-top: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #9fa9bd;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+}
+.kyc-options {
+  gap: 40px;
+  margin-top: 72px;
+  padding: 0 80px;
+  text-align: center;
+}
+.kyc-options p {
+  margin: 8px 0 48px;
+  color: #6d7585;
+  font-size: 12px;
+  line-height: 18px;
+}
+.kyc-options button,
+.kyc-options .kyc-option-link {
+  width: 245px;
+  height: 50px;
+  border: 1px solid #ffff38;
+  border-radius: 8px;
+  background: #ffff38;
+  color: #10151f;
+  font-size: 16px;
+  font-weight: 500;
+}
+.kyc-options .kyc-option-link:hover {
+  border-color: #ebeb34;
+  background: #ebeb34;
+}
+/* Repo warning box (xc-kyc-warning): #fffbe6 / #ffe58f / 2px radius / 12px text. */
+.notice {
+  margin-top: 40px;
+  padding: 16px;
+  border: 1px solid #ffe58f;
+  border-radius: 2px;
+  background: #fffbe6;
+  color: #606266;
+  font-size: 12px;
+  line-height: 18px;
+}
+.notice b {
+  color: #606266;
+  font-weight: 500;
+  line-height: 24px;
+}
+.kyc-done {
+  padding: 114px 0 200px;
+}
+.kyc-done p {
+  margin-top: 24px;
+  color: #1f1f1f;
+  font-size: 20px;
+}
+.kyc-pending-time {
+  color: #9fa9bd;
+  font-size: 12px;
+}
+.kyc-pending-files {
+  border-radius: 8px;
+  background: #f8f9fb;
+}
+.kyc-pending-files h3 {
+  color: #10151f;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+.kyc-pending-files li {
+  border-bottom: 1px solid #ebeef5;
+  color: #10151f;
+}
+.kyc-pending-files em {
+  color: #009166;
+}
+/* 专业投资者简介 dialog follows the repo's 496px el-dialog. */
+.investor-modal {
+  border-radius: 4px;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 10%);
+}
+.investor-modal h2 {
+  margin: 0 0 24px;
+  color: #10151f;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 30px;
+}
+.investor-modal-close {
+  top: 12px;
+  right: 16px;
+  color: #909399;
+  font-size: 24px;
+  font-weight: 400;
+}
+.investor-modal-content {
+  color: #6d7585;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.investor-modal-content p {
+  margin: 0 0 16px;
+}
+.investor-modal-confirm {
+  right: 32px;
+  bottom: 32px;
+  left: 32px;
+  height: 40px;
+  border: 1px solid #ffff38;
+  border-radius: 8px;
+  background: #ffff38;
+  color: #10151f;
+  font-size: 14px;
+  font-weight: 500;
+}
+.investor-modal-confirm:hover {
+  border-color: #ebeb34;
+  background: #ebeb34;
+}
+</style>

@@ -223,7 +223,7 @@ const frozenKind = (order) =>
                 v-if="openOrders.length"
                 :data="openOrders"
                 class="panel-table"
-                :header-cell-style="{ background: '#f4f6f9', color: '#697585', fontWeight: '400' }"
+                :header-cell-style="{ background: '#fff', color: '#9fa9bd', fontWeight: '400' }"
               >
                 <el-table-column
                   v-for="column in openColumns"
@@ -254,7 +254,7 @@ const frozenKind = (order) =>
                 v-if="orderFeed.length"
                 :data="orderFeed"
                 class="panel-table"
-                :header-cell-style="{ background: '#f4f6f9', color: '#697585', fontWeight: '400' }"
+                :header-cell-style="{ background: '#fff', color: '#9fa9bd', fontWeight: '400' }"
               >
                 <el-table-column
                   :label="tr('类型')"
@@ -549,6 +549,7 @@ const frozenKind = (order) =>
       :title="$t('frozenOrdersTitle')"
       width="640px"
       align-center
+      class="frozen-orders-dialog"
       @close="frozenDialog = null"
     >
       <template v-if="frozenDialog">
@@ -558,7 +559,7 @@ const frozenKind = (order) =>
         </p>
         <el-table
           :data="frozenRows"
-          :header-cell-style="{ background: '#f4f6f9', color: '#697585', fontWeight: '400' }"
+          :header-cell-style="{ background: '#f5f7fa', color: '#606266', fontWeight: '400' }"
           :empty-text="$t('text066')"
         >
           <el-table-column
@@ -601,66 +602,69 @@ const frozenKind = (order) =>
 
 <style scoped>
 /* The asset page picks its account with the shared .tabs row instead of the old sidebar. */
-.asset-tabs{gap:48px}
-.asset-hide-small{--el-checkbox-checked-bg-color:#f0d000;--el-checkbox-checked-input-border-color:#f0d000;--el-checkbox-checked-icon-color:#111;--el-checkbox-input-border-color-hover:#f0d000}
-.asset-hide-small :deep(.el-checkbox__label){padding-left:8px;color:#6f7783;font-size:13px;font-weight:400}
-.asset-panels{display:grid;grid-template-columns:1fr 1.72fr;gap:16px;margin-top:16px}
-.asset-empty{padding:60px 0;color:#9aa2ad;font-size:14px;text-align:center}
-.asset-panel{padding:24px 28px;border-radius:5px;background:#fff}
-.asset-panel h3{margin:0;color:#171d27;font-size:16px;font-weight:600}
-.risk-level{display:flex;align-items:center;gap:14px;margin-top:26px}
-.risk-level b{color:#171d27;font-size:15px;font-weight:500}
-.risk-bars{display:inline-flex;gap:3px}
-.risk-bars i{display:block;width:6px;height:15px;background:#f5c518}
-.risk-bars i.off{background:#e6eaf0}
+.asset-tabs{gap:72px}
+.asset-hide-small{--el-checkbox-checked-bg-color:#ffd633;--el-checkbox-checked-input-border-color:#ffd633;--el-checkbox-checked-icon-color:#10151f;--el-checkbox-input-border-color-hover:#dfb200}
+.asset-hide-small :deep(.el-checkbox__label){padding-left:10px;color:#10151f;font-size:14px;line-height:26px;border-bottom:1px dashed #424345}
+/* Repo TotalAssets.vue risk/limit cards: 8px radius, 24/48 padding, 35:65 split, 4px gutter. */
+.asset-panels{display:grid;grid-template-columns:35% 1fr;gap:4px;margin-top:16px}
+.asset-empty{padding:0;color:#909399;font-size:14px;line-height:180px;text-align:center}
+.asset-panel{padding:24px 48px;border-radius:8px;background:#fff}
+.asset-panel h3{margin:0;color:#10151f;font-size:16px;font-weight:500;line-height:24px}
+.risk-level{display:flex;align-items:center;gap:0;margin-top:16px}
+.risk-level b{color:#10151f;font-size:14px;font-weight:500;line-height:20px}
+.risk-bars{display:inline-flex;gap:4px;margin-left:12px}
+.risk-bars i{display:block;width:3px;height:12px;background:#ffde5a}
+.risk-bars i.off{background:#e4e7ed}
 /* A frozen balance carries a 详情 link: the orders behind it open in a dialog, not a tooltip. */
 .frozen-cell{display:flex;flex-direction:column;align-items:center;gap:2px}
-.frozen-value{color:#171d27}
-.frozen-detail{padding:0;border:0;background:none;color:#d9a600;font-size:12px;line-height:1.5;cursor:pointer}
-.frozen-detail:hover{color:#b98c00}
-.frozen-dialog-caption{margin:0 0 14px;color:#697585;font-size:13px}
+.frozen-value{color:#10151f}
+.frozen-detail{padding:0;border:0;background:none;color:#dfb200;font-size:12px;line-height:1.5;cursor:pointer}
+.frozen-detail:hover{color:#e5c133}
+.frozen-dialog-caption{margin:0 0 14px;color:#606266;font-size:13px}
 .frozen-pagination{justify-content:flex-end;margin-top:16px}
-.risk-date{margin:14px 0 0;color:#9aa2ad;font-size:12px}
+.risk-date{margin:4px 0 0;color:#6d7585;font-size:12px;line-height:18px}
 .quota-panel header{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.quota-panel header a{color:#d9a600;font-size:13px;text-decoration:none}
-.quota-panel header a:hover{color:#b98c00}
-.quota-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:26px}
-.quota-grid b{display:block;color:#171d27;font-size:15px;font-weight:500}
-.quota-grid b.over{color:#e0443a}
-.quota-grid small{display:block;margin-top:8px;color:#9aa2ad;font-size:12px}
+.quota-panel header a{color:#dfb200;font-size:14px;font-weight:500;line-height:20px;text-decoration:none}
+.quota-panel header a:hover{color:#e5c133}
+.quota-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px}
+.quota-grid b{display:block;color:#10151f;font-size:14px;font-weight:500;line-height:20px}
+.quota-grid b.over{color:#eb5074}
+.quota-grid small{display:block;margin-top:4px;color:#6d7585;font-size:12px;line-height:18px}
+/* Repo AssetsTransfer.vue dialog: 495px, #f7f7f7 route box, #ffff38 primary / #edeff5 info buttons. */
 .transfer-mask{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:24px;background:rgb(0 0 0 / 50%)}
-.transfer-modal{position:relative;width:484px;max-width:100%;padding:30px 32px 40px;border-radius:4px;background:#fff;box-shadow:0 10px 30px rgb(0 0 0 / 25%)}
-.transfer-modal h2{margin:0;color:#171d27;font-size:20px;font-weight:500;text-align:center}
-.transfer-close{position:absolute;top:16px;right:20px;padding:0;border:0;background:none;color:#b0b6c0;font-size:18px;line-height:1;cursor:pointer}
-.transfer-close:hover{color:#6f7783}
-.transfer-records{display:block;margin:26px 0 8px;color:#e1b600;font-size:13px;text-align:right;text-decoration:none}
-.transfer-records:hover{color:#c9a300}
-.transfer-route{position:relative;display:flex;flex-direction:column;gap:26px;padding:20px;background:#f6f6f6}
-.transfer-route::before{content:'';position:absolute;left:23px;top:33px;bottom:33px;border-left:1px dashed #c4cad4}
-.route-item{position:relative;z-index:1;display:flex;align-items:center;gap:12px;color:#8a94a6;font-size:15px}
-.route-item b{color:#171d27;font-weight:400}
-.route-dot{width:6px;height:6px;border-radius:50%;background:#2c3a52}
-.route-dot.dot-to{background:#f0cf00}
-.route-swap{position:absolute;right:18px;top:50%;display:flex;align-items:center;justify-content:center;width:32px;height:32px;transform:translateY(-50%);border:0;border-radius:50%;background:#f5ff18;color:#111;font-size:16px;cursor:pointer}
-.route-swap:hover{background:#e8f000}
-.transfer-label{margin:26px 0 10px;color:#171d27;font-size:15px}
-.transfer-qty{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:26px 0 10px}
+.transfer-modal{position:relative;width:495px;max-width:100%;padding:32px 36px 20px;border-radius:2px;background:#fff;box-shadow:0 10px 30px rgb(0 0 0 / 25%)}
+.transfer-modal h2{margin:0 0 16px;color:#10151f;font-size:20px;font-weight:500;line-height:30px;text-align:center}
+.transfer-close{position:absolute;top:14px;right:20px;padding:0;border:0;background:none;color:#909399;font-size:24px;line-height:1;cursor:pointer}
+.transfer-close:hover{color:#606266}
+.transfer-records{display:block;margin:0 0 8px;color:#dfb200;font-size:14px;line-height:34px;text-align:right;text-decoration:none}
+.transfer-records:hover{color:#e5c133}
+.transfer-route{position:relative;display:flex;flex-direction:column;gap:0;padding:0 16px;background:#f7f7f7}
+.transfer-route::before{content:'';position:absolute;left:18px;top:32px;bottom:32px;border-left:1px dashed #c0c4cc}
+.route-item{position:relative;z-index:1;display:flex;align-items:center;gap:12px;height:52px;color:#c0c4cc;font-size:14px}
+.route-item:first-child{border-bottom:1px solid #ebeef5}
+.route-item b{color:#10151f;font-weight:400}
+.route-dot{width:6px;height:6px;border-radius:50%;background:#5d6183;flex-shrink:0}
+.route-dot.dot-to{background:#ffff38}
+.route-swap{position:absolute;right:16px;top:50%;display:flex;align-items:center;justify-content:center;width:28px;height:28px;transform:translateY(-50%);border:0;border-radius:50%;background:#ffff38;color:#000;font-size:22px;cursor:pointer}
+.route-swap:hover{background:#ebeb34}
+.transfer-label{margin:30px 0 8px;color:#10151f;font-size:16px;font-weight:500;line-height:34px}
+.transfer-qty{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:30px 0 8px}
 .transfer-qty .transfer-label{margin:0}
-.transfer-available{color:#8a94a6;font-size:13px}
+.transfer-available{color:#606266;font-size:12px}
 .transfer-select,.transfer-input{width:100%}
-.transfer-select :deep(.el-select__wrapper),.transfer-input :deep(.el-input__wrapper){min-height:44px;border-radius:4px;box-shadow:0 0 0 1px #e2e6ed inset}
+.transfer-select :deep(.el-select__wrapper),.transfer-input :deep(.el-input__wrapper){min-height:40px;border-radius:4px;box-shadow:0 0 0 1px #dcdfe6 inset}
 .transfer-input :deep(.el-input__inner){font-size:15px}
 .transfer-coin{display:inline-flex;align-items:center;gap:8px}
-.transfer-coin i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#eceff3;color:#8a94a6;font-size:11px;font-style:normal}
-.transfer-coin b{color:#171d27;font-weight:400;font-size:15px}
-.transfer-coin small{color:#9ba3ae;font-size:13px}
-.transfer-all{padding:0;border:0;background:none;color:#e1b600;font-size:14px;cursor:pointer}
-.transfer-all:hover{color:#c9a300}
-.transfer-actions{display:flex;justify-content:center;gap:80px;margin-top:38px}
-.transfer-cancel,.transfer-confirm{width:136px;height:40px;border:0;border-radius:4px;font-size:15px;cursor:pointer}
-.transfer-cancel{background:#eef0f5;color:#171d27}
-.transfer-cancel:hover{background:#e4e8ee}
-.transfer-confirm{background:#f5ff18;color:#111;font-weight:600}
-.transfer-confirm:hover{background:#e8f000}
+.transfer-coin i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#eceff3;color:#606266;font-size:11px;font-style:normal}
+.transfer-coin b{color:#10151f;font-weight:400;font-size:15px}
+.transfer-coin small{color:#909399;font-size:13px}
+.transfer-all{padding:0;border:0;background:none;color:#dfb200;font-size:14px;cursor:pointer}
+.transfer-all:hover{color:#e5c133}
+.transfer-actions{display:flex;justify-content:space-around;gap:0;margin:40px 0 20px}
+.transfer-cancel,.transfer-confirm{min-width:120px;height:40px;padding:0 20px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer}
+.transfer-cancel{border:0;background:#edeff5;color:#10151f}
+.transfer-cancel:hover{background:#f1f3f8}
+.transfer-confirm{border:1px solid #ffff38;background:#ffff38;color:#10151f}
+.transfer-confirm:hover{border-color:#ebeb34;background:#ebeb34}
 @media (max-width:700px){.transfer-actions{gap:24px}.transfer-modal{padding:24px 20px 30px}}
 </style>

@@ -3,8 +3,11 @@
 }
 body {
   margin: 0;
-  font-family: Arial, 'Microsoft YaHei', sans-serif;
-  color: #303238;
+  font-family: 'PingFang SC', 'Roboto', 'Helvetica Neue', Arial, 'Microsoft YaHei', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #10151f;
+  background: #f6f6f6;
 }
 a {
   color: inherit;
@@ -12,7 +15,7 @@ a {
   cursor: pointer;
 }
 .page {
-  min-width: 1100px;
+  min-width: 1280px;
   background: #fff;
 }
 .brand {
@@ -60,33 +63,43 @@ a {
   border-radius: 50%;
 }
 .hero {
-  min-height: 900px;
-  background: #090e13;
-  color: #fff;
+  min-height: 400px;
+  background: #ffe115;
+  color: #10151f;
   position: relative;
 }
 .hero-inner {
-  max-width: 1100px;
+  max-width: 1200px;
   margin: auto;
-  height: 840px;
+  height: 400px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 15px;
+  padding: 0;
 }
 .hero h1 {
-  font-size: 54px;
+  font-size: 40px;
   line-height: 1.5;
-  font-weight: 500;
-  letter-spacing: 2px;
-  margin: 40px 0 0;
+  font-weight: 700;
+  letter-spacing: 0;
+  margin: 0;
+  color: #10151f;
 }
 .hero-art {
   width: 410px;
   height: 300px;
   position: relative;
-  margin: 80px 90px 0 0;
+  margin: 0 90px 0 0;
   transform: rotate(-6deg);
+}
+/* Banner.vue drops the English title to 32px; keep the 400px banner from layout.css's old 900px rules. */
+html[lang='en'] .page .hero-inner {
+  max-width: 1200px;
+  gap: 24px;
+  padding: 0;
+}
+html[lang='en'] .page .hero h1 {
+  font-size: 32px;
 }
 .coin {
   border-radius: 50%;
@@ -140,31 +153,47 @@ a {
 }
 .news {
   position: absolute;
-  bottom: 35px;
+  bottom: 16px;
   left: 0;
   right: 0;
   text-align: center;
-  color: #9aa5b6;
+  color: #10151f;
   font-size: 13px;
 }
 .slider {
   display: block;
-  width: 64px;
-  height: 4px;
-  background: #dce42e;
-  border-radius: 3px;
-  margin: 0 auto 47px;
+  width: 56px;
+  height: 8px;
+  background: #ffff38;
+  box-shadow: 0 4px 8px rgba(255, 136, 0, 0.12);
+  border-radius: 0;
+  margin: 0 auto 12px;
 }
 .about {
-  padding: 76px 0 90px;
-  max-width: 1000px;
+  padding: 87px 0;
+  max-width: 1200px;
   margin: auto;
 }
 .about h2 {
+  position: relative;
   text-align: center;
-  font-size: 48px;
+  font-size: 40px;
+  line-height: 84px;
+  height: 80px;
   font-weight: 500;
-  margin: 0 0 140px;
+  margin: 0 0 64px;
+  color: #10151f;
+}
+.about h2::after {
+  content: '';
+  display: block;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 120px;
+  height: 4px;
+  margin-left: -60px;
+  background: #ffff38;
 }
 .about-row {
   display: flex;
@@ -173,7 +202,7 @@ a {
   min-height: 300px;
 }
 .company-row {
-  margin-bottom: 85px;
+  margin-bottom: 87px;
 }
 .copy {
   width: 48%;
@@ -182,23 +211,25 @@ a {
   font-size: 32px;
   margin: 0 0 20px;
   font-weight: 500;
+  color: #10151f;
 }
 .copy p {
   font-size: 16px;
   line-height: 1.7;
-  color: #758093;
+  color: #6d7585;
   margin: 0 0 20px;
 }
 .copy strong {
   font-size: 20px;
   font-weight: 500;
+  color: #10151f;
 }
 .hk-icon {
   display: inline-flex;
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: #ee3e36;
+  background: #d34e47;
   color: #fff;
   align-items: center;
   justify-content: center;
@@ -243,8 +274,8 @@ a {
   padding: 0;
   margin: 22px 0;
   list-style: none;
-  color: #454d57;
-  line-height: 2.7;
+  color: #6d7585;
+  line-height: 2.5;
   font-size: 14px;
 }
 .safety-row li:before {
@@ -253,7 +284,7 @@ a {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #2cb689;
+  background: #009166;
   margin-right: 14px;
 }
 .shield-scene {
@@ -298,8 +329,8 @@ a {
 /* 基础费率 is public: the home page publishes the trading and withdrawal rates, so a visitor can
    read them without signing in. The fee centre then applies the client's own tier discount. */
 .public-fees {
-  background: #f3f6fa;
-  padding: 76px 0 84px;
+  background: #f6f6f6;
+  padding: 87px 0 80px;
 }
 .public-fees-inner {
   max-width: 1200px;
@@ -308,12 +339,13 @@ a {
 .public-fees h2 {
   margin: 0 0 16px;
   font-size: 40px;
+  line-height: 48px;
   font-weight: 500;
-  color: #111923;
+  color: #10151f;
 }
 .public-fees-note {
   margin: 0 0 40px;
-  color: #758093;
+  color: #6d7585;
   font-size: 16px;
   line-height: 1.7;
 }
@@ -324,14 +356,14 @@ a {
 }
 .public-fee-card {
   padding: 24px 24px 20px;
-  border-radius: 6px;
+  border-radius: 8px;
   background: #fff;
 }
 .public-fee-card h3 {
   margin: 0 0 18px;
   font-size: 18px;
-  font-weight: 600;
-  color: #111923;
+  font-weight: 500;
+  color: #10151f;
 }
 .public-fee-card table {
   width: 100%;
@@ -340,15 +372,15 @@ a {
 }
 .public-fee-card th {
   padding: 8px 6px;
-  border-bottom: 1px solid #e6ebf2;
-  color: #758093;
+  border-bottom: 1px solid #ebeef5;
+  color: #6d7585;
   font-weight: 400;
   text-align: center;
 }
 .public-fee-card td {
   padding: 9px 6px;
-  border-bottom: 1px solid #f1f4f8;
-  color: #28303a;
+  border-bottom: 1px solid #ebeef5;
+  color: #10151f;
   text-align: center;
 }
 .public-fee-card tr:last-child td {
@@ -356,19 +388,19 @@ a {
 }
 .public-fee-note {
   margin: 14px 0 0;
-  color: #9aa4b4;
+  color: #9fa9bd;
   font-size: 12px;
   line-height: 1.6;
 }
 .public-fees-more {
   display: inline-block;
   margin-top: 28px;
-  color: #c99d00;
+  color: #dfb200;
   font-size: 14px;
   text-decoration: none;
 }
 .public-fees-more:hover {
-  color: #a88200;
+  color: #b98c00;
 }
 /* 名词解释 / 手续费计算 moved here from the fee centre, matching the repo's FeeExample styles. */
 .fee-example {
@@ -443,9 +475,9 @@ a {
   }
 }
 footer {
-  background: #f3f6fa;
-  padding: 62px 0 35px;
-  color: #707d90;
+  background: #f5f7fa;
+  padding: 0;
+  color: #6d7585;
 }
 .footer-inner,
 .legal {
@@ -457,49 +489,65 @@ footer {
   justify-content: space-between;
   min-height: 230px;
 }
+/* Home / shared Footer markup, matching IndexFooter.home: 1200px column with a 848px link area. */
+.footer-inner:has(> .footer-brand) {
+  justify-content: flex-start;
+  gap: 58px;
+  min-height: 0;
+  padding: 64px 0 28px;
+}
 .footer-brand {
-  color: #111923;
+  color: #10151f;
+}
+.footer-inner > .footer-brand ~ div:not(:last-child) {
+  width: 144px;
+}
+.footer-inner > .footer-brand ~ div:last-child {
+  width: 240px;
 }
 .footer-inner h4 {
-  color: #28303a;
+  color: #10151f;
   font-size: 14px;
-  margin: 5px 0 16px;
+  line-height: 24px;
+  margin: 0 0 12px;
   font-weight: 500;
 }
 .footer-inner a {
   display: block;
-  font-size: 13px;
-  margin: 0 0 13px;
+  font-size: 12px;
+  line-height: 18px;
+  margin: 0 0 12px;
+  color: #6d7585;
+  font-weight: 500;
+}
+.footer-inner a:hover {
+  color: #10151f;
+}
+.footer-inner .footer-brand {
+  display: flex;
+  align-items: center;
+  margin: 0 auto 0 0;
+  color: #10151f;
 }
 .service {
-  margin-top: 28px !important;
+  margin-top: 24px !important;
 }
 .contact {
   width: 240px;
 }
 .legal {
-  border-top: 1px solid #d5dbe2;
-  padding-top: 38px;
-  gap: 270px;
+  justify-content: space-between;
+  border-top: 1px solid #dcdfe5;
+  padding: 40px 0;
+  gap: 0;
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 18px;
+  color: #6d7585;
 }
 .legal p {
-  max-width: 840px;
+  width: 848px;
+  max-width: 848px;
   margin: 0;
-}
-@media (max-width: 1200px) {
-  .hero-inner {
-    padding: 0 70px;
-  }
-  .footer-inner,
-  .legal {
-    margin-left: 40px;
-    margin-right: 40px;
-  }
-  .legal {
-    gap: 120px;
-  }
 }
 .brand-logo {
   display: block;

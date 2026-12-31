@@ -218,27 +218,48 @@ const files = ['corpFile1', 'corpFile2', 'corpFile3', 'corpFile4']
 </template>
 
 <style scoped>
+/* Aligned to customer-web pages/user/kyc/corporation/prepare.vue + assets/scss/kyc/index.scss. */
+.person-box {
+  min-height: 750px;
+  padding: 26px 24px 150px;
+  border-radius: 10px;
+  background: #fff;
+}
+.person-title {
+  display: inline-block;
+  margin: 0 0 24px;
+  padding-bottom: 0;
+  border-bottom: 4px solid #ffd633;
+  color: #1f1f1f;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 30px;
+}
+/* xc-kyc-banner: flat #fff9e8, #c99400 20px/600 title, #6d7585 14px/20 description. */
 .corp-hero {
   position: relative;
   display: flex;
   align-items: center;
   max-width: 955px;
   min-height: 180px;
-  padding: 44px 40px;
-  background: linear-gradient(90deg, #fdf4e0, #fdf9ee 70%, #fefdf9);
+  margin-bottom: 32px;
+  padding: 20px 360px 20px 20px;
+  background: #fff9e8;
   overflow: hidden;
 }
 .corp-hero-text b {
   display: block;
-  color: #d9a600;
-  font-size: 21px;
+  color: #c99400;
+  font-size: 20px;
   font-weight: 600;
 }
 .corp-hero-text span {
   display: block;
-  margin-top: 14px;
-  color: #8a8f99;
-  font-size: 15px;
+  margin-top: 4px;
+  color: #6d7585;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
 }
 .corp-hero-art {
   position: absolute;
@@ -247,76 +268,115 @@ const files = ['corpFile1', 'corpFile2', 'corpFile3', 'corpFile4']
   width: 330px;
   height: 172px;
 }
+/* Section title band: 24px #dfb200 label with arrow, 1px rule underneath. */
+.person-chip-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: 955px;
+  margin: 32px 0 24px;
+  border-bottom: 1px solid #c4c4c4;
+}
+.person-chip {
+  position: relative;
+  display: inline-block;
+  min-width: 0;
+  height: 24px;
+  padding: 0 50px;
+  background: #dfb200;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  clip-path: none;
+}
+.person-chip::after {
+  position: absolute;
+  right: -24px;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border-top: 24px solid transparent;
+  border-bottom: 24px solid #dfb200;
+  border-right: 24px solid transparent;
+  border-left: 24px solid transparent;
+  content: '';
+}
+/* xc-kyc-title-withsquare: 10px #dfb200 square + 14px/30 #10151f label. */
 .corp-lead {
   position: relative;
   max-width: 955px;
-  margin: 0 0 16px;
-  padding-left: 22px;
-  color: #303744;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.9;
+  margin: 24px 0 10px;
+  padding-left: 20px;
+  color: #10151f;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 30px;
 }
 .corp-lead::before {
   content: '';
   position: absolute;
   left: 0;
-  top: 12px;
-  width: 9px;
-  height: 9px;
-  background: #f0c518;
+  top: 10px;
+  width: 10px;
+  height: 10px;
+  background: #dfb200;
 }
+/* xc-kyc-tip: 14px/20 #9fa9bd. */
 .corp-note {
   max-width: 955px;
-  margin: 0 0 26px;
-  color: #8a8f99;
-  font-size: 13.5px;
-  line-height: 1.9;
+  margin: 0 0 24px;
+  color: #9fa9bd;
+  font-size: 14px;
+  line-height: 20px;
 }
 .corp-link {
-  color: #d9a600;
+  color: #dfb200;
   text-decoration: none;
 }
 .corp-link:hover {
-  color: #b98c00;
+  color: #c99400;
 }
+/* xc-kyc-dotline: 14px/26 #606266 with an 8px dot. */
 .corp-list {
   max-width: 955px;
-  margin: 0 0 34px;
+  margin: 0 0 30px;
   padding: 0;
   list-style: none;
 }
 .corp-list li {
   position: relative;
-  padding-left: 20px;
-  color: #3f4a56;
-  font-size: 15px;
-  line-height: 2.3;
+  padding-left: 15px;
+  color: #606266;
+  font-size: 14px;
+  line-height: 26px;
 }
 .corp-list li::before {
   content: '';
   position: absolute;
-  left: 2px;
-  top: 15px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #c8ced8;
+  left: 0;
+  top: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: #606266;
 }
+/* Download block: repo kyc-need-box surface, #1f1f1f names and #c99400 12px links. */
 .corp-files {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 26px 40px;
+  gap: 24px 40px;
   max-width: 955px;
-  margin-bottom: 34px;
-  padding: 30px 34px;
-  border: 1px solid #e2e6ed;
-  background: #fafbfc;
+  margin-bottom: 30px;
+  padding: 24px;
+  border: 0;
+  border-radius: 8px;
+  background: #f8f9fb;
 }
 .corp-file {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
+  gap: 8px;
 }
 .corp-file-icon {
   width: 34px;
@@ -326,28 +386,55 @@ const files = ['corpFile1', 'corpFile2', 'corpFile3', 'corpFile4']
 .corp-file-text b {
   display: block;
   margin-top: 4px;
-  color: #303744;
-  font-size: 14.5px;
+  color: #1f1f1f;
+  font-size: 14px;
   font-weight: 500;
 }
 .corp-file-links {
   display: flex;
-  gap: 18px;
-  margin-top: 12px;
+  gap: 12px;
+  margin-top: 8px;
 }
 .corp-file-links a {
-  color: #d9a600;
-  font-size: 13.5px;
+  color: #c99400;
+  font-size: 12px;
   cursor: pointer;
 }
 .corp-file-links a:hover {
-  color: #b98c00;
+  color: #dfb200;
 }
+/* xc-kyc-address-title: 500 14px/20 #10151f. */
 .corp-mail {
   max-width: 955px;
   margin: 0 0 12px;
-  color: #171d27;
-  font-size: 15px;
-  font-weight: 600;
+  color: #10151f;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.person-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  max-width: 955px;
+  margin-top: 40px;
+}
+.person-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 300px;
+  height: 50px;
+  border: 1px solid #dcdfe6;
+  border-radius: 8px;
+  background: #fff;
+  color: #606266;
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.person-back:hover {
+  border-color: #dfb200;
+  color: #dfb200;
 }
 </style>

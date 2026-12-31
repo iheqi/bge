@@ -115,40 +115,63 @@ import { Message } from '@element-plus/icons-vue'
 </template>
 
 <style scoped>
+/* Aligned to customer-web pages/user/kyc/organization/contact-us.vue. */
+.person-box {
+  min-height: 750px;
+  padding: 26px 24px 150px;
+  border-radius: 10px;
+  background: #fff;
+}
+.person-title {
+  display: inline-block;
+  margin: 0 0 24px;
+  padding-bottom: 0;
+  border-bottom: 4px solid #ffd633;
+  color: #1f1f1f;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 30px;
+}
 .inst-body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 96px 0 168px;
+  padding: 128px 0 58px;
   text-align: center;
 }
 .inst-art {
-  width: 260px;
+  width: 200px;
   height: 200px;
 }
 .inst-text {
-  margin: 44px 0 0;
-  color: #303744;
+  max-width: 480px;
+  margin: 0;
+  color: #6d7585;
   font-size: 16px;
+  line-height: 24px;
 }
 .inst-mail {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 30px;
-  padding: 16px 44px;
-  background: #f4f6f9;
-  font-size: 15px;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: #f5f7fa;
+  color: #10151f;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
 }
 .inst-mail .el-icon {
-  color: #9aa2ad;
-  font-size: 17px;
+  color: #9fa9bd;
+  font-size: 25px;
 }
 .inst-mail span {
-  color: #9aa2ad;
+  color: #9fa9bd;
+  font-weight: 400;
 }
 .inst-mail b {
-  color: #171d27;
-  font-weight: 600;
+  color: #10151f;
+  font-weight: 500;
 }
 </style>

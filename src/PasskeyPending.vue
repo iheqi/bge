@@ -96,7 +96,7 @@ const expiry = computed(() =>
 </template>
 <style scoped>
 .passkey-pending-page {
-  background: #f5f5f5;
+  background: #f6f6f6;
 }
 .passkey-pending-main {
   display: flex;
@@ -113,13 +113,13 @@ const expiry = computed(() =>
 }
 .passkey-pending-card h1 {
   margin: 0 0 12px;
-  color: #171d27;
+  color: #10151f;
   font-size: 24px;
   font-weight: 500;
 }
 .passkey-pending-caption {
   margin: 0 0 20px;
-  color: #697585;
+  color: #6d7585;
   font-size: 14px;
   line-height: 1.7;
 }
@@ -135,18 +135,18 @@ const expiry = computed(() =>
 }
 .passkey-pending-status p {
   margin: 0 0 10px;
-  color: #303744;
+  color: #10151f;
   font-size: 14px;
   line-height: 1.7;
 }
 .passkey-pending-done {
-  color: #2f9e5c !important;
+  color: #009166 !important;
 }
 .passkey-pending-wait {
-  color: #b98c00 !important;
+  color: #c9a000 !important;
 }
 .passkey-pending-expiry {
-  color: #9aa3af !important;
+  color: #9fa9bd !important;
   font-size: 12px !important;
 }
 .passkey-pending-button {
@@ -155,7 +155,7 @@ const expiry = computed(() =>
   margin: 6px 0 16px;
   border: 0;
   border-radius: 4px;
-  background: #f5ff18;
+  background: #ffff38;
   color: #111;
   font-size: 14px;
   font-weight: 600;
@@ -163,7 +163,7 @@ const expiry = computed(() =>
 }
 .passkey-pending-contact {
   margin: 18px 0 8px;
-  color: #9aa3af;
+  color: #9fa9bd;
   font-size: 12px;
 }
 .passkey-pending-links {
@@ -172,7 +172,7 @@ const expiry = computed(() =>
   gap: 18px;
 }
 .passkey-pending-link {
-  color: #d9a600;
+  color: #dfb200;
   font-size: 13px;
 }
 </style>

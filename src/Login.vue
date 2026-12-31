@@ -340,72 +340,104 @@ function passkeyNeedBind() {
 </template>
 
 <style scoped>
+/* Repo login layout: page bg $background-gray, 496px card, 10vh top gap, 32px 60px padding. */
 .login-page {
-  background: #f5f5f5;
+  min-width: 1280px;
+  background: #f7f7f7;
 }
 .login-main {
   display: flex;
   justify-content: center;
-  padding: 98px 24px 120px;
-  min-height: calc(100vh - 72px - 420px);
+  padding: 0 24px 120px;
+  min-height: calc(100vh - 64px - 420px);
 }
 .login-card {
-  width: 478px;
+  width: 496px;
   max-width: 100%;
-  padding: 52px 48px 44px;
+  margin: 10vh auto 0;
+  padding: 32px 60px;
+  border-radius: 4px;
   background: #fff;
-  box-shadow: 0 1px 4px rgb(35 45 60 / 6%);
 }
 .login-card h1 {
-  margin: 0 0 52px;
-  color: #171d27;
+  height: 40px;
+  margin: 0 0 56px;
+  color: #10151f;
   text-align: center;
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 500;
+  line-height: 40px;
 }
 .login-link-hint {
   margin: -36px 0 26px;
-  color: #9aa2ad;
+  color: #9fa9bd;
   text-align: center;
   font-size: 13px;
   line-height: 1.7;
 }
 .login-input {
-  margin-bottom: 22px;
+  margin-bottom: 0;
+}
+.login-input + .login-input {
+  margin-top: 24px;
 }
 .login-input :deep(.el-input__wrapper) {
   height: 48px;
   border-radius: 4px;
-  background: #eef3fb;
-  box-shadow: none;
+  background: #fff;
+  box-shadow: 0 0 0 1px #dcdfe6 inset;
+}
+.login-input :deep(.el-input__wrapper:hover) {
+  box-shadow: 0 0 0 1px #c0c4cc inset;
 }
 .login-input :deep(.el-input__wrapper.is-focus) {
-  box-shadow: 0 0 0 1px #f0d000 inset;
+  box-shadow: 0 0 0 1px #ffd633 inset;
 }
 .login-input :deep(.el-input__inner) {
-  color: #171d27;
-  font-size: 15px;
+  color: #606266;
+  font-size: 14px;
+  line-height: 48px;
+}
+.login-input :deep(.el-input__inner::placeholder) {
+  color: #c0c4cc;
+}
+.login-input :deep(.el-input__suffix) {
+  color: #c0c4cc;
+}
+.login-input :deep(.el-input__password) {
+  color: #c0c4cc;
+}
+.login-input.is-disabled :deep(.el-input__wrapper) {
+  background: #f8f9fb;
+  box-shadow: 0 0 0 1px #dcdfe5 inset;
+}
+.login-input.is-disabled :deep(.el-input__inner) {
+  color: #c0c4cc;
+  font-weight: 500;
+  -webkit-text-fill-color: #c0c4cc;
 }
 .login-submit {
   position: relative;
   width: 100%;
-  height: 48px;
-  margin-top: 24px;
+  height: 40px;
+  margin-top: 40px;
+  padding: 12px 20px;
   border: 0;
-  border-radius: 4px;
-  background: #f5ff18;
-  color: #111;
-  font-size: 16px;
-  font-weight: 600;
+  border-radius: 8px;
+  background: #ffff38;
+  color: #10151f;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
   cursor: pointer;
 }
 .login-submit:hover {
-  background: #e8f000;
+  background: #ebeb34;
 }
 /* The button keeps its spinner while the captcha is being checked. */
 .login-submit.loading {
-  background: #e6ea9b;
-  color: #6f7783;
+  background: #ffff38;
+  color: #10151f;
   cursor: default;
 }
 .login-submit.loading::before {
@@ -414,7 +446,7 @@ function passkeyNeedBind() {
   width: 13px;
   height: 13px;
   margin-right: 8px;
-  border: 2px solid #6f7783;
+  border: 2px solid #10151f;
   border-top-color: transparent;
   border-radius: 50%;
   vertical-align: -2px;
@@ -430,38 +462,46 @@ function passkeyNeedBind() {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-top: 22px;
-  font-size: 14px;
+  margin-top: 12px;
+  font-size: 12px;
 }
 .login-forgot {
-  color: #303744;
+  color: #606266;
+  font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
+}
+.login-forgot:hover {
+  color: #ffd633;
 }
 .login-reset-body {
   margin: 0 0 18px;
-  color: #697585;
+  color: #606266;
   font-size: 14px;
-  line-height: 1.8;
+  line-height: 20px;
 }
 .login-reset-confirm {
   display: block;
+  width: fit-content;
   margin: 0 auto;
 }
 .login-register {
-  color: #d9a600;
+  color: #dfb200;
+  font-size: 12px;
+  font-weight: 500;
   text-decoration: none;
 }
 .login-register:hover {
-  color: #b98c00;
+  color: #e5c133;
 }
 .demo-accounts {
   margin-top: 34px;
   padding-top: 24px;
-  border-top: 1px solid #edf0f4;
+  border-top: 1px solid #ebeef5;
 }
 .demo-accounts > p {
   margin: 0 0 12px;
-  color: #171d27;
+  color: #10151f;
   font-size: 14px;
   font-weight: 500;
 }
@@ -475,10 +515,10 @@ function passkeyNeedBind() {
   flex-direction: column;
   gap: 2px;
   padding: 10px 14px;
-  border: 1px solid #dfe4ec;
-  border-radius: 6px;
+  border: 1px solid #dcdfe6;
+  border-radius: 8px;
   background: #fff;
-  color: #303744;
+  color: #606266;
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -488,20 +528,20 @@ function passkeyNeedBind() {
   font-weight: 500;
 }
 .demo-account-row button small {
-  color: #9aa2ad;
+  color: #9fa9bd;
   font-size: 12px;
 }
 .demo-account-row button:hover {
-  border-color: #f0d000;
+  border-color: #ffd633;
 }
 .demo-account-row button.picked {
-  border-color: #f0d000;
+  border-color: #ffd633;
   background: #fffbe0;
 }
 .demo-accounts > em {
   display: block;
   margin-top: 12px;
-  color: #9aa2ad;
+  color: #9fa9bd;
   font-size: 12px;
   font-style: normal;
   line-height: 1.6;
@@ -509,12 +549,12 @@ function passkeyNeedBind() {
 .demo-link-demo {
   display: inline-block;
   margin-top: 14px;
-  color: #d9a600;
+  color: #dfb200;
   font-size: 13px;
   text-decoration: none;
 }
 .demo-link-demo:hover {
-  color: #b98c00;
+  color: #e5c133;
 }
 .login-mask {
   position: fixed;
@@ -524,44 +564,57 @@ function passkeyNeedBind() {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgb(0 0 0 / 45%);
+  background: rgb(0 0 0 / 50%);
 }
 .captcha-modal {
+  position: relative;
   width: 340px;
   max-width: 100%;
-  padding: 26px 28px 30px;
-  border-radius: 4px;
+  padding: 32px 20px 30px;
+  border-radius: 2px;
   background: #fff;
-  box-shadow: 0 10px 30px rgb(0 0 0 / 25%);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
 }
 .captcha-modal header,
 .security-modal header {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
+  justify-content: center;
   gap: 16px;
+}
+.captcha-modal header {
+  justify-content: flex-start;
+  padding: 0 12px;
 }
 .captcha-modal h2 {
   margin: 0;
-  color: #171d27;
-  font-size: 17px;
+  color: #10151f;
+  font-size: 20px;
   font-weight: 500;
+  line-height: 30px;
 }
 .captcha-modal header button,
 .security-modal header button {
+  position: absolute;
+  top: 12px;
+  right: 20px;
   padding: 0;
   border: 0;
   background: none;
-  color: #b0b6c0;
-  font-size: 17px;
-  line-height: 1.2;
+  color: #909399;
+  font-size: 24px;
+  line-height: 1;
   cursor: pointer;
+}
+.captcha-modal header button:hover,
+.security-modal header button:hover {
+  color: #ffd633;
 }
 .captcha-box {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 22px;
+  margin-top: 46px;
   padding: 20px 18px;
   border: 1px solid #d3d3d3;
   border-radius: 3px;
@@ -597,7 +650,7 @@ function passkeyNeedBind() {
   background: #1c62d6;
 }
 .captcha-label {
-  color: #171d27;
+  color: #10151f;
   font-size: 14px;
 }
 .captcha-brand {
@@ -614,90 +667,112 @@ function passkeyNeedBind() {
   height: 26px;
 }
 .security-modal {
+  position: relative;
   width: 400px;
   max-width: 100%;
-  padding: 30px 32px 34px;
-  border-radius: 4px;
+  padding: 32px 36px;
+  border-radius: 2px;
   background: #fff;
-  box-shadow: 0 10px 30px rgb(0 0 0 / 25%);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
 }
 .security-modal h2 {
   flex: 1;
   margin: 0;
-  color: #171d27;
+  color: #10151f;
   text-align: center;
   font-size: 20px;
   font-weight: 500;
+  line-height: 30px;
 }
 .security-field {
-  margin-top: 26px;
+  margin-top: 24px;
 }
 .security-label {
-  margin: 0 0 10px;
-  color: #171d27;
-  font-size: 15px;
+  margin: 0 0 8px;
+  color: #10151f;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
 }
 .security-hint {
-  margin: 0 0 10px;
-  color: #8a94a6;
-  font-size: 13px;
+  margin: 0 0 12px;
+  color: #606266;
+  font-size: 12px;
+  line-height: 1;
 }
+/* Repo bottom-line input: 40px row, 1px #ebeef5 underline, hover #c0c4cc, focus #ffff38. */
 .security-line {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #dfe4ec;
+  gap: 0;
+  height: 40px;
+  border-bottom: 1px solid #ebeef5;
+}
+.security-line:hover {
+  border-bottom-color: #c0c4cc;
+}
+.security-line:focus-within {
+  border-bottom-color: #ffff38;
 }
 .security-line input {
   flex: 1;
   min-width: 0;
+  height: 100%;
+  padding: 0;
   border: 0;
   outline: none;
   background: transparent;
-  color: #303744;
+  color: #606266;
   font-size: 14px;
+  line-height: 40px;
 }
 .security-line input::placeholder {
-  color: #b6bcc6;
+  color: #c0c4cc;
 }
 .security-line button {
+  height: 40px;
   padding: 0;
   border: 0;
   background: none;
-  color: #d9a600;
+  color: #dfb200;
   font-size: 14px;
+  line-height: 40px;
   cursor: pointer;
   white-space: nowrap;
+}
+.security-line button:hover {
+  color: #e5c133;
 }
 .security-actions {
   display: flex;
   justify-content: center;
-  gap: 48px;
-  margin-top: 34px;
+  gap: 10px;
+  margin-top: 16px;
 }
 .security-cancel,
 .security-confirm {
-  width: 120px;
+  min-width: 118px;
   height: 40px;
+  padding: 12px 20px;
   border: 0;
-  border-radius: 4px;
-  font-size: 15px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
   cursor: pointer;
 }
 .security-cancel {
-  background: #eef0f5;
-  color: #171d27;
+  background: #edeff5;
+  color: #10151f;
 }
 .security-cancel:hover {
-  background: #e4e8ee;
+  background: #f1f2f7;
 }
 .security-confirm {
-  background: #f5ff18;
-  color: #111;
-  font-weight: 600;
+  background: #ffff38;
+  color: #10151f;
 }
 .security-confirm:hover {
-  background: #e8f000;
+  background: #ebeb34;
 }
 </style>

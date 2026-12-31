@@ -184,14 +184,15 @@ async function copyUid() {
 .account-menu-panel {
   box-sizing: border-box;
   width: 200px;
-  padding: 24px 8px 16px;
-  background: #272c37;
+  padding: 8px 0 16px;
+  background: #2c323f;
   color: #fff;
   border-radius: 16px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
 }
 .account-menu-profile {
-  padding: 0 8px;
+  padding: 16px 16px 0;
   text-align: center;
 }
 .account-menu-avatar {
@@ -201,19 +202,19 @@ async function copyUid() {
 }
 .account-menu-profile b {
   display: block;
-  margin-top: 18px;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.4;
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 24px;
 }
 .account-menu-profile small {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 6px;
-  color: #6c798d;
+  margin-top: 4px;
+  color: #778498;
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 18px;
 }
 .account-menu-copy {
   display: flex;
@@ -235,21 +236,24 @@ async function copyUid() {
 }
 .account-menu-list {
   display: block;
-  margin-top: 14px;
+  margin-top: 8px;
 }
 .account-menu-list a {
   display: flex;
   align-items: center;
   height: 40px;
-  padding: 0 19px;
-  border-radius: 8px;
+  padding: 0 26px;
+  border-radius: 0;
   color: #fff;
   font-size: 14px;
+  font-weight: 500;
   text-decoration: none;
+  transition: all 0.2s linear;
 }
 .account-menu-list a:hover,
 .account-menu-list a:focus-visible {
-  background: #343b49;
+  background: #383f4f;
+  color: #ffff38;
 }
 .account-menu-list a.disabled {
   color: #5c6573;
@@ -258,6 +262,7 @@ async function copyUid() {
 .account-menu-list a.disabled:hover,
 .account-menu-list a.disabled:focus-visible {
   background: transparent;
+  color: #5c6573;
 }
 .account-menu-icon {
   display: flex;
@@ -266,7 +271,7 @@ async function copyUid() {
   justify-content: center;
   width: 18px;
   height: 18px;
-  margin-right: 15px;
+  margin-right: 16px;
   font-size: 18px;
 }
 .account-menu-icon svg {

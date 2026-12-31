@@ -120,57 +120,72 @@ async function deleteAll() {
 
 <style scoped>
 .message-page {
+  min-width: 1280px;
   min-height: 100vh;
-  background: #f5f5f5;
-  color: #111;
+  background: #f6f6f6;
+  color: #10151f;
 }
 .message-page .user-right {
   align-self: stretch;
 }
 .message-layout {
-  max-width: 1180px;
+  max-width: 1200px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 190px minmax(0, 1fr);
+  grid-template-columns: 200px minmax(0, 1fr);
   gap: 20px;
   padding: 40px 0 20px;
 }
+.message-sidebar {
+  min-height: calc(100vh - 124px);
+  padding: 24px 0;
+  background: #fff;
+  border-right: 1px solid #ebeef5;
+  border-radius: 4px;
+}
 .message-sidebar h1 {
   font-size: 16px;
-  font-weight: 400;
-  margin: 6px 0 24px;
+  font-weight: 500;
+  margin: 0 20px 24px;
+  color: #10151f;
 }
 .message-sidebar button {
   display: block;
   width: 100%;
-  height: 50px;
+  height: 56px;
   padding: 0 20px;
   border: 0;
+  border-right: 2px solid transparent;
   background: transparent;
-  color: #606266;
+  color: #6d7585;
   text-align: left;
   cursor: pointer;
   font-size: 14px;
 }
+.message-sidebar button:hover {
+  color: #10151f;
+}
 .message-sidebar button.selected {
-  background: white;
-  border-right: 2px solid #f5ff18;
-  color: #111;
+  background: #f5f7fa;
+  border-right: 2px solid #ffd633;
+  color: #10151f;
 }
 .message-list {
   background: #fff;
+  border-radius: 4px;
 }
 .message-list h2 {
-  font-size: 14px;
-  font-weight: 400;
-  padding: 18px 15px;
+  font-size: 16px;
+  font-weight: 500;
+  padding: 20px;
   margin: 0;
-  border-bottom: 1px solid #eee;
+  color: #10151f;
+  border-bottom: 1px solid #ebeef5;
 }
 .message-actions {
-  margin: 0 15px;
-  min-height: 53px;
-  border-bottom: 1px solid #eee;
+  margin: 0 20px;
+  min-height: 56px;
+  border-bottom: 1px solid #ebeef5;
   display: flex;
   justify-content: flex-end;
   align-items: center;
@@ -182,28 +197,28 @@ async function deleteAll() {
   padding: 0 20px;
   border: 0;
   border-radius: 4px;
-  background: #edf0f6;
-  color: #111;
+  background: #edeff5;
+  color: #10151f;
   font-size: 14px;
   cursor: pointer;
 }
 .message-actions button:hover:not(:disabled) {
-  background: #e4e8ee;
+  background: #f2f4f8;
 }
 .message-actions button:disabled {
-  background: #f2f3f5;
-  color: #b0b6c0;
+  background: #f5f7fa;
+  color: #c0c4cc;
   cursor: not-allowed;
 }
 .message-rows {
-  padding: 0 15px;
+  padding: 0 20px;
 }
 .message-row {
   display: flex;
   align-items: center;
   gap: 20px;
   min-height: 67px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid #ebeef5;
   padding-left: 20px;
 }
 .message-text {
@@ -214,7 +229,7 @@ async function deleteAll() {
   background: none;
   cursor: pointer;
   padding: 12px 0;
-  color: #111;
+  color: #10151f;
   font-size: 14px;
   line-height: 20px;
 }
@@ -224,19 +239,19 @@ async function deleteAll() {
 .message-text time {
   display: block;
   font-size: 12px;
-  color: #606266;
+  color: #6d7585;
   margin-top: 3px;
   line-height: 16px;
 }
 .message-row.read .message-text {
-  color: #606266;
+  color: #6d7585;
 }
 .message-delete {
   flex-shrink: 0;
   padding: 4px 0;
   border: 0;
   background: none;
-  color: #d9a600;
+  color: #dfb200;
   font-size: 14px;
   cursor: pointer;
 }
@@ -250,16 +265,17 @@ async function deleteAll() {
   --el-pagination-button-disabled-bg-color: transparent;
 }
 .message-pagination :deep(.el-pager li) {
-  color: #6f7783;
+  color: #6d7585;
 }
 .message-pagination :deep(.el-pager li.is-active) {
-  background: #f5ff18;
-  color: #111;
+  background: transparent;
+  color: #dfb200;
+  font-weight: 500;
 }
 .message-pagination :deep(.el-pager li:hover),
 .message-pagination :deep(.btn-prev:hover),
 .message-pagination :deep(.btn-next:hover) {
-  color: #d9a600;
+  color: #dfb200;
 }
 @media (max-width: 1240px) {
   .message-layout {

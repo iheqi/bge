@@ -119,7 +119,7 @@ function startAdd() {
 </template>
 <style scoped>
 .mis-passkey-page {
-  background: #f5f5f5;
+  background: #f6f6f6;
 }
 .mis-passkey-main {
   max-width: 900px;
@@ -140,7 +140,7 @@ function startAdd() {
 }
 .passkey-head h1 {
   margin: 0;
-  color: #1f1f1f;
+  color: #10151f;
   font-size: 20px;
   font-weight: 500;
 }
@@ -161,7 +161,7 @@ function startAdd() {
   padding: 0 20px;
   border: 0;
   border-radius: 4px;
-  background: #f5ff18;
+  background: #ffff38;
   color: #111;
   font-size: 14px;
   font-weight: 600;
@@ -174,7 +174,7 @@ function startAdd() {
 }
 .mis-passkey-account {
   margin: 0 0 20px;
-  color: #303744;
+  color: #10151f;
   font-size: 14px;
 }
 </style>

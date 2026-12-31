@@ -226,67 +226,200 @@ function downloadStatement(row) {
 const matchDetailHref = (row) => detailHref('otc-match', row.orderNo)
 </script>
 <style scoped>
+/* Sidebar follows the repo's assets menu (200px, 32px top offset, 1px divider, #ffff38 active edge). */
 .user-layout .order-sidebar {
-  flex: 0 0 220px;
-  width: 220px;
+  flex: 0 0 200px;
+  width: 200px;
+  padding-top: 32px;
+  border-right: 1px solid #ebeef5;
 }
 .user-layout .order-sidebar a {
-  padding: 0 24px;
+  gap: 6px;
+  padding: 0 16px 0 39px;
+  border-right: 1px solid transparent;
+  color: #131415;
   white-space: nowrap;
+}
+.user-layout .order-sidebar a.sel {
+  background: #f7f7f7;
+  border-right-color: #ffff38;
+}
+.user-layout .order-sidebar :deep(.el-icon) {
+  font-size: 21px;
 }
 .report-main {
   min-width: 0;
+}
+.report-box {
+  padding: 20px 24px 100px;
+  border-radius: 10px;
 }
 .order-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 0 0 22px;
-  border-bottom: 1px solid #dce2eb;
+  padding: 0 0 16px;
+  border-bottom: 1px solid #e4e7ed;
 }
 .order-title {
   margin: 0;
+  color: #10151f;
   font-size: 22px;
   font-weight: 500;
+  line-height: 30px;
 }
-.otc-primary{flex:0 0 auto;height:40px;padding:0 28px;border:0;border-radius:5px;background:#f5ff18;color:#111;font-size:14px;font-weight:600;cursor:pointer}
-.otc-primary:hover{background:#e8f000}
-.otc-primary:disabled{background:#eef1f5;color:#a6adb8;cursor:not-allowed}
-.otc-cancel{border:0;background:none;color:#d6a500;font-size:13px;cursor:pointer}
-.otc-cancel:hover{color:#b98e00}
+/* Repo report index tabs: 16px grey, active 22px/500 gold, bottom-aligned. */
+.sub-tabs {
+  align-items: flex-end;
+  color: #909399;
+}
+.sub-tabs span {
+  line-height: 30px;
+}
+.sub-tabs span.active {
+  color: #dfb200;
+  font-weight: 500;
+}
+.sub-tabs em {
+  color: #9fa9bd;
+}
+/* Repo filter row: 12px gaps, Element default controls, #ffff38 primary and #edeff5 info buttons. */
+.filters {
+  gap: 12px;
+  margin-bottom: 0;
+}
+.filters .filter-select :deep(.el-select__wrapper) {
+  box-shadow: 0 0 0 1px #dcdfe6 inset;
+}
+.filters .filter-select :deep(.el-select__selected-item) {
+  color: #606266;
+}
+.filters .date-picker :deep(.el-range-input),
+.filters .date-picker :deep(.el-range-separator) {
+  color: #606266;
+}
+.filters button.yellow {
+  height: 40px;
+  border: 1px solid #ffff38;
+  border-radius: 8px;
+  background: #ffff38;
+  color: #10151f;
+  font-weight: 500;
+  margin-left: 20px;
+}
+.filters button.yellow:hover {
+  border-color: #ebeb34;
+  background: #ebeb34;
+}
+.filters button:last-child {
+  height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: #edeff5;
+  color: #10151f;
+  font-weight: 500;
+}
+.filters button:last-child:hover {
+  background: #f1f3f8;
+}
+/* Repo el-table: 12px #606266 header on #f5f7fa, 500-weight #606266 cells, no row rules. */
+.report-table {
+  width: 100%;
+  margin-top: 22px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: #606266;
+  font-size: 14px;
+  --el-table-border-color: transparent;
+}
+.report-table :deep(th.el-table__cell) {
+  padding: 8px 0;
+  background: #f5f7fa;
+}
+.report-table :deep(th.el-table__cell .cell) {
+  color: #606266;
+  font-size: 12px;
+  font-weight: 400;
+}
+.report-table :deep(td.el-table__cell) {
+  height: 56px;
+  border-bottom: none;
+  color: #606266;
+  font-weight: 500;
+}
+.report-table :deep(td.el-table__cell .cell) {
+  color: #606266;
+}
+.report-table :deep(.el-table__cell.is-left) {
+  text-align: left;
+}
+.report-table :deep(.el-table__cell.is-right) {
+  text-align: right;
+}
+.report-table :deep(.el-table__inner-wrapper::before) {
+  background-color: transparent;
+}
+.report-table :deep(.el-table__empty-text) {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 180px;
+}
+/* Repo pagination: right-aligned 30px square buttons, #f4f4f5 background, 2px radius. */
+.pager {
+  gap: 10px;
+  padding: 66px 0 0;
+  color: #606266;
+  font-size: 13px;
+}
+.pager span {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 2px;
+  background: #f4f4f5;
+  color: #606266;
+  line-height: 30px;
+  text-align: center;
+}
+.otc-primary{flex:0 0 auto;height:40px;padding:0 20px;border:1px solid #ffff38;border-radius:8px;background:#ffff38;color:#10151f;font-size:14px;font-weight:500;cursor:pointer}
+.otc-primary:hover{border-color:#ebeb34;background:#ebeb34}
+.otc-primary:disabled{border-color:#ffff38;background:#ffff38;color:#10151f;opacity:.4;cursor:not-allowed}
+.otc-cancel{border:0;background:none;color:#dfb200;font-size:14px;cursor:pointer}
+.otc-cancel:hover{color:#c99400}
 .otc-form-mask{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:24px;background:rgb(0 0 0 / 50%)}
-.otc-form-dialog{position:relative;display:flex;flex-direction:column;width:min(720px,calc(100vw - 48px));max-height:calc(100vh - 48px);border-radius:16px;background:#fff;box-shadow:0 12px 32px rgb(0 0 0 / 28%);overflow:hidden}
-/* The dark title bar mirrors the header dropdown panels. */
-.otc-form-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;background:#272c37;color:#fff}
-.otc-form-head h2{margin:0;font-size:18px;font-weight:600}
-.otc-close{display:flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;color:#c0c4cc;font-size:18px;cursor:pointer}
-.otc-close:hover{background:#343b49;color:#fff}
-.otc-form{padding:26px 24px 4px;overflow:auto}
+.otc-form-dialog{position:relative;display:flex;flex-direction:column;width:min(720px,calc(100vw - 48px));max-height:calc(100vh - 48px);border-radius:4px;background:#fff;box-shadow:0 2px 12px rgb(0 0 0 / 10%);overflow:hidden}
+/* Dialog header follows the repo's el-dialog: white, 20px/500 #10151f title, 24px grey close. */
+.otc-form-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:32px 32px 16px;background:#fff;color:#10151f}
+.otc-form-head h2{margin:0;color:#10151f;font-size:20px;font-weight:500;line-height:30px}
+.otc-close{display:flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:0;border-radius:0;background:transparent;color:#909399;font-size:24px;cursor:pointer}
+.otc-close:hover{background:transparent;color:#dfb200}
+.otc-form{padding:8px 32px 0;overflow:auto}
 .otc-form :deep(.el-form-item){margin-bottom:18px}
-.otc-form :deep(.el-form-item__label){padding-right:18px;color:#69717e;font-size:14px;line-height:44px}
-.otc-form :deep(.el-input__wrapper),.otc-form :deep(.el-select__wrapper){min-height:44px;border-radius:8px;box-shadow:0 0 0 1px #d8dee8 inset}
-.otc-form :deep(.el-input__wrapper.is-focus),.otc-form :deep(.el-select__wrapper.is-focused){box-shadow:0 0 0 1px #f0d000 inset}
-.otc-form :deep(.el-textarea__inner){padding:12px;border-radius:8px;box-shadow:0 0 0 1px #d8dee8 inset}
-.otc-form :deep(.el-radio){margin-right:28px;color:#505967;font-size:14px}
+.otc-form :deep(.el-form-item__label){padding-right:18px;color:#10151f;font-size:16px;font-weight:500;line-height:40px}
+.otc-form :deep(.el-input__wrapper),.otc-form :deep(.el-select__wrapper){min-height:40px;border-radius:4px;box-shadow:0 0 0 1px #dcdfe6 inset}
+.otc-form :deep(.el-input__wrapper.is-focus),.otc-form :deep(.el-select__wrapper.is-focused){box-shadow:0 0 0 1px #ffd633 inset}
+.otc-form :deep(.el-textarea__inner){padding:10px 6px;border-radius:4px;box-shadow:0 0 0 1px #dcdfe6 inset}
+.otc-form :deep(.el-radio){margin-right:28px;color:#606266;font-size:14px}
 .otc-form :deep(.el-radio__label){padding-left:8px}
-.otc-form :deep(.el-radio__input.is-checked .el-radio__inner){border-color:#f0d000;background:#f0d000}
-.otc-form :deep(.el-radio__input.is-checked + .el-radio__label){color:#303744}
-.otc-form :deep(.el-input-group__append){padding:0 20px;color:#7a8391;background:#f5f6f8;border-color:#d8dee8}
-.otc-upload{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 22px;border:1px dashed #d8dee8;border-radius:8px;background:#fff;color:#d9a600;font-size:14px;cursor:pointer}
-.otc-upload:hover{border-color:#f0d000;background:#fffdf0}
-.otc-form-actions{display:flex;gap:11px;justify-content:flex-end;margin:8px 0 0;padding:18px 0 22px;border-top:1px solid #edf0f4}
-.otc-secondary{min-width:118px;height:40px;border:0;border-radius:6px;background:#eaedf3;color:#303744;font-size:14px;cursor:pointer}
-.otc-secondary:hover{background:#e2e6ee}
+.otc-form :deep(.el-radio__input.is-checked .el-radio__inner){border-color:#ffd633;background:#ffd633}
+.otc-form :deep(.el-radio__input.is-checked .el-radio__inner::after){background-color:#10151f}
+.otc-form :deep(.el-radio__input.is-checked + .el-radio__label){color:#10151f}
+.otc-form :deep(.el-input-group__append){padding:0 20px;color:#606266;background:#f5f7fa;border-color:#dcdfe6}
+.otc-upload{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 20px;border:1px dashed #dcdfe6;border-radius:4px;background:#fff;color:#dfb200;font-size:14px;cursor:pointer}
+.otc-upload:hover{border-color:#ffd633;background:#fffbe6}
+.otc-form-actions{display:flex;gap:10px;justify-content:flex-end;margin:8px 0 0;padding:16px 0 32px;border-top:1px solid #ebeef5}
+.otc-secondary{min-width:118px;height:40px;border:0;border-radius:8px;background:#edeff5;color:#10151f;font-size:14px;font-weight:500;cursor:pointer}
+.otc-secondary:hover{background:#f1f3f8}
 /* A cell that opens something, and the label that carries the 新增 chip beside it. */
-.row-action{display:inline-block;padding:0 10px;border:0;background:none;color:#d9a600;font-size:13px;text-decoration:none;cursor:pointer}
-.row-action:hover{color:#b98c00}
+.row-action{display:inline-block;padding:0 10px;border:0;background:none;color:#dfb200;font-size:14px;text-decoration:none;cursor:pointer}
+.row-action:hover{color:#c99400}
 .head-with-tag{display:inline-flex;align-items:center;gap:6px}
 /* 结单密码 reuses the verify dialog's shell, so its own pieces are declared here too. */
-.verify-title{margin:0;color:#171d27;font-size:20px;font-weight:500;text-align:center}
+.verify-title{margin:0;color:#10151f;font-size:20px;font-weight:500;text-align:center}
 .verify-actions{display:flex;justify-content:center;gap:48px;margin-top:26px}
-.verify-confirm{width:120px;height:40px;border:0;border-radius:4px;background:#f5ff18;color:#111;font-size:15px;font-weight:600;cursor:pointer}
-.verify-confirm:hover{background:#e8f000}
+.verify-confirm{width:120px;height:40px;border:1px solid #ffff38;border-radius:8px;background:#ffff38;color:#10151f;font-size:14px;font-weight:500;cursor:pointer}
+.verify-confirm:hover{border-color:#ebeb34;background:#ebeb34}
 </style>
 <template>
   <div class="user-page report-page">
@@ -421,20 +554,20 @@ const matchDetailHref = (row) => detailHref('otc-match', row.orderNo)
               v-if="otcTab === 'intent'"
               :data="visibleIntentOrders"
               class="report-table"
-              :header-cell-style="{ background: '#f4f6f9', color: '#697585', fontWeight: '400' }"
+              :header-cell-style="{ background: '#f5f7fa', color: '#606266', fontWeight: '400' }"
               :empty-text="$t('text066')"
             >
-              <el-table-column prop="orderId" :label="$t('otcOrderId')" min-width="190" align="center" />
-              <el-table-column :formatter="formatCell" prop="side" :label="$t('otcDirection')" min-width="90" align="center" />
-              <el-table-column :formatter="formatCell" prop="contact" :label="$t('otcOrderType')" min-width="120" align="center" />
-              <el-table-column prop="getCoin" :label="$t('text322')" min-width="100" align="center" />
-              <el-table-column prop="payCoin" :label="$t('text321')" min-width="100" align="center" />
-              <el-table-column prop="amount" :label="$t('text323')" min-width="140" align="center" />
-              <el-table-column prop="matched" :label="$t('otcMatchedQty')" min-width="140" align="center" />
-              <el-table-column prop="createTime" :label="$t('otcCreateTime')" min-width="170" align="center" />
-              <el-table-column :formatter="formatCell" prop="status" :label="$t('text063')" min-width="100" align="center" />
+              <el-table-column prop="orderId" :label="$t('otcOrderId')" min-width="190" align="left" />
+              <el-table-column :formatter="formatCell" prop="side" :label="$t('otcDirection')" min-width="90" align="left" />
+              <el-table-column :formatter="formatCell" prop="contact" :label="$t('otcOrderType')" min-width="120" align="left" />
+              <el-table-column prop="getCoin" :label="$t('text322')" min-width="100" align="left" />
+              <el-table-column prop="payCoin" :label="$t('text321')" min-width="100" align="left" />
+              <el-table-column prop="amount" :label="$t('text323')" min-width="140" align="left" />
+              <el-table-column prop="matched" :label="$t('otcMatchedQty')" min-width="140" align="left" />
+              <el-table-column prop="createTime" :label="$t('otcCreateTime')" min-width="170" align="left" />
+              <el-table-column :formatter="formatCell" prop="status" :label="$t('text063')" min-width="100" align="left" />
               <!-- The 新增 chip marks the column as a whole: every row here gained a 详情 link. -->
-              <el-table-column :label="$t('text065')" width="150" align="center">
+              <el-table-column :label="$t('text065')" width="150" align="left">
                 <template #header><span class="head-with-tag">{{ $t('text065') }}<em class="nav-tag nav-tag-new">{{ $t('demoTagNew') }}</em></span></template>
                 <template #default="{ row }"><a class="row-action" :href="detailHref('otc-intent', row.orderId)">{{ $t('text358') }}</a><button v-if="canCancelIntent(row)" class="otc-cancel" @click="confirmCancelIntent(row)">{{ $t('otcCancelOrder') }}</button></template>
               </el-table-column>
@@ -443,18 +576,18 @@ const matchDetailHref = (row) => detailHref('otc-match', row.orderNo)
               v-else
               :data="visibleMatchOrders"
               class="report-table"
-              :header-cell-style="{ background: '#f4f6f9', color: '#697585', fontWeight: '400' }"
+              :header-cell-style="{ background: '#f5f7fa', color: '#606266', fontWeight: '400' }"
               :empty-text="$t('text066')"
             >
-              <el-table-column prop="orderNo" :label="$t('otcOrderNo')" min-width="190" align="center" />
-              <el-table-column :formatter="formatCell" prop="role" :label="$t('otcDirection')" min-width="90" align="center" />
-              <el-table-column prop="buyCoin" :label="$t('otcBuyCoin')" min-width="110" align="center" />
-              <el-table-column prop="payCoin" :label="$t('text321')" min-width="110" align="center" />
-              <el-table-column prop="price" :label="$t('otcMatchPrice')" min-width="130" align="center" />
-              <el-table-column prop="qty" :label="$t('otcMatchQty')" min-width="120" align="center" />
-              <el-table-column prop="createTime" :label="$t('otcCreateTime')" min-width="170" align="center" />
-              <el-table-column :formatter="formatCell" prop="status" :label="$t('text063')" min-width="100" align="center" />
-              <el-table-column :label="$t('text065')" width="120" align="center">
+              <el-table-column prop="orderNo" :label="$t('otcOrderNo')" min-width="190" align="left" />
+              <el-table-column :formatter="formatCell" prop="role" :label="$t('otcDirection')" min-width="90" align="left" />
+              <el-table-column prop="buyCoin" :label="$t('otcBuyCoin')" min-width="110" align="left" />
+              <el-table-column prop="payCoin" :label="$t('text321')" min-width="110" align="left" />
+              <el-table-column prop="price" :label="$t('otcMatchPrice')" min-width="130" align="left" />
+              <el-table-column prop="qty" :label="$t('otcMatchQty')" min-width="120" align="left" />
+              <el-table-column prop="createTime" :label="$t('otcCreateTime')" min-width="170" align="left" />
+              <el-table-column :formatter="formatCell" prop="status" :label="$t('text063')" min-width="100" align="left" />
+              <el-table-column :label="$t('text065')" width="120" align="left">
                 <template #default="{ row }"><a class="row-action" :href="matchDetailHref(row)">{{ $t('text358') }}</a></template>
               </el-table-column>
             </el-table>
@@ -471,11 +604,11 @@ const matchDetailHref = (row) => detailHref('otc-match', row.orderNo)
               ><span>{{ $t('text065') }}</span>
             </div></template
           >
-          <el-table v-if="type !== 'otc'" :data="tableRows" class="report-table" :header-cell-style="{ background: '#f4f6f9', color: '#697585', fontWeight: '400' }" :empty-text="$t('text066')">
-            <el-table-column v-for="(column, index) in split.head" :key="column" :formatter="formatCell" :prop="String(index)" :label="tr(column)" min-width="130" align="center" />
+          <el-table v-if="type !== 'otc'" :data="tableRows" class="report-table" :header-cell-style="{ background: '#f5f7fa', color: '#606266', fontWeight: '400' }" :empty-text="$t('text066')">
+            <el-table-column v-for="(column, index) in split.head" :key="column" :formatter="formatCell" :prop="String(index)" :label="tr(column)" min-width="130" align="left" />
             <!-- The last column of these lists is an action, not a value: 下载 on 结单记录, 详情/查看
                  everywhere else. It links through the row's index in the unfiltered list. -->
-            <el-table-column v-if="split.action" :key="split.action" :label="tr(split.action)" min-width="130" align="center">
+            <el-table-column v-if="split.action" :key="split.action" :label="tr(split.action)" min-width="130" :align="type === 'settle' ? 'right' : 'left'">
               <template #default="{ row }">
                 <button v-if="type === 'settle'" class="row-action" @click="downloadStatement(row)">{{ $t('downloadBtn') }}</button>
                 <a v-else-if="detailType && row.__id >= 0" class="row-action" :href="detailHref(detailType, row.__id)">{{ tr(split.action) }}</a>

@@ -171,7 +171,7 @@ onMounted(() => {
 
           <el-table
             :data="passkeys"
-            :header-cell-style="{ background: '#f4f6f9', color: '#697585', fontWeight: '400' }"
+            :header-cell-style="{ background: '#f5f7fa', color: '#606266', fontWeight: '400' }"
             :empty-text="$t('passkeyEmpty')"
           >
             <el-table-column
@@ -246,6 +246,7 @@ onMounted(() => {
       :title="$t('passkeyRenameTitle')"
       width="400px"
       align-center
+      class="passkey-rename-dialog"
       @close="renameOpen = false"
     >
       <label class="passkey-rename-field">
@@ -282,6 +283,7 @@ onMounted(() => {
       :title="$t('passkeyIntroTitle')"
       width="700px"
       align-center
+      class="passkey-intro-dialog"
       @close="learnMoreOpen = false"
     >
       <div class="passkey-intro">
@@ -323,48 +325,57 @@ onMounted(() => {
 </template>
 <style scoped>
 .passkey-page {
-  background: #f5f5f5;
+  background: #f6f6f6;
 }
+/* Repo pages/user/security/passkey-manage.vue: white right card (margin 24) with 24px page padding. */
 .passkey-main {
   flex: 1;
-  min-width: 0;
+  min-width: 900px;
+  max-width: 1920px;
+  margin: 24px;
   padding: 24px;
+  min-height: calc(100vh - 64px - 320px - 48px);
+  background: #fff;
 }
 .passkey-breadcrumb {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 18px;
-  color: #9aa3af;
+  gap: 9px;
+  margin-bottom: 24px;
+  color: #606266;
   font-size: 14px;
 }
 .passkey-breadcrumb a {
-  color: #9aa3af;
+  color: #606266;
 }
 .passkey-breadcrumb a:hover {
-  color: #d9a600;
+  color: #dfb200;
 }
 .passkey-breadcrumb b {
-  color: #303744;
+  color: #606266;
   font-weight: 400;
 }
+.passkey-breadcrumb span {
+  color: #c0c4cc;
+}
 .passkey-card {
-  padding: 28px 30px 32px;
+  padding: 30px;
   border-radius: 4px;
   background: #fff;
 }
 .passkey-head {
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  margin-bottom: 18px;
+  margin-bottom: 24px;
 }
 .passkey-head h1 {
   margin: 0;
   color: #1f1f1f;
   font-size: 20px;
   font-weight: 500;
+  line-height: 30px;
 }
 .passkey-head p {
   margin: 8px 0 0;
@@ -372,7 +383,7 @@ onMounted(() => {
   font-size: 14px;
 }
 .passkey-learn {
-  color: #d9a600;
+  color: #dfb200;
   cursor: pointer;
 }
 .passkey-head-actions {
@@ -383,135 +394,174 @@ onMounted(() => {
   font-size: 14px;
 }
 .passkey-add {
-  height: 38px;
+  height: 40px;
   padding: 0 20px;
-  border: 0;
-  border-radius: 4px;
-  background: #f5ff18;
-  color: #111;
+  border: 1px solid #ffff38;
+  border-radius: 8px;
+  background: #ffff38;
+  color: #10151f;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
+.passkey-add:not(:disabled):hover {
+  border-color: #ebeb34;
+  background: #ebeb34;
+}
 .passkey-add:disabled {
-  background: #e6ea9b;
-  color: #6f7783;
+  border-color: #ffff38;
+  background: #ffff38;
+  color: #10151f;
+  opacity: 0.4;
   cursor: default;
 }
 /* Demo-only reset link, kept next to 添加 so a walkthrough can go back to the empty state. */
 .passkey-clear {
-  height: 38px;
-  padding: 0 16px;
-  border: 1px solid #e0b4b4;
-  border-radius: 4px;
+  height: 40px;
+  padding: 0 20px;
+  border: 1px solid #fbc4c4;
+  border-radius: 8px;
   background: #fff;
-  color: #c0392b;
-  font-size: 13px;
+  color: #d34e47;
+  font-size: 14px;
   cursor: pointer;
 }
 .passkey-clear:disabled {
-  border-color: #e4e8ee;
-  color: #b6bcc6;
+  border-color: #e4e7ed;
+  color: #c0c4cc;
   cursor: not-allowed;
 }
 .passkey-force-note {
   margin: 0 0 12px;
-  color: #b98c00;
+  color: #dfb200;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
-/* The three rules stay above the table: binding changes what the account may do. */
+/* Repo .xc-alert-info palette for the demo-only rules box above the table. */
 .passkey-tips {
-  margin: 0 0 18px;
-  padding: 14px 18px 14px 38px;
-  border: 1px solid #f2d27a;
-  border-radius: 6px;
-  background: #fffbe9;
-  color: #7a5b00;
-  font-size: 13px;
-  line-height: 1.9;
+  margin: 0 0 20px;
+  padding: 16px 16px 16px 38px;
+  border: 0;
+  border-radius: 4px;
+  background: #f5f7fa;
+  color: #606266;
+  font-size: 12px;
+  line-height: 24px;
 }
+/* Repo el-table: 12px #606266 header on #f5f7fa, 500-weight #606266 cells, no row rules. */
+.passkey-card :deep(.el-table) { --el-table-border-color: transparent; color: #606266; }
+.passkey-card :deep(th.el-table__cell) { padding: 8px 0; background: #f5f7fa !important; border-bottom: none; }
+.passkey-card :deep(th.el-table__cell .cell) { color: #606266 !important; font-size: 12px; font-weight: 400 !important; }
+.passkey-card :deep(td.el-table__cell) { padding: 12px 0; border-bottom: none; color: #606266; font-weight: 500; }
+.passkey-card :deep(td.el-table__cell .cell) { color: #606266; }
+.passkey-card :deep(.el-table__inner-wrapper::before) { background-color: transparent; }
+.passkey-card :deep(.el-table__empty-text) { line-height: 180px; color: #909399; font-size: 14px; font-weight: 400; }
 .passkey-link {
   padding: 0;
-  margin-left: 14px;
+  margin: 0 16px 0 0;
   border: 0;
   background: none;
-  color: #d9a600;
-  font-size: 13px;
+  color: #dfb200;
+  font-size: 14px;
   cursor: pointer;
 }
+.passkey-link:hover {
+  color: #e5c133;
+}
 .passkey-danger {
-  color: #d9534f;
+  color: #d34e47;
+  margin-right: 0;
+}
+.passkey-danger:hover {
+  color: #e06b65;
 }
 .passkey-go {
   margin-top: 20px;
   height: 40px;
-  padding: 0 22px;
+  padding: 0 20px;
   border: 0;
-  border-radius: 4px;
-  background: #eef0f5;
-  color: #171d27;
+  border-radius: 8px;
+  background: #edeff5;
+  color: #10151f;
   font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
 }
 .passkey-rename-field span {
   display: block;
   margin-bottom: 8px;
-  color: #171d27;
-  font-size: 14px;
+  color: #10151f;
+  font-size: 16px;
+  font-weight: 500;
 }
 .passkey-dialog-actions {
   display: flex;
-  justify-content: center;
-  gap: 16px;
+  justify-content: flex-end;
+  gap: 10px;
   margin-top: 24px;
 }
 .passkey-dialog-cancel,
 .passkey-dialog-confirm {
-  width: 120px;
-  height: 38px;
-  border: 0;
-  border-radius: 4px;
+  min-width: 80px;
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 8px;
   font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
 }
 .passkey-dialog-cancel {
-  background: #eef0f5;
-  color: #171d27;
+  border: 1px solid #dcdfe6;
+  background: #fff;
+  color: #606266;
+}
+.passkey-dialog-cancel:hover {
+  border-color: #c6e2ff;
+  background: #ecf5ff;
+  color: #409eff;
 }
 .passkey-dialog-confirm {
-  background: #f5ff18;
-  color: #111;
-  font-weight: 600;
+  border: 1px solid #ffff38;
+  background: #ffff38;
+  color: #10151f;
+}
+.passkey-dialog-confirm:hover {
+  border-color: #ebeb34;
+  background: #ebeb34;
 }
 .passkey-dialog-confirm:disabled {
-  background: #e6ea9b;
-  color: #6f7783;
+  border-color: #ffff38;
+  background: #ffff38;
+  color: #10151f;
+  opacity: 0.4;
   cursor: default;
 }
 .passkey-intro {
   color: #1f1f1f;
   font-size: 14px;
-  line-height: 1.7;
+  line-height: 1.6;
 }
 .passkey-intro h4 {
   margin: 20px 0 8px;
-  font-size: 15px;
+  font-size: 14px;
+  font-weight: 500;
 }
 .passkey-intro h5 {
-  margin: 16px 0 6px;
+  margin: 16px 0 8px;
   font-size: 14px;
+  font-weight: 400;
 }
 .passkey-intro ul {
   margin: 6px 0;
-  padding-left: 20px;
-  color: #697585;
+  padding-left: 0;
+  list-style: none;
+  color: #1f1f1f;
 }
 .passkey-intro p {
-  margin: 6px 0;
-  color: #697585;
+  margin: 0 0 16px;
+  color: #1f1f1f;
 }
 .passkey-intro a {
-  color: #d9a600;
+  color: #dfb200;
 }
 </style>

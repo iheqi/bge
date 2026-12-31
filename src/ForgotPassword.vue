@@ -153,87 +153,136 @@ function toLogin() {
   </div>
 </template>
 <style scoped>
+/* Repo reset-password layout: $background-gray page, 496px card, 10vh top gap, 32px 60px padding. */
 .forgot-page {
-  background: #f5f5f5;
+  min-width: 1280px;
+  background: #f7f7f7;
 }
 .forgot-main {
   display: flex;
   justify-content: center;
-  padding: 80px 24px 120px;
+  padding: 0 24px 120px;
 }
 .forgot-card {
-  width: 478px;
+  width: 496px;
   max-width: 100%;
-  padding: 44px 48px 40px;
+  margin: 10vh auto 0;
+  padding: 32px 60px;
+  border-radius: 4px;
   background: #fff;
-  box-shadow: 0 1px 4px rgb(35 45 60 / 6%);
 }
 .forgot-card h1 {
-  margin: 0 0 12px;
-  color: #171d27;
-  font-size: 24px;
+  height: 40px;
+  margin: 0;
+  color: #10151f;
+  font-size: 22px;
   font-weight: 500;
+  line-height: 40px;
   text-align: center;
 }
 .forgot-hint {
-  margin: 0 0 28px;
-  color: #9aa2ad;
+  margin: 8px 0 0;
+  color: #6d7585;
   font-size: 13px;
   line-height: 1.7;
   text-align: center;
 }
 .forgot-reset-hint {
-  margin: 0 0 18px;
-  color: #b98c00;
+  margin: 8px 0 0;
+  color: #dfb200;
   font-size: 12px;
   line-height: 1.7;
   text-align: center;
 }
 .forgot-reset-body {
-  margin: 0 0 8px;
-  color: #697585;
+  margin: 0 0 18px;
+  color: #606266;
   font-size: 14px;
-  line-height: 1.8;
+  line-height: 20px;
 }
 .forgot-field {
   display: block;
-  margin-bottom: 20px;
+  margin: 24px 0 0;
+}
+.forgot-field + .forgot-field {
+  margin-top: 22px;
 }
 .forgot-field span {
   display: block;
   margin-bottom: 8px;
-  color: #303744;
+  color: #10151f;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+}
+.forgot-field :deep(.el-input__wrapper) {
+  height: 48px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #dcdfe6 inset;
+}
+.forgot-field :deep(.el-input__wrapper:hover) {
+  box-shadow: 0 0 0 1px #c0c4cc inset;
+}
+.forgot-field :deep(.el-input__wrapper.is-focus) {
+  box-shadow: 0 0 0 1px #ffd633 inset;
+}
+.forgot-field :deep(.el-input__inner) {
+  color: #606266;
   font-size: 14px;
+  line-height: 48px;
+}
+.forgot-field :deep(.el-input__inner::placeholder) {
+  color: #c0c4cc;
+}
+.forgot-field :deep(.el-input__suffix) {
+  color: #c0c4cc;
+}
+.forgot-field :deep(.el-input__password) {
+  color: #c0c4cc;
 }
 .forgot-submit {
   width: 100%;
-  height: 46px;
-  margin-top: 8px;
+  height: 40px;
+  margin-top: 40px;
+  padding: 12px 20px;
   border: 0;
-  border-radius: 4px;
-  background: #f5ff18;
-  color: #111;
-  font-size: 15px;
-  font-weight: 600;
+  border-radius: 8px;
+  background: #ffff38;
+  color: #10151f;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
   cursor: pointer;
 }
 .forgot-submit:hover {
-  background: #e8f000;
+  background: #ebeb34;
+}
+.forgot-reset-body + .forgot-submit {
+  margin-top: 0;
+}
+.forgot-done + .forgot-submit {
+  margin-top: 16px;
 }
 .forgot-back {
   display: block;
-  margin: 18px auto 0;
+  margin: 16px auto 0;
   padding: 0;
   border: 0;
   background: none;
-  color: #d9a600;
-  font-size: 13px;
+  color: #dfb200;
+  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
 }
+.forgot-back:hover {
+  color: #e5c133;
+}
 .forgot-done {
-  margin: 6px 0 8px;
-  color: #2f9e5c;
+  margin: 24px 0 0;
+  color: #009166;
   font-size: 14px;
+  line-height: 20px;
   text-align: center;
 }
 </style>

@@ -164,7 +164,7 @@ function bind() {
 </template>
 <style scoped>
 .activate-page {
-  background: #f5f5f5;
+  background: #f6f6f6;
 }
 .activate-main {
   display: flex;
@@ -181,19 +181,19 @@ function bind() {
 }
 .activate-card h1 {
   margin: 0 0 12px;
-  color: #171d27;
+  color: #10151f;
   font-size: 22px;
   font-weight: 500;
 }
 .activate-caption {
   margin: 0 0 10px;
-  color: #697585;
+  color: #6d7585;
   font-size: 14px;
   line-height: 1.7;
 }
 .activate-meta {
   margin: 0 0 22px;
-  color: #9aa3af;
+  color: #9fa9bd;
   font-size: 12px;
 }
 .activate-field {
@@ -203,7 +203,7 @@ function bind() {
 .activate-field span {
   display: block;
   margin-bottom: 8px;
-  color: #303744;
+  color: #10151f;
   font-size: 14px;
 }
 .activate-submit {
@@ -212,7 +212,7 @@ function bind() {
   margin-top: 6px;
   border: 0;
   border-radius: 4px;
-  background: #f5ff18;
+  background: #ffff38;
   color: #111;
   font-size: 15px;
   font-weight: 600;
@@ -225,14 +225,14 @@ function bind() {
 }
 .activate-message {
   margin: 8px 0 0;
-  color: #303744;
+  color: #10151f;
   font-size: 14px;
   line-height: 1.8;
 }
 .activate-success {
-  color: #2f9e5c;
+  color: #009166;
 }
 .activate-warn {
-  color: #b98c00;
+  color: #c9a000;
 }
 </style>

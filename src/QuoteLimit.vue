@@ -131,38 +131,51 @@ const changes = [
 </template>
 
 <style scoped>
-.quote-page{background:#fff}
-.quote-main{width:min(1190px,calc(100% - 64px));margin:0 auto;padding:48px 0 72px;color:#2c3a47}
-.quote-main h1{margin:0 0 44px;color:#171d27;font-size:30px;font-weight:600}
-.quote-columns{display:flex;gap:48px;align-items:flex-start}
-.quote-body{flex:1;min-width:0}
-.quote-body h2{margin:44px 0 18px;color:#171d27;font-size:19px;font-weight:600}
-.quote-body h2:first-child{margin-top:0}
-.quote-body ol{margin:0;padding-left:22px;color:#3f4a56;font-size:14px;line-height:2}
-.quote-body li{margin:0 0 12px}
-.quote-table{width:100%;margin-top:22px;border-collapse:collapse;font-size:14px}
-.quote-table th,.quote-table td{padding:14px 16px;border:1px solid #e6e6e6;text-align:center;color:#3f4a56}
-.quote-table th{background:#f7f8fa;color:#5d6a76;font-weight:500;white-space:nowrap}
-.quote-records td{height:64px}
-.quote-table .positive{color:#0ca30c}
-.quote-pager{display:flex;justify-content:center;gap:8px;margin-top:26px}
-.quote-pager span{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:30px;border:1px solid #e6e6e6;border-radius:2px;color:#9aa2ad;font-size:14px}
-.quote-pager span.active{border-color:#f5ff18;background:#f5ff18;color:#111}
-.quote-aside{width:380px;flex:0 0 380px;display:flex;flex-direction:column;gap:20px}
-.quote-card{padding:26px 24px;border:1px solid #ececec;border-radius:4px;background:#fbfcfd}
-.quote-card h3{margin:0 0 20px;color:#171d27;font-size:16px;font-weight:600}
-.quote-card dl{margin:0}
-.quote-card dl > div{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px;font-size:13.5px}
-.quote-card dl > div:last-child{margin-bottom:0}
-.quote-card dt{margin:0;color:#8a94a6}
-.quote-card dd{display:flex;align-items:center;gap:8px;margin:0;color:#171d27;font-weight:500}
-.quote-card dd.over{color:#e0443a}
-.quote-bars{display:inline-flex;gap:3px}
-.quote-bars i{display:block;width:6px;height:15px;background:#f5c518}
-.quote-bars i.off{background:#e6e8ec}
-.quote-note{margin:20px 0 0;color:#9aa2ad;font-size:12px}
-.quote-meter-title{margin:22px 0 0;color:#3f4a56;font-size:13.5px;font-weight:600}
-.quote-meter{display:block;height:6px;margin:12px 0 16px;border-radius:3px;background:#ececec}
-.quote-meter i{display:block;height:6px;border-radius:3px;background:#f5c518}
-@media (max-width:1100px){.quote-columns{flex-direction:column;align-items:stretch}.quote-aside{width:100%;flex:1 1 auto}.quote-main{width:calc(100% - 40px)}}
+/* Aligned with customer-web pages/quota-limit.vue (.xc-limit-state). */
+.quote-page{min-width:1280px;background:#f6f6f6}
+.quote-main{width:1200px;max-width:calc(100% - 48px);margin:0 auto;padding:64px 0 112px;color:#10151f}
+.quote-main h1{margin:0;color:#10151f;font-size:32px;font-weight:500;line-height:48px}
+.quote-columns{display:flex;justify-content:space-between;align-items:flex-start}
+.quote-body{width:800px;flex:0 1 800px;min-width:0}
+.quote-body h2{margin:64px 0 16px;color:#10151f;font-size:20px;font-weight:500;line-height:30px}
+.quote-body h2:first-child{margin-top:64px}
+.quote-body ol{margin:16px 0 0;padding-left:20px;color:#6d7585;font-size:14px;line-height:20px}
+.quote-body li{margin:16px 0 0}
+.quote-body li:first-child{margin-top:0}
+/* Custom table in the repo: bordered #ebeef5, #f8f9fb header, 14px/20px cells. */
+.quote-table{width:100%;margin-top:16px;border:1px solid #ebeef5;border-collapse:collapse;color:#10151f;font-size:14px}
+.quote-table th,.quote-table td{padding:16px;border:1px solid #ebeef5;text-align:center;color:#10151f;font-size:14px;line-height:20px}
+.quote-table th{background:#f8f9fb;color:#10151f;font-weight:500;white-space:nowrap}
+.quote-table td{font-weight:400}
+/* Records table is the repo's el-table: #f5f7fa header, 12px th, 500-weight cells, no borders. */
+.quote-records{margin-top:24px;border:0;background:#fff;color:#606266}
+.quote-records th,.quote-records td{padding:12px 0;border:0;color:#606266;line-height:23px}
+.quote-records th{padding:8px 0;background:#f5f7fa;font-size:12px;font-weight:400}
+.quote-records td{height:auto;font-size:14px;font-weight:500}
+.quote-records tbody tr:hover td{background:#f5f7fa}
+.quote-table .positive{color:#13bd8a}
+/* el-pagination is-background: 30x28 blocks, #f4f4f5, active #dfb200 with white text. */
+.quote-pager{display:flex;justify-content:center;margin-top:24px;padding:2px 5px}
+.quote-pager span{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:28px;margin:0 5px;border:0;border-radius:2px;background:#f4f4f5;color:#606266;font-size:13px;font-weight:700;line-height:28px}
+.quote-pager span:hover{color:#ffd633}
+.quote-pager span.active,.quote-pager span.active:hover{background:#dfb200;color:#fff}
+.quote-aside{width:360px;flex:0 0 360px;display:flex;flex-direction:column;gap:16px}
+.quote-card{width:376px;padding:24px 24px 18px;border:0;border-radius:8px;background:#f8f9fb}
+/* Repo aside starts level with the h1 (container top); the demo aside follows the 48px h1, so 112 - 48 = 64. */
+.quote-aside .quote-card:first-child{margin-top:64px}
+.quote-card h3{margin:0;color:#10151f;font-size:20px;font-weight:500;line-height:30px}
+.quote-card dl{margin:10px 0 0}
+.quote-card dl > div{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:32px;margin-bottom:0;color:#9fa9bd;font-size:14px;line-height:20px}
+.quote-card dt{margin:0;color:#9fa9bd}
+.quote-card dd{display:flex;align-items:center;gap:0;margin:0;color:#10151f;font-size:14px;font-weight:500;line-height:20px}
+.quote-card dd.over{color:#eb5074}
+.quote-bars{display:inline-flex;align-items:center;margin-left:12px;gap:4px}
+.quote-bars i{display:block;width:3px;height:12px;background:#ffde5a}
+.quote-bars i.off{background:#e4e7ed}
+.quote-note{display:flex;align-items:center;min-height:32px;margin:0;color:#9fa9bd;font-size:14px;line-height:20px}
+.quote-meter-title{margin:16px 0 0;color:#10151f;font-size:14px;font-weight:500;line-height:20px}
+.quote-meter{display:block;height:6px;margin:12px 0 6px;border-radius:3px;background:#e4e7ed}
+.quote-meter i{display:block;height:6px;border-radius:3px 0 0 3px;background:#ffff38}
+.quote-card .quote-meter + dl{margin-top:0}
+@media (max-width:1100px){.quote-columns{flex-direction:column;align-items:stretch}.quote-body{width:auto;flex:1 1 auto}.quote-aside{width:100%;flex:1 1 auto}.quote-aside .quote-card:first-child{margin-top:0}.quote-card{width:auto}.quote-main{width:calc(100% - 40px);max-width:none}}
 </style>
