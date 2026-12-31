@@ -13,10 +13,7 @@ const volume = { spot: plan.spotVolume, assets: plan.assetVolume }
 // The published table itself lives on the home page; this page only applies the user's discount.
 const BASE_FEE = { maker: 0.2, taker: 0.25 }
 const rate = (side) => `${Number((BASE_FEE[side] * (1 - plan[`${side}Discount`] / 100)).toFixed(4))}%`
-const tabs = [
-  ['spot', 'feeTabSpot'],
-  ['otc', 'feeTabOtc'],
-]
+const tabs = [['spot', 'feeTabSpot']]
 const active = ref('spot')
 const search = ref('')
 const spotFees = [
@@ -37,27 +34,6 @@ const spotFees = [
 }))
 const visibleSpot = computed(() =>
   spotFees.filter((row) => row.pair.includes(search.value.trim().toUpperCase())),
-)
-// OTC is priced the same way this phase: a two-column rate table off the published numbers, with
-// the account's tier discount applied, so the two tabs read alike.
-const OTC_BASE = 0.15
-const otcFees = [
-  ['BTC/USDC', `${OTC_BASE}%`],
-  ['ETH/USDC', `${OTC_BASE}%`],
-  ['BTC/HKD', '0.10%'],
-  ['ETH/HKD', '0.10%'],
-  ['USDC/USD', '0.05%'],
-  ['BTC/USDT', `${OTC_BASE}%`],
-  ['ETH/USDT', `${OTC_BASE}%`],
-  ['USDT/USD', '0.05%'],
-  ['USDT/HKD', '0.05%'],
-].map(([pair, base]) => ({
-  pair,
-  base,
-  buy: `${Number((Number.parseFloat(base) * (1 - plan.takerDiscount / 100)).toFixed(4))}%`,
-}))
-const visibleOtc = computed(() =>
-  otcFees.filter((row) => row.pair.includes(search.value.trim().toUpperCase())),
 )
 </script>
 
@@ -113,7 +89,7 @@ const visibleOtc = computed(() =>
         />
       </div>
 
-      <!-- 折扣比例 applies to both tabs: 现货 and OTC are priced off the published rate less this. -->
+      <!-- 折扣比例 applies to the spot rates off the published rate less this. -->
       <div class="fee-discount">
         <span class="fee-metric-label">{{ $t('text420') }}</span>
         <div class="fee-metric-row">
@@ -148,37 +124,6 @@ const visibleOtc = computed(() =>
               <td>{{ row.taker }}</td>
             </tr>
             <tr v-if="!visibleSpot.length">
-              <td
-                class="fee-empty"
-                colspan="3"
-              >
-                {{ $t('text066') }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
-      <template v-else>
-        <!-- OTC 这一期和现货同一种形式：币对 + 两档费率，都是折后价。 -->
-        <table class="fee-table">
-          <thead>
-            <tr>
-              <th>{{ $t('text432') }}</th>
-              <th>{{ $t('text400') }}<small>{{ $t('text430') }} · {{ $t('lvDiscount', { level: plan.level, discount: plan.takerDiscount }) }}</small></th>
-              <th>{{ $t('text401') }}<small>{{ $t('text430') }} · {{ $t('lvDiscount', { level: plan.level, discount: plan.takerDiscount }) }}</small></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="row in visibleOtc"
-              :key="row.pair"
-            >
-              <td>{{ tr(row.pair) }}</td>
-              <td>{{ row.buy }}</td>
-              <td>{{ row.buy }}</td>
-            </tr>
-            <tr v-if="!visibleOtc.length">
               <td
                 class="fee-empty"
                 colspan="3"
