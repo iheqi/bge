@@ -370,6 +370,61 @@ a {
 .public-fees-more:hover {
   color: #a88200;
 }
+/* 名词解释 / 手续费计算 moved here from the fee centre, matching the repo's FeeExample styles. */
+.fee-example {
+  margin-top: 24px;
+}
+.fee-example-title {
+  margin: 64px 0 24px;
+  color: #10151f;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 30px;
+}
+.fee-example-gap {
+  margin-top: 64px;
+}
+.fee-example .sub-title {
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+  color: #6d7585;
+}
+.fee-example table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #ebeef5;
+  margin-top: 12px;
+}
+.fee-example td,
+.fee-example th {
+  border: 1px solid #ebeef5;
+  text-align: center;
+  height: 48px;
+  color: #10151f;
+  width: 160px;
+}
+.fee-example th {
+  background: #f8f9fb;
+  font-size: 14px;
+  font-weight: 500;
+}
+.fee-example td {
+  font-size: 14px;
+}
+.fee-example-desc {
+  padding: 24px;
+}
+.fee-example .table-desp {
+  margin: 24px 0 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #6d7585;
+}
 @media (max-width: 1200px) {
   .public-fees-inner {
     margin-left: 40px;

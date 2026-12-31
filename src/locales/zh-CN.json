@@ -1385,5 +1385,9 @@
   "misLoginTitle": "请先登录",
   "misLoginHint": "请使用链接绑定的账户登录，输入手机与邮箱验证码。",
   "kycPendingFiles": "已提交资料",
-  "kycFileUploaded": "已上传"
+  "kycFileUploaded": "已上传",
+  "text465": "入金手续费",
+  "text466": "最小入金数量",
+  "text467": "出金手续费",
+  "text468": "最小出金金额"
 }

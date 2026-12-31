@@ -1385,5 +1385,9 @@
   "misLoginTitle": "Sign in first",
   "misLoginHint": "Sign in with the account bound to this link using the SMS and email codes.",
   "kycPendingFiles": "Documents submitted",
-  "kycFileUploaded": "Uploaded"
+  "kycFileUploaded": "Uploaded",
+  "text465": "Deposit Fee",
+  "text466": "Deposit min",
+  "text467": "Withdrawal Fee",
+  "text468": "Minimum Withdrawal Amount"
 }

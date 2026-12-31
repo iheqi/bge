@@ -194,6 +194,69 @@ const withdrawFeeRows = [
             href="/bge/hk/zh-CN/user/fee-standard"
             >{{ $t('text419') }} ›</a
           >
+          <div class="fee-example">
+            <h3 class="fee-example-title">{{ $t('text442') }}</h3>
+            <table>
+              <tr>
+                <th>{{ $t('text443') }}</th>
+                <th>{{ $t('text444') }}</th>
+              </tr>
+              <tr>
+                <td class="fee-example-desc">{{ $t('text445') }}</td>
+                <td class="fee-example-desc">{{ $t('text446') }}</td>
+              </tr>
+            </table>
+            <h3 class="fee-example-title fee-example-gap">{{ $t('text447') }}</h3>
+            <p class="sub-title">{{ $t('text448') }}</p>
+            <p class="table-desp">{{ $t('text449') }}</p>
+            <table>
+              <tr>
+                <th>{{ $t('text451') }}</th>
+                <th>{{ $t('text452') }}</th>
+                <th>{{ $t('text454') }}</th>
+                <th>{{ $t('text456') }}</th>
+                <th>{{ $t('text457') }}</th>
+                <th>{{ $t('text458') }}</th>
+              </tr>
+              <tr>
+                <td rowspan="2">25,000.00 USDC</td>
+                <td rowspan="2">2 BTC</td>
+                <td rowspan="2">50,000.00 USDC</td>
+                <td>Maker</td>
+                <td>2 * 0.2%=0.004 BTC</td>
+                <td>2-0.004=1.996 BTC</td>
+              </tr>
+              <tr>
+                <td>Taker</td>
+                <td>2 * 0.3%=0.006 BTC</td>
+                <td>2-0.006=1.994 BTC</td>
+              </tr>
+            </table>
+            <p class="table-desp">{{ $t('text450') }}</p>
+            <table>
+              <tr>
+                <th>{{ $t('text451') }}</th>
+                <th>{{ $t('text453') }}</th>
+                <th>{{ $t('text455') }}</th>
+                <th>{{ $t('text456') }}</th>
+                <th>{{ $t('text457') }}</th>
+                <th>{{ $t('text458') }}</th>
+              </tr>
+              <tr>
+                <td rowspan="2">25,000.00 USDC</td>
+                <td rowspan="2">2 BTC</td>
+                <td rowspan="2">50,000.00 USDC</td>
+                <td>Maker</td>
+                <td>50,000 * 0.2%=100 USDC</td>
+                <td>50,000-100=49,900 USDC</td>
+              </tr>
+              <tr>
+                <td>Taker</td>
+                <td>50,000 * 0.3%=150 USDC</td>
+                <td>50,000-150=49,850 USDC</td>
+              </tr>
+            </table>
+          </div>
         </div>
       </section>
     </main>
